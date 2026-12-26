@@ -128,7 +128,7 @@
     "vitest": "^4.1.12"
   },
   "dependencies": {
-    "@merfolk-js/mermaid-lightbox": "^0.9.1",
+    "@merfolk-js/mermaid-lightbox": "^0.10.0",
     "@mermaid-js/layout-elk": "^13.0.0",
     "@mermaid-js/plugin-icons": "^13.0.0",
     "@types/hast": "^3.0.5",

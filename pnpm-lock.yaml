@@ -399,8 +399,8 @@ importers:
   packages/mermaid-kit:
     dependencies:
       '@merfolk-js/mermaid-lightbox':
-        specifier: ^0.9.1
-        version: 0.9.1(mermaid@13.0.0)
+        specifier: ^0.10.0
+        version: 0.10.0(mermaid@13.0.0)
       '@mermaid-js/layout-elk':
         specifier: ^13.0.0
         version: 13.0.0(@mermaid-js/core@13.0.0)
@@ -1813,8 +1813,8 @@ packages:
   '@mdx-js/mdx@3.1.1':
     resolution: {integrity: sha512-f6ZO2ifpwAQIpzGWaBQT2TXxPv6z3RBzQKpVftEWN78Vl/YweF1uwussDx8ECAXVtr3Rs89fKyG9YlzUs9DyGQ==}
 
-  '@merfolk-js/mermaid-lightbox@0.9.1':
-    resolution: {integrity: sha512-uuACXvLVKr6t+Lsc4tj2QuW9siuy8VktdtlHGH1ayNQdMZAD9TeNxVCygnP0vwvD7UeIaJdR2AlDcAoblgCFZA==}
+  '@merfolk-js/mermaid-lightbox@0.10.0':
+    resolution: {integrity: sha512-g3FrG338vdHNb57EDvDy9vr7UqdDSJrV8XtzV40KFV/UkRtbt+Aim4/UvlPr/qsoiUmKlilAD4fO0pQeZGu3SA==}
     peerDependencies:
       mermaid: ^11.0.0 || ^12.0.0 || ^13.0.0
     peerDependenciesMeta:
@@ -6512,7 +6512,7 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@merfolk-js/mermaid-lightbox@0.9.1(mermaid@13.0.0)':
+  '@merfolk-js/mermaid-lightbox@0.10.0(mermaid@13.0.0)':
     optionalDependencies:
       mermaid: 13.0.0
 

@@ -27,7 +27,7 @@ describe('the built stylesheet', () => {
   });
 
   it('names the inlined mermaid-lightbox version, the one the kit depends on', () => {
-    expect(version).toMatch(/^0\.9\.\d+$/);
+    expect(version).toMatch(/^0\.10\.\d+$/);
     expect(css.split('\n')[0]).toContain(`mermaid-lightbox ${version}`);
   });
 
