@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>mermaid-lightbox in Vue: diagrams that re-render</title>
+    <meta
+      name="description"
+      content="mermaid-lightbox in a Vue app: Vue re-renders these Mermaid diagrams in several ways, and each keeps one working Enlarge button."
+    />
+    <link rel="canonical" href="https://merfolk-mermaid-lightbox.jasonworden.com/vue.html" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="mermaid-lightbox in Vue: diagrams that re-render" />
+    <meta
+      property="og:description"
+      content="mermaid-lightbox in a Vue app: Vue re-renders these Mermaid diagrams in several ways, and each keeps one working Enlarge button."
+    />
+    <meta property="og:url" content="https://merfolk-mermaid-lightbox.jasonworden.com/vue.html" />
+    <meta property="og:site_name" content="mermaid-lightbox" />
+    <meta
+      property="og:image"
+      content="https://merfolk-mermaid-lightbox.jasonworden.com/og-card.png"
+    />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="mermaid-lightbox: Enlarge any Mermaid diagram" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="favicon.ico" sizes="48x48" />
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+    <link rel="stylesheet" href="../dist/style.css" />
+    <link rel="stylesheet" href="../dist/zoom.css" />
+    <link rel="stylesheet" href="../dist/source.css" />
+    <link rel="stylesheet" href="demo.css" />
+    <script>
+      // A stored choice of light or dark, before the first paint (color-mode.js stores it).
+      try {
+        const chosen = localStorage.getItem('mermaid-lightbox-demo-color-scheme');
+        if (chosen === 'light' || chosen === 'dark') {
+          document.documentElement.style.colorScheme = chosen;
+        }
+      } catch {
+        // Storage is blocked: follow the system.
+      }
+    </script>
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="site-name" href="./">mermaid-lightbox</a>
+      <nav aria-label="Main">
+        <a href="./">Demo</a>
+        <a href="vue.html" aria-current="page">Vue</a>
+        <a href="https://github.com/merfolk-js/mermaid-kit/tree/main/packages/mermaid-lightbox"
+          >GitHub</a
+        >
+        <a href="https://www.npmjs.com/package/@merfolk-js/mermaid-lightbox">npm</a>
+        <a href="https://jasonworden.com/blog/introducing-mermaid-lightbox/">Blog post</a>
+        <button type="button" class="color-toggle"></button>
+      </nav>
+    </header>
+    <h1>mermaid-lightbox in Vue</h1>
+    <p class="lede">
+      Vue owns these diagrams, so the library is called with <code>placement: 'inside'</code>: each
+      Enlarge button goes inside the element Mermaid draws into, and nothing Vue rendered is moved.
+      The buttons below make Vue re-render in different ways; every diagram keeps one working
+      Enlarge button. You can zoom in on the enlarged diagram, and show its source beside it.
+    </p>
+    <p id="mermaid-version"></p>
+
+    <div id="app" v-cloak>
+      <div class="controls">
+        <button type="button" @click="swap">Show a {{ swapTo }} instead</button>
+        <button type="button" @click="showPie = !showPie">
+          {{ showPie ? 'Remove' : 'Add' }} the pie chart
+        </button>
+        <!-- Toggling this changes only the diagrams' class attribute. -->
+        <label><input type="checkbox" v-model="framed" /> Frame the diagrams</label>
+        <button type="button" @click="generation++">Replace every diagram</button>
+      </div>
+      <p id="status">Diagrams replaced: {{ generation }}</p>
+
+      <!-- An in-page template, so components need closing tags. -->
+      <mermaid-diagram
+        :key="'first-' + generation"
+        :source="sources[first]"
+        :framed="framed"
+      ></mermaid-diagram>
+      <mermaid-diagram
+        v-if="showPie"
+        :key="'pie-' + generation"
+        :source="pie"
+        :framed="framed"
+      ></mermaid-diagram>
+    </div>
+
+    <script type="module">
+      import { enhanceMermaid } from '../dist/mermaid-lightbox.js';
+      import { zoom } from '../dist/zoom.js';
+      import { sourcePanel } from '../dist/source.js';
+      import { addColorToggle, isDark } from './color-mode.js';
+      import { runMermaid } from './load-error.js';
+      import {
+        createApp,
+        onMounted,
+        ref,
+        watch,
+      } from '../node_modules/vue/dist/vue.esm-browser.prod.js';
+
+      // Mermaid 13 unless the address says `?mermaid=11` or `?mermaid=12`.
+      const asked = new URLSearchParams(location.search).get('mermaid');
+      const major = asked === '11' || asked === '12' ? asked : '13';
+      const mermaidRoot = `../node_modules/mermaid-${major}`;
+      const { default: mermaid } = await import(`${mermaidRoot}/dist/mermaid.esm.min.mjs`);
+      const { version } = await (await fetch(`${mermaidRoot}/package.json`)).json();
+      document.getElementById('mermaid-version').textContent = `Mermaid ${version}`;
+
+      addColorToggle(document.querySelector('.color-toggle'));
+      mermaid.initialize({ startOnLoad: false, theme: isDark() ? 'dark' : 'default' });
+
+      const SOURCES = {
+        flowchart: `flowchart LR
+  A[Browser] --> B{Cache?}
+  B -- hit --> C[Serve]
+  B -- miss --> D[Origin]
+  D --> C`,
+        'sequence diagram': `sequenceDiagram
+  participant U as User
+  participant S as Server
+  U->>S: Request
+  S-->>U: Response`,
+      };
+      const PIE = `pie title Page weight
+  "Images" : 62
+  "Scripts" : 23
+  "Styles" : 9
+  "Fonts" : 6`;
+
+      // The usual way to draw Mermaid in a component: Vue renders an empty
+      // element and Mermaid draws into it, again whenever the source changes.
+      const MermaidDiagram = {
+        props: { source: String, framed: Boolean },
+        setup(props) {
+          const el = ref(null);
+          const draw = async () => {
+            el.value.removeAttribute('data-processed');
+            el.value.textContent = props.source;
+            await runMermaid(mermaid, { nodes: [el.value] });
+          };
+          onMounted(draw);
+          watch(() => props.source, draw);
+          return { el };
+        },
+        template: '<pre ref="el" class="mermaid" :class="{ framed }"></pre>',
+      };
+
+      // Before Vue mounts, so the library reads each diagram's source before
+      // Mermaid draws over it.
+      enhanceMermaid({
+        selector: 'pre.mermaid',
+        placement: 'inside',
+        zoom: zoom(),
+        sourcePanel: sourcePanel(),
+      });
+
+      createApp({
+        components: { MermaidDiagram },
+        setup() {
+          const first = ref('flowchart');
+          const swapTo = ref('sequence diagram');
+          return {
+            first,
+            swapTo,
+            sources: SOURCES,
+            pie: PIE,
+            showPie: ref(true),
+            framed: ref(false),
+            generation: ref(0),
+            swap() {
+              [first.value, swapTo.value] = [swapTo.value, first.value];
+            },
+          };
+        },
+      }).mount('#app');
+    </script>
+  </body>
+</html>

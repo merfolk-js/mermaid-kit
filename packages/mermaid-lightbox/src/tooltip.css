@@ -1,0 +1,83 @@
+/*
+ * mermaid-lightbox tooltip
+ *
+ * A small chip above a control that shows its name on hover and keyboard focus.
+ * Add the class `mermaid-lightbox-tip` to a button that has an `aria-label`, and
+ * no `title`, or the browser shows a second one. While it also has the class
+ * `mermaid-lightbox-tip-quiet`, only hover shows the chip. To change the chip, set
+ * on the button or anything around it:
+ *
+ *   --mermaid-lightbox-tip-bg    its background
+ *   --mermaid-lightbox-tip-text  its text
+ *   --mermaid-lightbox-tip-gap   the space between it and the button
+ *
+ * To put it elsewhere than centred above, set on the button:
+ *
+ *   --mermaid-lightbox-tip-inset  its `inset`, relative to the button
+ *   --mermaid-lightbox-tip-shift  how far to move it along; 0 if not centred
+ */
+
+/* What the chip is placed by. `:where()`, so that a button with a position of
+   its own keeps it. */
+:where(.mermaid-lightbox-tip) {
+  position: relative;
+}
+/* Not displayed until it shows: a chip that is only transparent still takes up
+   space, and can give what it reaches out of a scrollbar. So it fades in, but
+   goes at once. Long names wrap, as they could otherwise reach past the edge of
+   the screen. `z-index`, as what the chip covers often comes after it in the page. */
+.mermaid-lightbox-tip::after {
+  content: attr(aria-label);
+  display: none;
+  position: absolute;
+  inset: var(
+    --mermaid-lightbox-tip-inset,
+    auto auto calc(100% + var(--mermaid-lightbox-tip-gap, 0.5rem)) 50%
+  );
+  z-index: 1;
+  box-sizing: border-box;
+  width: max-content;
+  max-width: 12rem;
+  padding: 0.25rem 0.5rem;
+  border-radius: 0.375rem;
+  background: var(--mermaid-lightbox-tip-bg, var(--mermaid-lightbox-text, CanvasText));
+  color: var(--mermaid-lightbox-tip-text, var(--mermaid-lightbox-bg, Canvas));
+  font-size: 0.75rem;
+  overflow-wrap: anywhere;
+  white-space: normal;
+  pointer-events: none;
+  transform: translateX(var(--mermaid-lightbox-tip-shift, -50%));
+  animation: mermaid-lightbox-tip 0.12s backwards;
+}
+@keyframes mermaid-lightbox-tip {
+  from {
+    opacity: 0;
+  }
+}
+.mermaid-lightbox-tip:not(.mermaid-lightbox-tip-quiet):focus-visible::after {
+  display: block;
+}
+/* A touch leaves its button hovered, so there only the keyboard shows the chip. */
+@media (hover: hover) {
+  /* One name at a time, or the focused button's could cover its neighbour's. */
+  :has(> .mermaid-lightbox-tip:hover) > .mermaid-lightbox-tip:not(:hover)::after {
+    display: none;
+  }
+  .mermaid-lightbox-tip:hover:not(:focus-visible)::after,
+  .mermaid-lightbox-tip-quiet:hover::after {
+    display: block;
+    animation-delay: 0.3s;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mermaid-lightbox-tip::after {
+    animation-duration: 0s;
+  }
+}
+@media (forced-colors: active) {
+  .mermaid-lightbox-tip::after {
+    border: 1px solid CanvasText;
+    background: Canvas;
+    color: CanvasText;
+  }
+}

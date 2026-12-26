@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="merfolk-js">
+<title>merfolk-js</title>
+<g fill="none" stroke-width="8" stroke-linecap="round">
+<path d="M12 58V34a10 10 0 0 1 20 0" stroke="#e23d78"/>
+<path d="M32 34a10 10 0 0 1 20 0V58" stroke="#0e9f8e"/>
+<path d="M32 14V58" stroke="#f08c00"/>
+</g>
+<path d="M32 2 40 10 32 18 24 10Z" fill="#f08c00" stroke="#f08c00" stroke-width="2.5" stroke-linejoin="round"/>
+</svg>

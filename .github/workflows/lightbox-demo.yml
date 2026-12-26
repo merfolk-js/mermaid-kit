@@ -1,0 +1,53 @@
+name: lightbox-demo
+
+# Publishes mermaid-lightbox's demo pages (packages/mermaid-lightbox/demo) to GitHub Pages. Off
+# until the repository variable LIGHTBOX_DEMO_ENABLED is set to `true`: set it once Pages is on for
+# this repository (source: GitHub Actions) and the demo's hostname points here. Until then
+# merfolk-js/mermaid-lightbox serves the last demo it built.
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'packages/mermaid-lightbox/**'
+      - '.github/workflows/lightbox-demo.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lightbox-demo
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: ${{ github.ref == 'refs/heads/main' && vars.LIGHTBOX_DEMO_ENABLED == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: ./.github/actions/setup
+
+      - name: Build the demo
+        run: pnpm --filter @merfolk-js/mermaid-lightbox demo:build
+
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: packages/mermaid-lightbox/_site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write # publish the site
+      id-token: write # verify the deployment came from this workflow
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

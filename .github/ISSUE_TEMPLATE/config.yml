@@ -1,8 +1,5 @@
 blank_issues_enabled: false
 contact_links:
-  - name: Lightbox bug (mermaid-lightbox)
-    url: https://github.com/merfolk-js/mermaid-lightbox/issues
-    about: Problems with the enlarged view itself (zoom, pan, focus, keyboard) belong in the mermaid-lightbox repository.
   - name: Mermaid rendering bug (Mermaid)
     url: https://github.com/mermaid-js/mermaid/issues
     about: A diagram that renders wrong in Mermaid's own live editor too is a Mermaid bug.

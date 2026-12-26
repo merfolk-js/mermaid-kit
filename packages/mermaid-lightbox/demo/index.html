@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>mermaid-lightbox: enlarge any Mermaid diagram</title>
+    <meta
+      name="description"
+      content="Try mermaid-lightbox: an Enlarge button and an accessible dialog for Mermaid diagrams, with no duplicate IDs. Click any diagram on this page."
+    />
+    <link rel="canonical" href="https://merfolk-mermaid-lightbox.jasonworden.com/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="mermaid-lightbox: enlarge any Mermaid diagram" />
+    <meta
+      property="og:description"
+      content="Try mermaid-lightbox: an Enlarge button and an accessible dialog for Mermaid diagrams, with no duplicate IDs. Click any diagram on this page."
+    />
+    <meta property="og:url" content="https://merfolk-mermaid-lightbox.jasonworden.com/" />
+    <meta property="og:site_name" content="mermaid-lightbox" />
+    <meta
+      property="og:image"
+      content="https://merfolk-mermaid-lightbox.jasonworden.com/og-card.png"
+    />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="mermaid-lightbox: Enlarge any Mermaid diagram" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="favicon.ico" sizes="48x48" />
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+    <link rel="stylesheet" href="../dist/style.css" />
+    <link rel="stylesheet" href="../dist/zoom.css" />
+    <link rel="stylesheet" href="../dist/source.css" />
+    <link rel="stylesheet" href="demo.css" />
+    <script>
+      // A stored choice of light or dark, before the first paint (color-mode.js stores it).
+      try {
+        const chosen = localStorage.getItem('mermaid-lightbox-demo-color-scheme');
+        if (chosen === 'light' || chosen === 'dark') {
+          document.documentElement.style.colorScheme = chosen;
+        }
+      } catch {
+        // Storage is blocked: follow the system.
+      }
+    </script>
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="site-name" href="./">mermaid-lightbox</a>
+      <nav aria-label="Main">
+        <a href="./" aria-current="page">Demo</a>
+        <a href="vue.html">Vue</a>
+        <a href="https://github.com/merfolk-js/mermaid-kit/tree/main/packages/mermaid-lightbox"
+          >GitHub</a
+        >
+        <a href="https://www.npmjs.com/package/@merfolk-js/mermaid-lightbox">npm</a>
+        <a href="https://jasonworden.com/blog/introducing-mermaid-lightbox/">Blog post</a>
+        <button type="button" class="color-toggle"></button>
+      </nav>
+    </header>
+    <h1>Enlarge any Mermaid diagram</h1>
+    <p class="lede">
+      Each diagram gets an Enlarge button above its top-right corner. Click the button or the
+      diagram to open it in a dialog; press Escape, click outside the panel or use the close button
+      to close it. In the dialog you can zoom with the buttons at the bottom, a pinch or a
+      double-click, and drag to move around. The button beside Enlarge shows the diagram's Mermaid
+      source, and so does the one beside the close button in the dialog.
+    </p>
+    <p>
+      <a href="vue.html">The same in Vue</a>, where the diagrams re-render and the library runs with
+      <code>placement: 'inside'</code>.
+    </p>
+    <p id="mermaid-version"></p>
+
+    <h2>A flowchart</h2>
+    <pre class="mermaid">
+flowchart LR
+  A[Browser] --> B{Cache?}
+  B -- hit --> C[Serve]
+  B -- miss --> D[Origin]
+  D --> C
+    </pre>
+
+    <h2>A sequence diagram</h2>
+    <pre class="mermaid">
+sequenceDiagram
+  participant U as User
+  participant S as Server
+  U->>S: Request
+  S-->>U: Response
+    </pre>
+
+    <h2>A wide flowchart</h2>
+    <p>Too wide to fit a phone at a readable size, so there it scrolls sideways instead.</p>
+    <pre class="mermaid">
+flowchart LR
+  A[Plan] --> B[Design] --> C[Build] --> D[Test] --> E[Review] --> F[Stage] --> G[Release] --> H[Monitor] --> I[Learn]
+    </pre>
+
+    <h2>A pie chart</h2>
+    <pre class="mermaid">
+pie title Page weight
+  "Images" : 62
+  "Scripts" : 23
+  "Styles" : 9
+  "Fonts" : 6
+    </pre>
+
+    <h2>An image</h2>
+    <p>
+      Images can use the same dialog. They're left alone unless the page calls
+      <code>enhanceImages()</code>; this one is shown at its natural size at most.
+    </p>
+    <img
+      class="demo-image"
+      src="landscape.svg"
+      width="2400"
+      height="1350"
+      alt="Mountains at sunset, as a flat illustration"
+    />
+
+    <h2>Anything else</h2>
+    <p>
+      <code>enhanceLightbox()</code> does the same for any element you select, such as a table too
+      wide for the page. The dialog shows a copy at its own size.
+    </p>
+    <div class="demo-scroll">
+      <table class="demo-table" aria-label="Browser test matrix">
+        <thead>
+          <tr>
+            <th>Browser</th>
+            <th>Mermaid versions</th>
+            <th>Opens and fits</th>
+            <th>Focus returns</th>
+            <th>Source toggle</th>
+            <th>Images and other content</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Chromium</td>
+            <td>11, 12</td>
+            <td>✓</td>
+            <td>✓</td>
+            <td>✓</td>
+            <td>✓</td>
+          </tr>
+          <tr>
+            <td>Firefox</td>
+            <td>11, 12</td>
+            <td>✓</td>
+            <td>✓</td>
+            <td>✓</td>
+            <td>✓</td>
+          </tr>
+          <tr>
+            <td>WebKit</td>
+            <td>11, 12</td>
+            <td>✓</td>
+            <td>✓</td>
+            <td>✓</td>
+            <td>✓</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <section class="install">
+      <h2>Install</h2>
+      <pre><code>npm install @merfolk-js/mermaid-lightbox</code></pre>
+      <p>
+        The
+        <a
+          href="https://github.com/merfolk-js/mermaid-kit/tree/main/packages/mermaid-lightbox#readme"
+          >README</a
+        >
+        has the options and styling.
+      </p>
+    </section>
+
+    <script>
+      // Mermaid 13 unless the address says `?mermaid=11` or `?mermaid=12`. An import map, so the
+      // module below can import that version statically. An `await import()` finishes after the
+      // page's load event, when Mermaid 13's browser build starts drawing as soon as it loads,
+      // before `initialize()` can stop it or set the theme.
+      const asked = new URLSearchParams(location.search).get('mermaid');
+      const major = asked === '11' || asked === '12' ? asked : '13';
+      const mermaidRoot = `../node_modules/mermaid-${major}`;
+      const importMap = document.createElement('script');
+      importMap.type = 'importmap';
+      importMap.textContent = JSON.stringify({
+        imports: { mermaid: `${mermaidRoot}/dist/mermaid.esm.min.mjs` },
+      });
+      document.currentScript.after(importMap);
+    </script>
+    <script type="module">
+      import mermaid from 'mermaid';
+      import { enhanceImages, enhanceLightbox, enhanceMermaid } from '../dist/mermaid-lightbox.js';
+      import { zoom } from '../dist/zoom.js';
+      import { sourcePanel } from '../dist/source.js';
+      import { addColorToggle, isDark } from './color-mode.js';
+      import { runMermaid } from './load-error.js';
+
+      addColorToggle(document.querySelector('.color-toggle'));
+      mermaid.initialize({ startOnLoad: false, theme: isDark() ? 'dark' : 'default' });
+
+      // Before `run()`, so the library reads each diagram's source before Mermaid draws over it.
+      enhanceMermaid({ selector: 'pre.mermaid', zoom: zoom(), sourcePanel: sourcePanel() });
+      enhanceImages({ selector: '.demo-image', zoom: zoom() });
+      enhanceLightbox({ selector: '.demo-table', zoom: zoom() });
+
+      const { version } = await (await fetch(`${mermaidRoot}/package.json`)).json();
+      document.getElementById('mermaid-version').textContent = `Mermaid ${version}`;
+      await runMermaid(mermaid, { querySelector: 'pre.mermaid' });
+    </script>
+  </body>
+</html>

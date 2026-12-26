@@ -1,0 +1,358 @@
+/*
+ * mermaid-lightbox
+ *
+ * Colours are custom properties, so set them on :root (or any ancestor) to
+ * match your theme:
+ *
+ *   --mermaid-lightbox-bg        panel background; the buttons' background is a
+ *                                tint of it
+ *   --mermaid-lightbox-text      text colour, and the buttons' icons
+ *   --mermaid-lightbox-control-bg      the buttons' background, on its own
+ *   --mermaid-lightbox-control-text    the buttons' icons, on their own
+ *   --mermaid-lightbox-control-radius  the buttons' corner radius
+ *   --mermaid-lightbox-rest-opacity    opacity of the buttons on the page, until
+ *                                the pointer or the keyboard reaches them
+ *   --mermaid-lightbox-border    border of the source, on the page or in the dialog
+ *   --mermaid-lightbox-backdrop  colour behind the panel
+ *   --mermaid-lightbox-radius    corner radius of the panel
+ *   --mermaid-lightbox-gutter    space above and below a diagram; the buttons
+ *                                sit in the space above (0 puts them over it)
+ *   --mermaid-lightbox-source-gap  space between a diagram and its source
+ *
+ * The buttons' icons are properties too. Each is a `url()` of an image, of which
+ * only the shape shows, in the colour of the button's icons:
+ *
+ *   --mermaid-lightbox-icon-enlarge
+ *   --mermaid-lightbox-icon-source
+ *   --mermaid-lightbox-icon-close
+ *   --mermaid-lightbox-icon-size   width and height of every icon
+ *
+ * The defaults are system colours, which follow the page's `color-scheme`.
+ * The build puts the tooltip's rules in the same file.
+ */
+@import './tooltip.css';
+
+/* Each diagram and its buttons. They sit in a gutter above the diagram's
+   top-right corner, so they never cover it, with the same space below to
+   balance it. Enlarge is the only cue on touch screens, and the keyboard route. */
+.mermaid-figure,
+.mermaid-lightbox-host {
+  position: relative;
+  padding-block: var(--mermaid-lightbox-gutter, 2.5rem);
+}
+.mermaid-lightbox-clickable svg {
+  cursor: zoom-in;
+}
+.mermaid-lightbox-clickable svg a {
+  cursor: pointer;
+}
+/* An element and its Enlarge button, from enhanceLightbox() or enhanceImages().
+   The wrapper is as wide as the element, so the button sits over its top-right
+   corner. */
+.mermaid-lightbox-item {
+  position: relative;
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+}
+.mermaid-lightbox-image > img {
+  display: block;
+}
+.mermaid-lightbox-item > .mermaid-enlarge {
+  top: 0.5rem;
+  right: 0.5rem;
+}
+.mermaid-lightbox-item.mermaid-lightbox-clickable > :first-child {
+  cursor: zoom-in;
+}
+.mermaid-enlarge,
+.mermaid-source-toggle,
+.mermaid-lightbox-close {
+  /* At the top right of what they belong to, so their names open below them and
+     reach left. */
+  --mermaid-lightbox-tip-inset: calc(100% + var(--mermaid-lightbox-tip-gap, 0.5rem)) 0 auto auto;
+  --mermaid-lightbox-tip-shift: 0;
+  --mermaid-lightbox-icon-box: var(--mermaid-lightbox-icon-size, 1rem);
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 2rem;
+  height: 2rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--mermaid-lightbox-control-radius, 999px);
+  font: inherit;
+  cursor: pointer;
+}
+/* On the page only the icon shows, and faintly, so that the buttons don't draw
+   the eye from the diagram. The states below are in `:where()`, so that they
+   weigh no more than this and the order decides. */
+.mermaid-enlarge,
+.mermaid-source-toggle {
+  position: absolute;
+  top: 0;
+  right: 0;
+  background: transparent;
+  color: var(--mermaid-lightbox-text, CanvasText);
+  box-shadow: none;
+  opacity: var(--mermaid-lightbox-rest-opacity, 0.45);
+}
+/* With `placement: 'inside'` they are on the diagram's own background, and on an image
+   or another element over its content: either can be as dark as the icons, or as light. In `srgb`, as Chromium can paint white mixed in
+   `oklab` as cyan when the element is see-through. */
+:where(.mermaid-lightbox-host, .mermaid-lightbox-item)
+  > :is(.mermaid-enlarge, .mermaid-source-toggle) {
+  background: color-mix(in srgb, var(--mermaid-lightbox-bg, Canvas) 70%, transparent);
+}
+/* With no pointer to bring them out, they start a little stronger. */
+@media (hover: none) {
+  .mermaid-enlarge,
+  .mermaid-source-toggle {
+    opacity: var(--mermaid-lightbox-rest-opacity, 0.6);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .mermaid-enlarge,
+  .mermaid-source-toggle {
+    transition:
+      opacity 0.15s,
+      color 0.15s,
+      background-color 0.15s;
+  }
+}
+/* `max()`, so that a page that wants them stronger at rest doesn't see them fade. */
+:where(.mermaid-figure, .mermaid-lightbox-host, .mermaid-lightbox-item):hover
+  > :where(.mermaid-enlarge, .mermaid-source-toggle) {
+  opacity: max(0.75, var(--mermaid-lightbox-rest-opacity, 0));
+}
+/* The background colour with a little of the text colour in it, and the icon in
+   the text colour: a quiet button, and opaque, so it shows over a diagram or a
+   photo in light and dark. In `srgb`, as the backing above. */
+.mermaid-enlarge:where(:hover, :focus-visible),
+.mermaid-source-toggle:where(:hover, :focus-visible, [aria-expanded='true']),
+.mermaid-lightbox-close {
+  background: var(
+    --mermaid-lightbox-control-bg,
+    color-mix(
+      in srgb,
+      var(--mermaid-lightbox-text, CanvasText) 14%,
+      var(--mermaid-lightbox-bg, Canvas)
+    )
+  );
+  color: var(--mermaid-lightbox-control-text, var(--mermaid-lightbox-text, CanvasText));
+  opacity: 1;
+}
+.mermaid-enlarge {
+  cursor: zoom-in;
+}
+.mermaid-source-toggle {
+  right: 2.25rem;
+}
+.mermaid-lightbox-close:hover {
+  background-image: linear-gradient(color-mix(in oklab, currentColor 18%, transparent) 0 0);
+}
+/* A ring of the icon's colour with the button's own colour around it, so it
+   shows whatever is behind the button. */
+.mermaid-enlarge:focus-visible,
+.mermaid-source-toggle:focus-visible,
+.mermaid-lightbox-close:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -4px;
+}
+/* The diagram's source, shown under it by the source button. After the figure
+   it sits in the gutter below the diagram, the source gap away from it. */
+.mermaid-source {
+  margin: calc(var(--mermaid-lightbox-source-gap, 1.5rem) - var(--mermaid-lightbox-gutter, 2.5rem))
+    0 1rem;
+}
+.mermaid-figure > .mermaid-source {
+  margin: var(--mermaid-lightbox-source-gap, 1.5rem) 0 0;
+}
+.mermaid-source[hidden] {
+  display: none;
+}
+/* The look of the block the library builds. One that came with the page keeps
+   its own. */
+.mermaid-source[data-mermaid-lightbox-created] {
+  box-sizing: border-box;
+  max-height: 24rem;
+  padding: 0.75rem 1rem;
+  overflow: auto;
+  border: 1px solid
+    var(--mermaid-lightbox-border, color-mix(in oklab, currentColor 25%, transparent));
+  border-radius: 0.375rem;
+  background: color-mix(in oklab, currentColor 5%, transparent);
+  color: var(--mermaid-lightbox-text, CanvasText);
+  font:
+    0.8125rem/1.6 ui-monospace,
+    SFMono-Regular,
+    Menlo,
+    Consolas,
+    monospace;
+  text-align: left;
+  white-space: pre;
+  tab-size: 2;
+}
+.mermaid-source[data-mermaid-lightbox-created] > code {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+}
+/* Nothing to enlarge until Mermaid has drawn the diagram. This matters for a
+   button that is already in the page's markup. */
+.mermaid-figure:not([data-mermaid-lightbox-ready]) > .mermaid-enlarge {
+  display: none;
+}
+
+/* The icons are masks filled with the text colour, so the buttons need no
+   markup of their own. */
+.mermaid-enlarge::before,
+.mermaid-source-toggle::before,
+.mermaid-lightbox-close::before {
+  content: '';
+  flex: none;
+  width: var(--mermaid-lightbox-icon-box);
+  height: var(--mermaid-lightbox-icon-box);
+  background-color: currentColor;
+}
+.mermaid-source-toggle::before {
+  mask: var(
+      --mermaid-lightbox-icon-source,
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m18 16 4-4-4-4M6 8l-4 4 4 4m8.5-12-5 16'/%3E%3C/svg%3E")
+    )
+    center / contain no-repeat;
+}
+.mermaid-enlarge::before {
+  mask: var(
+      --mermaid-lightbox-icon-enlarge,
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7'/%3E%3C/svg%3E")
+    )
+    center / contain no-repeat;
+}
+.mermaid-lightbox-close::before {
+  mask: var(
+      --mermaid-lightbox-icon-close,
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M18 6 6 18M6 6l12 12'/%3E%3C/svg%3E")
+    )
+    center / contain no-repeat;
+}
+/* A page's own icon, from the `icons` option, takes the mask's place, in the zoom
+   buttons too. It is a flex box so that space around the markup takes no room,
+   even in a <pre>, and passes clicks and the cursor through to its button. */
+.mermaid-lightbox-has-icon::before {
+  display: none;
+}
+.mermaid-lightbox-icon {
+  display: flex;
+  flex: none;
+  width: var(--mermaid-lightbox-icon-box);
+  height: var(--mermaid-lightbox-icon-box);
+  pointer-events: none;
+}
+.mermaid-lightbox-icon > svg {
+  width: 100%;
+  height: 100%;
+}
+/* High contrast modes replace background colours, which would hide a mask's
+   fill; paint it with the system button text colour instead, and draw the edge
+   that the background no longer shows. A page's own icon takes `color`. */
+@media (forced-colors: active) {
+  .mermaid-enlarge,
+  .mermaid-source-toggle,
+  .mermaid-lightbox-close {
+    border: 1px solid ButtonText;
+    background: Canvas;
+    color: ButtonText;
+    opacity: 1;
+  }
+  .mermaid-enlarge::before,
+  .mermaid-source-toggle::before,
+  .mermaid-lightbox-close::before {
+    forced-color-adjust: none;
+    background-color: ButtonText;
+  }
+}
+
+/* Enlarged view: a native <dialog> opened with showModal(). The dialog covers
+   the viewport and centres a panel that shrinks to fit the diagram; the script
+   sizes the diagram to fill the space. */
+.mermaid-lightbox {
+  inset: 0;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 1.5rem;
+  border: 0;
+  background: transparent;
+  color: var(--mermaid-lightbox-text, CanvasText);
+  cursor: zoom-out;
+}
+.mermaid-lightbox[open] {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.mermaid-lightbox::backdrop {
+  background: var(--mermaid-lightbox-backdrop, rgb(0 0 0 / 0.75));
+}
+/* Stop the page scrolling behind the dialog. */
+html:has(.mermaid-lightbox[open]) {
+  overflow: hidden;
+}
+.mermaid-lightbox-panel {
+  display: flex;
+  flex-direction: column;
+  row-gap: 0.25rem;
+  box-sizing: border-box;
+  max-width: 100%;
+  max-height: 100%;
+  padding: 0.5rem 1rem 1rem;
+  border-radius: var(--mermaid-lightbox-radius, 0.5rem);
+  background: var(--mermaid-lightbox-bg, Canvas);
+  cursor: auto;
+}
+/* The close button has a row of its own above the diagram, so it never covers
+   a corner of it. The negative margin puts it as far from the panel's right
+   edge as from its top, while the diagram keeps the wider side padding. */
+.mermaid-lightbox-close {
+  --mermaid-lightbox-icon-box: var(--mermaid-lightbox-icon-size, 1.125rem);
+  align-self: flex-end;
+  width: 2.5rem;
+  height: 2.5rem;
+  margin-inline-end: -0.5rem;
+}
+/* On a page that reads right to left it is at the top left. */
+.mermaid-lightbox-close:dir(rtl) {
+  --mermaid-lightbox-tip-inset: calc(100% + var(--mermaid-lightbox-tip-gap, 0.5rem)) auto auto 0;
+}
+.mermaid-lightbox-inner {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.mermaid-lightbox-inner > * {
+  /* Auto margins centre a diagram smaller than the panel without clipping the
+     left edge of one that overflows and scrolls. */
+  flex: none;
+  margin: auto;
+}
+/* Phones: use the whole screen, so a wide diagram stays readable and scrolls. */
+@media (max-width: 639px) {
+  .mermaid-lightbox {
+    padding: 0;
+  }
+  .mermaid-lightbox-panel {
+    width: 100%;
+    height: 100%;
+    border-radius: 0;
+  }
+}

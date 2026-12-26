@@ -1,0 +1,245 @@
+/*
+ * mermaid-lightbox zoom
+ *
+ * The buttons that zoom() adds to the enlarged view. Load it after style.css.
+ * They are tinted as the round buttons of style.css are, so they follow the same
+ * custom properties. Their icons are the images in these:
+ *
+ *   --mermaid-lightbox-icon-zoom-in
+ *   --mermaid-lightbox-icon-zoom-out
+ *   --mermaid-lightbox-icon-fit
+ */
+
+/* Fill the dialog rather than shrink to the diagram, so the buttons stay where
+   they are while the diagram changes size. */
+.mermaid-lightbox-zoomable .mermaid-lightbox-panel {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+/* A drag moves the content, so it can't select it, and two fingers zoom it, not
+   the page. The edges in `data-more` have more beyond them, and fade out. The
+   space is the height of the buttons, which zoom() measures, so that they never
+   cover the end of the content. */
+.mermaid-lightbox-zoomable .mermaid-lightbox-inner {
+  padding-bottom: var(--mermaid-lightbox-zoom-space, 0);
+  scroll-padding-bottom: var(--mermaid-lightbox-zoom-space, 0);
+  --mermaid-lightbox-fade-left: 0px;
+  --mermaid-lightbox-fade-right: 0px;
+  --mermaid-lightbox-fade-top: 0px;
+  --mermaid-lightbox-fade-bottom: 0px;
+  -webkit-user-select: none;
+  user-select: none;
+  touch-action: pan-x pan-y;
+  mask-image:
+    linear-gradient(
+      to right,
+      transparent,
+      #000 var(--mermaid-lightbox-fade-left) calc(100% - var(--mermaid-lightbox-fade-right)),
+      transparent
+    ),
+    linear-gradient(
+      to bottom,
+      transparent,
+      #000 var(--mermaid-lightbox-fade-top) calc(100% - var(--mermaid-lightbox-fade-bottom)),
+      transparent
+    );
+  mask-composite: intersect;
+}
+/* WebKit takes a zoomed table to be wider than it is, and leaves space for that.
+   `:where()`, so that the page's own rule wins. */
+:where(.mermaid-lightbox-zoomable .mermaid-lightbox-inner > *) {
+  min-width: 0;
+}
+.mermaid-lightbox-inner[data-more~='left'] {
+  --mermaid-lightbox-fade-left: 3rem;
+}
+.mermaid-lightbox-inner[data-more~='right'] {
+  --mermaid-lightbox-fade-right: 3rem;
+}
+.mermaid-lightbox-inner[data-more~='top'] {
+  --mermaid-lightbox-fade-top: 3rem;
+}
+.mermaid-lightbox-inner[data-more~='bottom'] {
+  --mermaid-lightbox-fade-bottom: 3rem;
+}
+.mermaid-lightbox-pannable {
+  cursor: grab;
+}
+.mermaid-lightbox-panning {
+  cursor: grabbing;
+}
+
+/* Centred with margins, which leaves `transform` to the animation. */
+.mermaid-lightbox-zoom {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 1.75rem;
+  display: flex;
+  gap: 0.125rem;
+  box-sizing: border-box;
+  width: fit-content;
+  margin-inline: auto;
+  padding: 0.25rem;
+  border-radius: var(--mermaid-lightbox-control-radius, 999px);
+  background: var(
+    --mermaid-lightbox-control-bg,
+    color-mix(
+      in srgb,
+      var(--mermaid-lightbox-text, CanvasText) 14%,
+      var(--mermaid-lightbox-bg, Canvas)
+    )
+  );
+  color: var(--mermaid-lightbox-control-text, var(--mermaid-lightbox-text, CanvasText));
+}
+.mermaid-lightbox-zoom[hidden] {
+  display: none;
+}
+/* Two quick taps are two steps, not a double-tap that zooms the page. */
+.mermaid-lightbox-zoom > button {
+  --mermaid-lightbox-icon-box: var(--mermaid-lightbox-icon-size, 1.125rem);
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 2.5rem;
+  height: 2.5rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--mermaid-lightbox-control-radius, 999px);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.mermaid-lightbox-zoom > button:hover {
+  background: color-mix(in oklab, currentColor 18%, transparent);
+}
+.mermaid-lightbox-zoom > button:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -2px;
+}
+.mermaid-lightbox-zoom > button[aria-disabled='true'] {
+  background: transparent;
+  cursor: default;
+}
+
+/* The buttons' names clear the pill's own padding by 0.5rem. Here, and not as a
+   value of the property, so that a page can set it from anywhere above. */
+.mermaid-lightbox-zoom > button::after {
+  bottom: calc(100% + var(--mermaid-lightbox-tip-gap, 0.75rem));
+}
+
+/* Masks filled with the text colour, like the icons in style.css. */
+.mermaid-lightbox-zoom > button::before {
+  content: '';
+  flex: none;
+  width: var(--mermaid-lightbox-icon-box);
+  height: var(--mermaid-lightbox-icon-box);
+  background-color: currentColor;
+}
+/* Only the icon, so the focus ring of a button that has just dimmed stays clear. */
+.mermaid-lightbox-zoom > button[aria-disabled='true']::before,
+.mermaid-lightbox-zoom > button[aria-disabled='true'] > .mermaid-lightbox-icon {
+  opacity: 0.32;
+}
+.mermaid-lightbox-zoom > .mermaid-lightbox-zoom-out::before {
+  mask: var(
+      --mermaid-lightbox-icon-zoom-out,
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14'/%3E%3C/svg%3E")
+    )
+    center / contain no-repeat;
+}
+.mermaid-lightbox-zoom > .mermaid-lightbox-zoom-fit::before {
+  mask: var(
+      --mermaid-lightbox-icon-fit,
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3M9 8h6a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z'/%3E%3C/svg%3E")
+    )
+    center / contain no-repeat;
+}
+.mermaid-lightbox-zoom > .mermaid-lightbox-zoom-in::before {
+  mask: var(
+      --mermaid-lightbox-icon-zoom-in,
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 5v14M5 12h14'/%3E%3C/svg%3E")
+    )
+    center / contain no-repeat;
+}
+
+/* For screen readers only. `display: none` would silence it. */
+.mermaid-lightbox-zoom-level {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (max-width: 639px) {
+  .mermaid-lightbox-zoom > button {
+    --mermaid-lightbox-icon-box: var(--mermaid-lightbox-icon-size, 1.25rem);
+    width: 3rem;
+    height: 3rem;
+  }
+}
+
+/* High contrast modes replace the colours, so paint the icons with the system
+   button text colour, and draw the edge that the background no longer shows. */
+@media (forced-colors: active) {
+  .mermaid-lightbox-zoom {
+    border: 1px solid ButtonText;
+    color: ButtonText;
+  }
+  .mermaid-lightbox-zoom > button::before {
+    forced-color-adjust: none;
+    background-color: ButtonText;
+  }
+}
+
+/* The pulse. With reduced motion it is a ring that fades where it is. */
+.mermaid-lightbox-zoom-pulse {
+  animation: mermaid-lightbox-zoom-ring 0.6s;
+}
+/* Rise in when the dialog opens. The pulse lists the rise too, or it
+   would play again after the pulse. */
+@media (prefers-reduced-motion: no-preference) {
+  .mermaid-lightbox-zoom {
+    animation: mermaid-lightbox-zoom-rise 0.5s 0.25s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+  }
+  .mermaid-lightbox-zoom-pulse {
+    animation:
+      mermaid-lightbox-zoom-rise 0.5s 0.25s cubic-bezier(0.2, 0.7, 0.2, 1) backwards,
+      mermaid-lightbox-zoom-pulse 0.6s;
+  }
+}
+@keyframes mermaid-lightbox-zoom-rise {
+  from {
+    opacity: 0;
+    transform: translateY(0.625rem);
+  }
+}
+@keyframes mermaid-lightbox-zoom-pulse {
+  from {
+    box-shadow: 0 0 0 0 var(--mermaid-lightbox-control-bg, var(--mermaid-lightbox-text, CanvasText));
+  }
+  35% {
+    transform: scale(1.08);
+  }
+  to {
+    box-shadow: 0 0 0 0.875rem transparent;
+  }
+}
+@keyframes mermaid-lightbox-zoom-ring {
+  from {
+    box-shadow: 0 0 0 0.375rem
+      var(--mermaid-lightbox-control-bg, var(--mermaid-lightbox-text, CanvasText));
+  }
+  to {
+    box-shadow: 0 0 0 0.375rem transparent;
+  }
+}

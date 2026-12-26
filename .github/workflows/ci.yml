@@ -201,13 +201,129 @@ jobs:
       - name: Dev-server tests
         run: pnpm test:dev
 
+  # mermaid-lightbox's own checks. Its types and unit tests run in `quality`, with every package's.
+  lightbox:
+    name: lightbox (lint, size, package)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: packages/mermaid-lightbox
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - id: setup
+        uses: ./.github/actions/setup
+
+      - name: Install typos
+        id: typos
+        uses: taiki-e/install-action@062d82859d20a0f57c83c675991076a8024f2d02 # v2.91.1
+        with:
+          tool: typos@1.53.0
+
+      - name: Code (ESLint)
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        run: pnpm lint
+
+      - name: Mermaid diagrams (mermaid-lint)
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        run: pnpm lint:mermaid
+
+      - name: Spelling (typos)
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' && steps.typos.outcome == 'success' }}
+        run: pnpm lint:spelling
+
+      - name: Unused files, dependencies and exports (knip)
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        run: pnpm lint:unused
+
+      - name: Build
+        id: build
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        run: pnpm build
+
+      - name: Size budgets
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: pnpm test:size
+
+      - name: Packed tarball
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: pnpm test:package
+
+  # The image's browsers only work with the Playwright version they were built for, so its tag is
+  # the installed @playwright/test version; packages/mermaid-lightbox/test/ci.test.ts checks it.
+  lightbox-browsers:
+    name: lightbox browsers (${{ matrix.browser }}, mermaid ${{ matrix.mermaid }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    container:
+      image: mcr.microsoft.com/playwright:v1.66.0-noble
+      options: --user 1001
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
+        mermaid: [11, 12, 13]
+    defaults:
+      run:
+        working-directory: packages/mermaid-lightbox
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: ./.github/actions/setup
+
+      - name: Build the library
+        run: pnpm build
+
+      - name: Browser tests
+        env:
+          PROJECT: ${{ matrix.browser }}-mermaid-${{ matrix.mermaid }}
+        run: pnpm test:e2e --project="$PROJECT"
+
+      - name: Upload browser test traces
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: lightbox-test-results-${{ matrix.browser }}-mermaid-${{ matrix.mermaid }}
+          path: packages/mermaid-lightbox/test-results/
+          if-no-files-found: ignore
+          retention-days: 7
+
+  # Timings, in the job's log. Not a gate: `ci` does not need it.
+  lightbox-benchmarks:
+    name: lightbox benchmarks
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    container:
+      image: mcr.microsoft.com/playwright:v1.66.0-noble
+      options: --user 1001
+    defaults:
+      run:
+        working-directory: packages/mermaid-lightbox
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: ./.github/actions/setup
+
+      - name: Build the library
+        run: pnpm build
+
+      - name: Benchmarks
+        run: pnpm bench
+
   # The single required status check: fails unless every job above succeeded. A skipped or
   # cancelled job fails it too.
   ci:
     name: ci
     # Keep always(): without it a failed need skips this job, and a skipped job reports no result.
     if: always()
-    needs: [quality, test, e2e, e2e-dev]
+    needs: [quality, test, e2e, e2e-dev, lightbox, lightbox-browsers]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
