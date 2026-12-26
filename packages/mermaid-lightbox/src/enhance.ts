@@ -158,7 +158,10 @@ const DEFAULT_TEXT: EnhanceText = {
 
 /** Source text as Mermaid reads it: no blank lines around it, no shared indentation. */
 function dedent(text: string) {
-  const lines = text.replace(/^\s*\n|\s+$/g, '').split('\n');
+  const lines = text
+    .trimEnd()
+    .replace(/^\s*\n/, '')
+    .split('\n');
   const indent = Math.min(...lines.filter((line) => line.trim()).map((line) => line.search(/\S/)));
   return lines.map((line) => line.slice(indent)).join('\n');
 }

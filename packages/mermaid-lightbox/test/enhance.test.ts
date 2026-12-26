@@ -580,6 +580,40 @@ describe('enhanceMermaid: the source button', () => {
     expect(panel().textContent).toBe('pie\n  "A" : 1');
   });
 
+  /** The source block's text for a source given in `data-mermaid-source-text`. */
+  function shown(source: string) {
+    document.body.innerHTML = `<pre class="mermaid">${RENDERED}</pre>`;
+    $('.mermaid').setAttribute('data-mermaid-source-text', source);
+    handle = enhanceMermaid();
+    return panel().textContent;
+  }
+
+  it.each([
+    ['blank lines before the source', '\n \t\n\n  pie\n    "A" : 1', 'pie\n  "A" : 1'],
+    ['whitespace after the source', 'pie\n  "A" : 1 \t\n\n  ', 'pie\n  "A" : 1'],
+    [
+      'the indentation of a source with no line break before it',
+      '  pie\n    "A" : 1',
+      'pie\n  "A" : 1',
+    ],
+    ['CRLF blank lines around the source', '\r\n\r\n  pie\r\n    "A" : 1\r\n', 'pie\r\n  "A" : 1'],
+  ])('leaves out %s', (_, source, expected) => {
+    expect(shown(source)).toBe(expected);
+  });
+
+  it('keeps whitespace-only lines inside the source, less the shared indentation', () => {
+    expect(shown('\n  pie\n\n    \n    "A" : 1\n')).toBe('pie\n\n  \n  "A" : 1');
+  });
+
+  it('reads a source with a long run of spaces inside it in linear time', () => {
+    const source = `pie${' '.repeat(200_000)}title`;
+    const start = performance.now();
+    const text = shown(source);
+    // A few milliseconds in linear time; many seconds if each space starts a new search.
+    expect(performance.now() - start).toBeLessThan(1000);
+    expect(text === source).toBe(true);
+  });
+
   it('reads the source of a diagram added later, even if it is drawn before the scan', async () => {
     setup('<main></main>');
     $('main').innerHTML = `<pre class="mermaid">${SOURCE}</pre>`;
