@@ -34,6 +34,8 @@ runtime and the stylesheet for a site built with any other tool. None of these t
 
 - `docs-site/`: the documentation site, a Starlight site built with the kit.
 
+- `packages/mermaid-lightbox/`: [`@merfolk-js/mermaid-lightbox`](packages/mermaid-lightbox/README.md),
+  the enlarged view the kit uses. It is published on its own and works without the kit.
 - `fixtures/`: eleven sites the tests build: seven Astro sites, for each Markdown processor,
   highlighter and setup, a VitePress site, an Eleventy site, and two with none of these.
 - `tests/`: build-output tests (Vitest) and browser tests (Playwright) that run on the fixtures.

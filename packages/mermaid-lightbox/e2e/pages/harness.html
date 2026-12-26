@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>mermaid-lightbox test page</title>
+    <link rel="stylesheet" href="/dist/style.css" />
+    <link rel="stylesheet" href="/dist/zoom.css" />
+    <link rel="stylesheet" href="/dist/source.css" />
+    <style>
+      body {
+        margin: 2rem;
+        font-family: system-ui, sans-serif;
+      }
+    </style>
+  </head>
+  <body>
+    <main id="main"></main>
+    <!-- Classic scripts, as on a page with no build step. `?mermaid=11` picks the major. -->
+    <script>
+      const major = new URLSearchParams(location.search).get('mermaid');
+      if (!/^\d+$/.test(major ?? '')) throw new Error('Open this page with ?mermaid=<major>');
+      document.write(`<script src="/node_modules/mermaid-${major}/dist/mermaid.min.js"><\/script>`);
+    </script>
+    <script src="/dist/mermaid-lightbox.iife.js"></script>
+    <!-- These do nothing until a test passes `zoom()` or `sourcePanel()` in. -->
+    <script src="/dist/zoom.iife.js"></script>
+    <script src="/dist/source.iife.js"></script>
+    <script>
+      mermaid.initialize({ startOnLoad: false });
+    </script>
+  </body>
+</html>

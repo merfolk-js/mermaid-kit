@@ -1,0 +1,107 @@
+{
+  "name": "@merfolk-js/mermaid-lightbox",
+  "version": "0.10.1",
+  "description": "Framework-agnostic lightbox for Mermaid diagrams: an accessible <dialog> that enlarges a diagram without duplicating IDs.",
+  "license": "MIT",
+  "author": {
+    "name": "Jason Worden",
+    "url": "https://github.com/jasonworden"
+  },
+  "funding": [
+    {
+      "type": "github",
+      "url": "https://github.com/sponsors/jasonworden"
+    },
+    {
+      "type": "ko-fi",
+      "url": "https://ko-fi.com/jasonworden"
+    }
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/merfolk-js/mermaid-kit.git",
+    "directory": "packages/mermaid-lightbox"
+  },
+  "homepage": "https://github.com/merfolk-js/mermaid-kit/tree/main/packages/mermaid-lightbox#readme",
+  "bugs": "https://github.com/merfolk-js/mermaid-kit/issues",
+  "keywords": [
+    "mermaid",
+    "lightbox",
+    "dialog",
+    "diagram",
+    "accessibility",
+    "zoom"
+  ],
+  "type": "module",
+  "sideEffects": [
+    "*.css"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/mermaid-lightbox.js"
+    },
+    "./style.css": "./dist/style.css",
+    "./zoom": {
+      "types": "./dist/zoom.d.ts",
+      "default": "./dist/zoom.js"
+    },
+    "./zoom.css": "./dist/zoom.css",
+    "./source": {
+      "types": "./dist/source.d.ts",
+      "default": "./dist/source.js"
+    },
+    "./source.css": "./dist/source.css"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build && vite build --config vite.zoom.config.ts && vite build --config vite.source.config.ts && tsc -p tsconfig.build.json && node scripts/copy-style.mjs",
+    "demo": "pnpm build && node e2e/static-server.mjs",
+    "demo:build": "pnpm build && node scripts/build-demo.mjs",
+    "test": "vitest run",
+    "test:size": "node scripts/check-size.mjs",
+    "test:e2e": "playwright test",
+    "bench": "playwright test --config playwright.bench.config.ts",
+    "lint": "eslint .",
+    "lint:mermaid": "mermaid-lint --strict",
+    "lint:spelling": "typos",
+    "lint:unused": "knip",
+    "typecheck": "tsc --noEmit",
+    "verify": "pnpm lint:spelling && pnpm verify:node",
+    "verify:node": "pnpm lint && pnpm lint:mermaid && pnpm lint:unused && pnpm typecheck && pnpm test && pnpm build && pnpm test:size && pnpm test:package",
+    "test:package": "node scripts/pack-check.mjs"
+  },
+  "peerDependencies": {
+    "mermaid": "^11.0.0 || ^12.0.0 || ^13.0.0"
+  },
+  "peerDependenciesMeta": {
+    "mermaid": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@mermaid-lint/cli": "^0.84.1",
+    "@playwright/test": "^1.66.0",
+    "@types/node": "^26.0.0",
+    "eslint": "^10.14.0",
+    "eslint-config-prettier": "^10.1.8",
+    "globals": "^17.13.0",
+    "happy-dom": "^21.0.4",
+    "knip": "^6.55.0",
+    "mermaid-11": "npm:mermaid@^11.17.2",
+    "mermaid-12": "npm:mermaid@^12.4.1",
+    "mermaid-13": "npm:mermaid@^13.0.0",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.72.1",
+    "vite": "^8.3.5",
+    "vitest": "^4.1.12",
+    "vue": "^3.5.47"
+  }
+}

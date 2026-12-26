@@ -47,6 +47,10 @@ release may change options or markup.
 
 ### Changed
 
+- mermaid-lightbox now lives in this repository, in `packages/mermaid-lightbox/`, and is still
+  published as `@merfolk-js/mermaid-lightbox`. The kit installs the same package as before.
+  Report lightbox problems here; merfolk-js/mermaid-lightbox is no longer
+  developed and will be archived.
 - The bare words `code` and `diagram` after a fence's language now have a meaning, so a fence
   that already had one of them reads differently. A caption that contains either word must be
   quoted: `mermaid caption=Source code`, which was drawn with the caption "Source", is now left as

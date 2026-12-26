@@ -8,6 +8,7 @@ playwright-report/
 dist-inject-off/
 dist-own-look/
 _site/
+bench/results.md
 .test-builds/
 
 # Design and planning notes, kept locally

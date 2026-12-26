@@ -1,0 +1,218 @@
+/*
+ * mermaid-lightbox source
+ *
+ * The button and panel that sourcePanel() adds to the enlarged view. Load it
+ * after style.css. They follow the same custom properties, and the button's icon
+ * is the image in the one for the source buttons on the page:
+ *
+ *   --mermaid-lightbox-icon-source
+ */
+
+.mermaid-lightbox-panel {
+  position: relative;
+}
+
+/* Out of the layout, so that the content keeps its size. It looks like the
+   buttons in style.css, but its name opens beside it, clear of the panel. */
+.mermaid-lightbox-source-toggle {
+  --mermaid-lightbox-tip-inset: 0.5rem calc(100% + var(--mermaid-lightbox-tip-gap, 0.5rem)) auto
+    auto;
+  --mermaid-lightbox-tip-shift: 0;
+  --mermaid-lightbox-icon-box: var(--mermaid-lightbox-icon-size, 1.125rem);
+  position: absolute;
+  top: 0.5rem;
+  inset-inline-end: 3.375rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 2.5rem;
+  height: 2.5rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--mermaid-lightbox-control-radius, 999px);
+  background: var(
+    --mermaid-lightbox-control-bg,
+    color-mix(
+      in srgb,
+      var(--mermaid-lightbox-text, CanvasText) 14%,
+      var(--mermaid-lightbox-bg, Canvas)
+    )
+  );
+  color: var(--mermaid-lightbox-control-text, var(--mermaid-lightbox-text, CanvasText));
+  font: inherit;
+  cursor: pointer;
+}
+.mermaid-lightbox-source-toggle:dir(rtl) {
+  --mermaid-lightbox-tip-inset: 0.5rem auto auto
+    calc(100% + var(--mermaid-lightbox-tip-gap, 0.5rem));
+}
+.mermaid-lightbox-source-toggle:hover,
+.mermaid-lightbox-source-toggle[aria-expanded='true'] {
+  background-image: linear-gradient(color-mix(in oklab, currentColor 18%, transparent) 0 0);
+}
+.mermaid-lightbox-source-toggle:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -4px;
+}
+.mermaid-lightbox-source-toggle::before {
+  content: '';
+  flex: none;
+  width: var(--mermaid-lightbox-icon-box);
+  height: var(--mermaid-lightbox-icon-box);
+  background-color: currentColor;
+  mask: var(
+      --mermaid-lightbox-icon-source,
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m18 16 4-4-4-4M6 8l-4 4 4 4m8.5-12-5 16'/%3E%3C/svg%3E")
+    )
+    center / contain no-repeat;
+}
+
+/* A sheet over the content, under the row of buttons. */
+.mermaid-lightbox-source-panel {
+  position: absolute;
+  inset-block: 3.25rem 1rem;
+  inset-inline: 1rem;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  border: 1px solid
+    var(--mermaid-lightbox-border, color-mix(in oklab, currentColor 25%, transparent));
+  border-radius: 0.5rem;
+  background: linear-gradient(color-mix(in oklab, currentColor 5%, transparent) 0 0)
+    var(--mermaid-lightbox-bg, Canvas);
+  font-size: 0.8125rem;
+}
+.mermaid-lightbox-source-toggle[hidden],
+.mermaid-lightbox-source-panel[hidden] {
+  display: none;
+}
+/* As wide as the dialog, so a small diagram leaves room for the source too. */
+.mermaid-lightbox-source-open .mermaid-lightbox-panel {
+  width: 100%;
+  height: 100%;
+}
+/* Under the close button is the open panel's Copy, so its name goes where this
+   button's does: beside the two of them. */
+.mermaid-lightbox-source-open .mermaid-lightbox-close {
+  --mermaid-lightbox-tip-inset: 0.5rem
+    calc(100% + 2.875rem + var(--mermaid-lightbox-tip-gap, 0.5rem)) auto auto;
+}
+.mermaid-lightbox-source-open .mermaid-lightbox-close:dir(rtl) {
+  --mermaid-lightbox-tip-inset: 0.5rem auto auto
+    calc(100% + 2.875rem + var(--mermaid-lightbox-tip-gap, 0.5rem));
+}
+/* Hidden as well as covered, so the keyboard can't reach it. It keeps its size. */
+.mermaid-lightbox-source-open:not(.mermaid-lightbox-source-beside)
+  :is(.mermaid-lightbox-inner, .mermaid-lightbox-zoom) {
+  visibility: hidden;
+}
+
+/* Beside the content, in 22rem and a gap of 2rem that padding makes. The close
+   button reaches back over it, and zoom's buttons centre in what is left. */
+.mermaid-lightbox-source-beside .mermaid-lightbox-source-panel {
+  inset-inline-start: auto;
+  width: 22rem;
+}
+.mermaid-lightbox-source-beside .mermaid-lightbox-panel {
+  padding-inline-end: 25rem;
+}
+.mermaid-lightbox-source-beside .mermaid-lightbox-close {
+  margin-inline-end: -24.5rem;
+}
+.mermaid-lightbox-source-beside .mermaid-lightbox-zoom {
+  inset-inline-end: 24rem;
+}
+
+.mermaid-lightbox-source-header {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  padding-block: 0.5rem;
+  padding-inline: 0.875rem 0.5rem;
+  border-bottom: inherit;
+  font-weight: 600;
+}
+.mermaid-lightbox-source-status {
+  font-weight: 400;
+}
+/* For screen readers only. `display: none` would silence it. */
+.mermaid-lightbox-source-status:not(.mermaid-lightbox-source-hint) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+/* Every property a page's own rule for `button` is likely to set. The padding
+   makes it large enough for a finger. */
+.mermaid-lightbox-source-copy {
+  flex: none;
+  box-sizing: border-box;
+  width: auto;
+  height: auto;
+  margin: 0;
+  margin-inline-start: auto;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid color-mix(in oklab, currentColor 25%, transparent);
+  border-radius: var(--mermaid-lightbox-control-radius, 999px);
+  background: transparent;
+  color: inherit;
+  box-shadow: none;
+  font: inherit;
+  line-height: 1.25;
+  cursor: pointer;
+}
+.mermaid-lightbox-source-beside .mermaid-lightbox-source-copy {
+  padding: 0.25rem 0.625rem;
+}
+.mermaid-lightbox-source-copy:hover {
+  background: color-mix(in oklab, currentColor 10%, transparent);
+}
+.mermaid-lightbox-source-copy:focus-visible,
+.mermaid-lightbox-source-panel > pre:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -2px;
+}
+/* Code reads left to right on every page. */
+.mermaid-lightbox-source-panel > pre {
+  flex: 1;
+  min-height: 0;
+  margin: 0;
+  padding: 0.875rem;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 0;
+  background: none;
+  color: inherit;
+  font:
+    0.8125rem/1.6 ui-monospace,
+    SFMono-Regular,
+    Menlo,
+    Consolas,
+    monospace;
+  direction: ltr;
+  text-align: left;
+  white-space: pre;
+  tab-size: 2;
+}
+.mermaid-lightbox-source-panel code {
+  all: unset;
+}
+
+/* As style.css does for the other buttons. */
+@media (forced-colors: active) {
+  .mermaid-lightbox-source-toggle {
+    border: 1px solid ButtonText;
+    background: Canvas;
+    color: ButtonText;
+  }
+  .mermaid-lightbox-source-toggle::before {
+    forced-color-adjust: none;
+    background-color: ButtonText;
+  }
+}

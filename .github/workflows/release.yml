@@ -1,7 +1,7 @@
 name: release
 
 # Publishes each package whose version on main is not on npm yet: the kit, then the Starlight plugin,
-# which depends on it. Bump `version` in a package's package.json to release it. Off until the
+# which depends on it, and mermaid-lightbox on its own. Bump `version` in a package's package.json to release it. Off until the
 # repository variable NPM_RELEASE_ENABLED is set to `true`; set it only once the npm trusted
 # publisher exists. A package with `"private": true` is never published. Runs only after the ci
 # workflow passed on a push to main, and publishes the commit ci tested. Never runs on pull requests.
@@ -349,4 +349,54 @@ jobs:
       contents: write # create the release tag
     env:
       TAG: ${{ needs.build-starlight.outputs.tag }}
+    steps: *tag-steps
+
+  # mermaid-lightbox, on its own: it depends on no other package here. Its tags are
+  # `mermaid-lightbox-vX.Y.Z`; releases up to 0.10.1 were tagged `vX.Y.Z` in
+  # merfolk-js/mermaid-lightbox, where it lived.
+  build-lightbox:
+    if: >-
+      ${{ github.repository == 'merfolk-js/mermaid-kit'
+      && github.event.workflow_run.conclusion == 'success'
+      && github.event.workflow_run.event == 'push'
+      && github.event.workflow_run.head_branch == 'main'
+      && github.event.workflow_run.head_repository.full_name == github.repository
+      && vars.NPM_RELEASE_ENABLED == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    env:
+      NPM_REGISTRY: https://registry.npmjs.org
+      PACKAGE_DIR: packages/mermaid-lightbox
+      TAG_PREFIX: mermaid-lightbox-v
+      ARTIFACT: npm-package-mermaid-lightbox
+    outputs: *build-outputs
+    steps: *build-steps
+
+  publish-lightbox:
+    needs: build-lightbox
+    if: ${{ needs.build-lightbox.outputs.publish == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: npm
+    permissions:
+      contents: read # download-artifact
+      id-token: write # mint the OIDC token npm trusted publishing exchanges
+    env:
+      ARTIFACT: npm-package-mermaid-lightbox
+      NODE_VERSION: ${{ needs.build-lightbox.outputs.node-version }}
+      TARBALL: ${{ needs.build-lightbox.outputs.tarball }}
+      SHA256: ${{ needs.build-lightbox.outputs.sha256 }}
+    steps: *publish-steps
+
+  tag-lightbox:
+    needs: [build-lightbox, publish-lightbox]
+    if: ${{ needs.build-lightbox.outputs.publish == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write # create the release tag
+    env:
+      TAG: ${{ needs.build-lightbox.outputs.tag }}
     steps: *tag-steps

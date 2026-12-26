@@ -19,7 +19,7 @@ Run these from the repository root.
 | Script                   | What it does                                                                                                                                                                                                                                                                                                                                                                                                                       |
 | ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `pnpm build`             | Compiles each package in `packages/` to its `dist/`, the core first: the Astro, VitePress and Eleventy packages are compiled and tested against the core's `dist/`, and the Starlight plugin against the Astro package's.                                                                                                                                                                                                          |
-| `pnpm typecheck`         | Builds the core, then type-checks the packages, tests included.                                                                                                                                                                                                                                                                                                                                                                    |
+| `pnpm typecheck`         | Builds the core and the lightbox it uses, then type-checks the packages, tests included.                                                                                                                                                                                                                                                                                                                                           |
 | `pnpm test`              | The packages' unit tests (Vitest). Run `pnpm build` first.                                                                                                                                                                                                                                                                                                                                                                         |
 | `pnpm build:fixtures`    | Builds every fixture site, satteri-shiki and eleventy again with `inject: false` into `dist-inject-off/`, and satteri-shiki once more with `palette: 'mermaid'` and `fences: 'marked'` into `dist-own-look/`. Run `pnpm build` first.                                                                                                                                                                                              |
 | `pnpm test:build-output` | Checks each fixture's `dist/`. Some tests build fixtures again with other settings.                                                                                                                                                                                                                                                                                                                                                |
@@ -56,6 +56,11 @@ In each package, unit tests sit beside the code as `*.test.ts`, and `tsc` compil
   the feed code and the build state. It is private until its first release. A unit test fails if any
   module in it names an Astro package, even for a type. `./internal` (for code that runs while a page
   renders) and `./internal/build` (for the build around it) are for the packages below, not for sites.
+- `packages/mermaid-lightbox/`: `@merfolk-js/mermaid-lightbox`, the enlarged view. It is published
+  on its own, has no dependencies and does not follow the layout above: its tests are in `test/`
+  and `e2e/`, Vite builds it, and it has its own lints, size budgets and demo pages. The core
+  depends on it with `workspace:^`. [Its AGENTS.md](packages/mermaid-lightbox/AGENTS.md) has its
+  checks and conventions.
 - `packages/astro-mermaid-kit/`: the published package, on top of the core: the integration, the
   `.astro` components, which ship as source, and what only they use. Its other subpaths are files
   that re-export the core's, and its `dist/styles.css` is a copy of the core's. Under pnpm a site
@@ -112,7 +117,8 @@ In each package, unit tests sit beside the code as `*.test.ts`, and `tsc` compil
 ## Commits and releases
 
 Commits follow [Conventional Commits](https://www.conventionalcommits.org/). Add changes to the
-"Unreleased" section of `CHANGELOG.md`, or of `packages/starlight-mermaid/CHANGELOG.md` for the plugin.
+"Unreleased" section of `CHANGELOG.md`, of `packages/starlight-mermaid/CHANGELOG.md` for the plugin,
+or of `packages/mermaid-lightbox/CHANGELOG.md` for the lightbox.
 
 Releases are off until the repository variable `NPM_RELEASE_ENABLED` is set to `true` (Settings,
 Secrets and variables, Actions, Variables). Create the npm trusted publisher for this repository,
@@ -146,6 +152,16 @@ if a `@merfolk-js` package it depends on is not on npm.
 If `publish` fails with E404 or ENEEDAUTH, the trusted publisher has usually expired or doesn't
 match this repository, `release.yml` and the `npm` environment. Re-run the failed jobs with debug logging on to get npm's
 verbose log.
+
+`build-lightbox`, `publish-lightbox` and `tag-lightbox` run the same steps for
+`packages/mermaid-lightbox`, on their own, and tag `mermaid-lightbox-v<version>`. Releases up to
+0.10.1 were published from merfolk-js/mermaid-lightbox and tagged `v<version>` there. The package
+needs a trusted publisher that names this repository before its first release from here:
+
+```bash
+npm trust github @merfolk-js/mermaid-lightbox --file release.yml \
+  --repo merfolk-js/mermaid-kit --env npm --allow-publish
+```
 
 ### When the Starlight plugin needs a release
 

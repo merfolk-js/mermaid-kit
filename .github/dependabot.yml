@@ -18,7 +18,6 @@ updates:
       mermaid:
         patterns:
           - mermaid
-          - '@merfolk-js/mermaid-lightbox'
           - '@mermaid-lint/*'
       unified:
         patterns:

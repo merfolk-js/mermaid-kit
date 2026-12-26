@@ -10,7 +10,7 @@
   "scripts": {
     "build": "pnpm --filter \"./packages/*\" build",
     "test": "pnpm --filter \"./packages/*\" test",
-    "typecheck": "pnpm --filter @merfolk-js/mermaid-kit build && pnpm --filter \"./packages/*\" typecheck",
+    "typecheck": "pnpm --filter \"@merfolk-js/mermaid-kit...\" build && pnpm --filter \"./packages/*\" typecheck",
     "build:fixtures": "pnpm clean:fixtures && pnpm --filter \"./fixtures/*\" build && pnpm --filter fixture-satteri-shiki --filter fixture-eleventy build:inject-off && pnpm --filter fixture-satteri-shiki build:own-look && pnpm docs:build",
     "clean:fixtures": "pnpm --filter \"./fixtures/*\" exec node -e \"for (const d of ['dist', 'dist-inject-off', 'dist-own-look']) fs.rmSync(d, { recursive: true, force: true })\"",
     "docs:dev": "pnpm --filter docs-site dev",
