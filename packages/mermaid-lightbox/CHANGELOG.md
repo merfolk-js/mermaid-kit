@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- The package now lives in [merfolk-js/mermaid-kit](https://github.com/merfolk-js/mermaid-kit/tree/main/packages/mermaid-lightbox), beside the kit that uses it. Report issues there. The package name, its API and its files are the same. merfolk-js/mermaid-lightbox is archived.
+- The package now lives in [merfolk-js/mermaid-kit](https://github.com/merfolk-js/mermaid-kit/tree/main/packages/mermaid-lightbox), beside the kit that uses it. Report issues there. The package name, its API and its files are the same. merfolk-js/mermaid-lightbox is no longer developed and will be archived.
 
 ## 0.10.1
 

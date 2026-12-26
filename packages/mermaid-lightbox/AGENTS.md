@@ -13,7 +13,7 @@ Mermaid 11, 12 and 13, Chromium, Firefox and WebKit) in `e2e/`, and benchmarks i
 published on its own as `@merfolk-js/mermaid-lightbox`, and the kit in this repository depends on
 it with `workspace:^`.
 
-It lived in merfolk-js/mermaid-lightbox up to 0.10.1. That repository is archived and keeps the
+It lived in merfolk-js/mermaid-lightbox up to 0.10.1. That repository will be archived and keeps the
 history, issues and pull requests from before the move.
 
 ## Checks
