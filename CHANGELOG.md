@@ -101,7 +101,7 @@ release may change options or markup.
 
 - `@merfolk-js/astro-mermaid-kit` is built on `@merfolk-js/mermaid-kit`, which it installs. Every
   option and every import, such as `@merfolk-js/astro-mermaid-kit/remark`, works as before.
-- mermaid-lightbox is 0.10.0 or later, which accepts Mermaid 13 as its peer. An install with strict
+- mermaid-lightbox is 0.10.1 or later, which accepts Mermaid 13 as its peer. An install with strict
   peer dependencies no longer fails on it.
 - With mermaid-lightbox 0.10.0, the Enlarge and source buttons look different on every page. They are
   faint icons with no background or border, which get stronger while the pointer is over the
@@ -112,6 +112,9 @@ release may change options or markup.
   `--mermaid-lightbox-control-radius` and `--mermaid-lightbox-rest-opacity` restyle them, and
   `--mermaid-lightbox-icon-enlarge`, `-source` and `-close` replace their icons. See
   [mermaid-lightbox's changelog](https://github.com/merfolk-js/mermaid-lightbox/blob/main/CHANGELOG.md).
+- With mermaid-lightbox 0.10.1, a page where the lightbox is set up twice for the same diagram gets one
+  Enlarge button and one dialog for it, and the close button's name no longer covers a source panel's
+  Copy button.
 - The docs site takes starlight-mermaid-starter's new layout. The header is a row of boxes that
   lines up with the page below it, the sidebar's list is rows from edge to edge with the current
   page's row tinted, and the search dialog has the same rows, highlights the words that matched and
