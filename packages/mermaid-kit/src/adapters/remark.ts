@@ -5,13 +5,11 @@ import { buildFigure } from '../figure.js';
 import {
   adapterOptions,
   figureOptions,
-  invalidFenceError,
   isDiagramFence,
-  lineInFile,
+  reportInvalid,
   slotsFor,
-  warnInvalid,
 } from './shared.js';
-import type { AdapterInput, InvalidFenceInfo, ResolvedAdapterInput } from './shared.js';
+import type { AdapterInput, ResolvedAdapterInput } from './shared.js';
 
 export { SOURCE_COPY_META } from './shared.js';
 export type { AdapterInput, AdapterOptions, InvalidFenceInfo } from './shared.js';
@@ -71,7 +69,6 @@ export function remarkMermaid(
   const o = adapterOptions(options, 'remarkMermaid');
   const { validate, isValid } = o;
   const figure = figureOptions(o);
-  const onInvalid = o.onInvalid ?? warnInvalid;
 
   return async (tree, file) => {
     const found = collect(tree, o);
@@ -85,14 +82,11 @@ export function remarkMermaid(
       keep.push(false);
       // It stays a code block, so the highlighter reads its line: without `diagram`.
       if (changed) code.meta = meta || null;
-      const info: InvalidFenceInfo = {};
-      if (file.path) info.file = file.path;
-      const line = code.position?.start.line;
-      if (line !== undefined) {
-        info.line = file.path ? lineInFile(file.path, String(file.value ?? ''), line) : line;
-      }
-      if (validate.onInvalid === 'error') throw invalidFenceError(info);
-      onInvalid(info);
+      reportInvalid(o, {
+        file: file.path,
+        compiled: String(file.value ?? ''),
+        line: code.position?.start.line,
+      });
     }
     // Last first, so a replacement never moves a node still to be handled.
     for (let i = found.length - 1; i >= 0; i--) {

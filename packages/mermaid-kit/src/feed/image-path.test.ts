@@ -3,8 +3,7 @@ import { resolveOptions } from '../options.js';
 import type { MermaidKitOptions } from '../options.js';
 import { diagramImagePath } from './image-path.js';
 
-const env = { highlighter: 'shiki', starlight: false } as const;
-const resolve = (user: MermaidKitOptions = {}) => resolveOptions(user, env);
+const resolve = (user: MermaidKitOptions = {}) => resolveOptions(user);
 const SOURCE = 'flowchart LR\n  A --> B';
 /**
  * The name of the default PNG of `SOURCE`. From 0.1.0 until the move to Mermaid 13 it was

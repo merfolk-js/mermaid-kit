@@ -29,13 +29,11 @@ export function withMermaidKit<T extends UserConfig>(
   options: VitePressKitOptions = {},
 ): T {
   const { captions, langs, fences, sourceView, figureClass, ...setup } = options;
-  const { lightbox = true } = setup;
   const assets = resolveAssets({ ...setup, darkSelector: setup.darkSelector ?? 'html.dark' });
 
   const figure: MarkdownItMermaidOptions = {
-    lightbox,
-    // Only the lightbox's </> button shows the source view.
-    sourceView: lightbox ? (sourceView ?? 'highlight') : false,
+    ...(setup.lightbox === undefined ? {} : { lightbox: setup.lightbox }),
+    ...(sourceView === undefined ? {} : { sourceView }),
     figureClasses: figureClass?.split(/\s+/).filter(Boolean) ?? [],
     // VitePress compiles the page as a Vue template, where `{{ }}`, Mermaid's hexagon node, is an
     // expression.

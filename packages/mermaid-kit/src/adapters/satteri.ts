@@ -14,13 +14,11 @@ import { buildFigure } from '../figure.js';
 import {
   adapterOptions,
   figureOptions,
-  invalidFenceError,
   isDiagramFence,
-  lineInFile,
+  reportInvalid,
   slotsFor,
-  warnInvalid,
 } from './shared.js';
-import type { AdapterInput, InvalidFenceInfo, ResolvedAdapterInput } from './shared.js';
+import type { AdapterInput, ResolvedAdapterInput } from './shared.js';
 
 export { SOURCE_COPY_META } from './shared.js';
 export type { AdapterInput, AdapterOptions, InvalidFenceInfo } from './shared.js';
@@ -41,7 +39,6 @@ export function satteriMermaid(
   const { validate, isValid } = o;
   const figure = figureOptions(o);
   const slots = slotsFor(o.sourceView);
-  const onInvalid = o.onInvalid ?? warnInvalid;
 
   /**
    * The plan for a fence that is to be drawn, whose `meta` is the fence's without `diagram`, or
@@ -84,14 +81,7 @@ export function satteriMermaid(
         }
         // It stays a code block, so the highlighter reads its line: without `diagram`.
         if (plan.changed) ctx.setField(node, 'meta', plan.meta);
-        const info: InvalidFenceInfo = {};
-        if (file !== undefined) info.file = file;
-        const line = node.position?.start.line;
-        if (line !== undefined) {
-          info.line = file !== undefined ? lineInFile(file, source, line) : line;
-        }
-        if (validate.onInvalid === 'error') throw invalidFenceError(info);
-        onInvalid(info);
+        reportInvalid(o, { file, compiled: source, line: node.position?.start.line });
       },
     };
   };

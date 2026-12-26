@@ -23,7 +23,7 @@ afterEach(() => {
 });
 
 function init(user: MermaidKitOptions) {
-  const resolved = resolveOptions(user, { highlighter: 'shiki', starlight: false });
+  const resolved = resolveOptions(user);
   initState(pathToFileURL(`${cacheRoot}/`), resolved, { base: '/' });
   return resolved;
 }

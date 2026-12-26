@@ -203,7 +203,7 @@ beforeEach(() => {
     mkdirSync(join(dist, 'blog', page), { recursive: true });
     writeFileSync(join(dist, 'blog', page, 'index.html'), '<!doctype html>');
   }
-  resolved = resolveOptions({}, { highlighter: 'shiki', starlight: false });
+  resolved = resolveOptions({});
   initState(pathToFileURL(`${root}/cache/`), resolved, { base: '/' });
   vi.mocked(findChromium).mockReset();
   logger.info.mockReset();
@@ -246,7 +246,7 @@ describe('renderFeedImages', () => {
   });
 
   it('asks for reduced motion on a site with the motion option, so the image is a still', async () => {
-    resolved = resolveOptions({ motion: true }, { highlighter: 'shiki', starlight: false });
+    resolved = resolveOptions({ motion: true });
     initState(pathToFileURL(`${root}/cache/`), resolved, { base: '/' });
     const { chromium, seen } = fakeChromium([A]);
     vi.mocked(findChromium).mockResolvedValue(chromium);

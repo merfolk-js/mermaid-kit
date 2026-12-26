@@ -2,7 +2,7 @@
 // and injects on an Astro site. Imports nothing from Astro or Node, so it runs in a build script or
 // in the browser; setup.test.ts checks that.
 import type { ClientConfig } from './client/index.js';
-import { ANY_SITE, clientConfig, resolveOptions } from './options.js';
+import { clientConfig, resolveOptions } from './options.js';
 import type { MermaidKitOptions } from './options.js';
 import { paletteCss } from './palettes/css.js';
 
@@ -26,7 +26,7 @@ export interface KitAssets {
  * palette, dark selector or icon pack, as the integration does.
  */
 export function resolveAssets(options: SetupOptions = {}): KitAssets {
-  const resolved = resolveOptions(options, ANY_SITE);
+  const resolved = resolveOptions(options);
   return {
     clientConfig: clientConfig(resolved),
     paletteCss: paletteCss(resolved.palette, resolved.darkSelector),

@@ -273,7 +273,7 @@ describe('createRenderer', () => {
 // same settings come from the kit's mermaidInitConfig(), which the runtime must pass
 // through unchanged. Mermaid stays mocked, as it was there.
 describe('rendering with the kit init config', () => {
-  const options = resolveOptions({}, { highlighter: 'none', starlight: false });
+  const options = resolveOptions({}, { highlighter: 'none' });
   const real: ClientConfig = {
     darkSelector: options.darkSelector,
     lightbox: true,

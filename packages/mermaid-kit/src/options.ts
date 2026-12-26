@@ -92,10 +92,15 @@ export interface MermaidKitOptions {
   inject?: boolean | { styles?: boolean; palette?: boolean; runtime?: boolean };
 }
 
-/** What the integration found out about the site. */
+/**
+ * What a framework package found out about the site. All of it may be left out: a caller that
+ * reads no option that depends on the site, such as `resolveMermaidConfig` or `./setup`, passes none.
+ */
 export interface SiteEnv {
-  highlighter: 'shiki' | 'expressive-code' | 'none';
-  starlight: boolean;
+  /** What highlights the site's code blocks, for `sourceView: 'auto'`. Default `'shiki'`. */
+  highlighter?: 'shiki' | 'expressive-code' | 'none';
+  /** Class names the framework needs on every figure and caption, before the site's own. */
+  figureClasses?: string[];
 }
 
 export interface ResolvedOptions {
@@ -143,11 +148,11 @@ function checkDarkSelector(selector: string): void {
 
 function resolveSourceView(
   option: NonNullable<MermaidKitOptions['sourceView']> | undefined,
-  env: SiteEnv,
+  highlighter: NonNullable<SiteEnv['highlighter']>,
 ): ResolvedOptions['sourceView'] {
   if (option === false) return false;
   if (option === 'shiki' || option === 'expressive-code') return option;
-  return env.highlighter === 'none' ? 'plain' : env.highlighter;
+  return highlighter === 'none' ? 'plain' : highlighter;
 }
 
 function resolveInject(option: unknown): ResolvedOptions['inject'] {
@@ -187,12 +192,12 @@ function resolveMotion(option: MermaidKitOptions['motion']): boolean {
   return option ?? false;
 }
 
-export function resolveOptions(user: MermaidKitOptions, env: SiteEnv): ResolvedOptions {
+export function resolveOptions(user: MermaidKitOptions, env: SiteEnv = {}): ResolvedOptions {
   const darkSelector = user.darkSelector ?? DEFAULT_DARK_SELECTOR;
   checkDarkSelector(darkSelector);
 
   const figureClasses = [
-    ...(env.starlight ? ['not-content'] : []),
+    ...(env.figureClasses ?? []),
     ...(user.figureClass?.split(/\s+/).filter(Boolean) ?? []),
   ];
 
@@ -207,7 +212,7 @@ export function resolveOptions(user: MermaidKitOptions, env: SiteEnv): ResolvedO
     lightbox,
     // The source view is shown only by the lightbox's </> button, so without the lightbox
     // nothing could show it.
-    sourceView: lightbox ? resolveSourceView(user.sourceView, env) : false,
+    sourceView: lightbox ? resolveSourceView(user.sourceView, env.highlighter ?? 'shiki') : false,
     figureClasses: [...new Set(figureClasses)],
     langs: resolveLangs(user.langs),
     fences: resolveFences(user.fences),
@@ -315,9 +320,6 @@ export function clientConfig(o: ResolvedOptions): ClientConfig {
   };
 }
 
-/** For callers that read no option that depends on the site: `resolveMermaidConfig`, `./setup`. */
-export const ANY_SITE: SiteEnv = { highlighter: 'shiki', starlight: false };
-
 /**
  * The full Mermaid config the kit draws with in one colour mode, given the options passed to
  * `mermaidKit()`: the pinned defaults, the palette's theme variables and `mermaidConfig` merged
@@ -330,5 +332,5 @@ export const ANY_SITE: SiteEnv = { highlighter: 'shiki', starlight: false };
 export function resolveMermaidConfig(options: MermaidKitOptions, mode: Mode): MermaidConfig {
   // Typed from the `mermaid` peer with a type-only import, which compiles away. The object is
   // the kit's pinned settings with `mermaidConfig` merged over them, so it is Mermaid's config.
-  return mermaidInitConfig(resolveOptions(options, ANY_SITE), mode) as MermaidConfig;
+  return mermaidInitConfig(resolveOptions(options), mode) as MermaidConfig;
 }

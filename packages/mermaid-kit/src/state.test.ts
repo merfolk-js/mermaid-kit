@@ -16,10 +16,7 @@ import {
   resetManifest,
 } from './state.js';
 
-const options = resolveOptions(
-  { captions: false, figureClass: 'not-prose' },
-  { highlighter: 'shiki', starlight: false },
-);
+const options = resolveOptions({ captions: false, figureClass: 'not-prose' });
 
 let cacheRoot: string;
 let previous: string | undefined;

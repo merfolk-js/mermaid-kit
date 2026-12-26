@@ -14,7 +14,7 @@ import { BUILT_IN_TYPES } from './diagram-meta.js';
 import { resolvePalette } from './palettes/index.js';
 import { themeVariables } from './palettes/theme-variables.js';
 
-const plain: SiteEnv = { highlighter: 'none', starlight: false };
+const plain: SiteEnv = { highlighter: 'none' };
 
 describe('resolveOptions', () => {
   it('applies the documented defaults', () => {
@@ -71,7 +71,7 @@ describe('resolveOptions', () => {
     ['shiki', 'shiki'],
     ['none', 'plain'],
   ] as const)('turns sourceView auto into the %s site highlighter', (highlighter, expected) => {
-    const env: SiteEnv = { highlighter, starlight: false };
+    const env: SiteEnv = { highlighter };
     expect(resolveOptions({ sourceView: 'auto' }, env).sourceView).toBe(expected);
   });
 
@@ -84,7 +84,7 @@ describe('resolveOptions', () => {
   });
 
   it('adds not-content under Starlight and the user figureClass', () => {
-    const starlight: SiteEnv = { highlighter: 'expressive-code', starlight: true };
+    const starlight: SiteEnv = { highlighter: 'expressive-code', figureClasses: ['not-content'] };
     expect(resolveOptions({}, starlight).figureClasses).toEqual(['not-content']);
     expect(resolveOptions({ figureClass: 'not-prose' }, plain).figureClasses).toEqual([
       'not-prose',
@@ -96,7 +96,7 @@ describe('resolveOptions', () => {
   });
 
   it('splits a figureClass with several classes and drops duplicates', () => {
-    const starlight: SiteEnv = { highlighter: 'none', starlight: true };
+    const starlight: SiteEnv = { highlighter: 'none', figureClasses: ['not-content'] };
     expect(
       resolveOptions({ figureClass: 'not-prose  not-content' }, starlight).figureClasses,
     ).toEqual(['not-content', 'not-prose']);

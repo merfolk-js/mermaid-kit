@@ -161,7 +161,7 @@ export const isDiagramFence = (
  * are added. Line breaks are compared as LF, so a CRLF file works either way. When the file cannot be read, or the text is not in it as it is, the processor's
  * line is kept. Only called for invalid fences, so the file is read rarely.
  */
-export function lineInFile(file: string, compiled: string, line: number): number {
+function lineInFile(file: string, compiled: string, line: number): number {
   let text: string;
   try {
     text = readFileSync(file, 'utf8');
@@ -183,13 +183,35 @@ export function describeFence(info: InvalidFenceInfo): string {
   return info.line === undefined ? info.file : `${info.file}:${info.line}`;
 }
 
-/** The thrown error for an invalid fence with `onInvalid: 'error'`. */
-export function invalidFenceError(info: InvalidFenceInfo): Error {
-  return new Error(`mermaid-kit: invalid mermaid diagram in ${describeFence(info)}`);
+/** Where the processor found an invalid fence. Either part is missing when it cannot tell. */
+export interface FencePlace {
+  /** The path of the file being compiled. */
+  file?: string | undefined;
+  /** The text the processor was given, which may be the file without its frontmatter. */
+  compiled: string;
+  /** The fence's line in `compiled`. */
+  line?: number | undefined;
+}
+
+/**
+ * Reports a fence that failed validation and stays a code block: throws with
+ * `validate.onInvalid: 'error'`, and otherwise calls `onInvalid`, or warns on the console.
+ */
+export function reportInvalid(
+  o: Pick<AdapterOptions, 'validate' | 'onInvalid'>,
+  { file, compiled, line }: FencePlace,
+): void {
+  const info: InvalidFenceInfo = {};
+  if (file) info.file = file;
+  if (line !== undefined) info.line = file ? lineInFile(file, compiled, line) : line;
+  if (o.validate !== false && o.validate.onInvalid === 'error') {
+    throw new Error(`mermaid-kit: invalid mermaid diagram in ${describeFence(info)}`);
+  }
+  (o.onInvalid ?? warnInvalid)(info);
 }
 
 /** The default `onInvalid`: a console warning. */
-export function warnInvalid(info: InvalidFenceInfo): void {
+function warnInvalid(info: InvalidFenceInfo): void {
   console.warn(
     `[mermaid-kit] invalid mermaid diagram in ${describeFence(info)}; left as a code block`,
   );

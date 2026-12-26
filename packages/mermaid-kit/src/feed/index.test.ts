@@ -22,13 +22,12 @@ const URL_ = 'https://x.test/docs/blog/a/';
 const SOURCE = 'flowchart LR\n  A["<b>x</b> & </pre>"] --> B';
 const ESCAPED = 'flowchart LR\n  A["&#x3C;b>x&#x3C;/b> &#x26; &#x3C;/pre>"] --> B';
 
-const env = { highlighter: 'shiki', starlight: false } as const;
 let cacheRoot: string;
 let previousState: string | undefined;
 let resolved: ReturnType<typeof resolveOptions>;
 
 function init(user: MermaidKitOptions = {}, base = '/docs/', command = 'build') {
-  resolved = resolveOptions(user, env);
+  resolved = resolveOptions(user);
   initState(pathToFileURL(`${cacheRoot}/`), resolved, { base, command });
 }
 

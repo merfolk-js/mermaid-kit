@@ -105,14 +105,12 @@ function mermaidKit(eleventyConfig: EleventyConfig, options: EleventyKitOptions 
     );
   }
   const assets = normaliseAssetsPath(assetsPath);
-  // The highlighter is for the Astro package's source views. The one here is set below.
-  const resolved = resolveOptions(shared, { highlighter: 'shiki', starlight: false });
+  const resolved = resolveOptions(shared);
 
   eleventyConfig.amendLibrary('md', (md) =>
     markdownItMermaid(md, {
       lightbox: resolved.lightbox,
-      // Only the lightbox's </> button shows the source view.
-      sourceView: resolved.lightbox ? sourceView : false,
+      sourceView,
       figureClasses: resolved.figureClasses,
       langs: resolved.langs,
       fences: resolved.fences,

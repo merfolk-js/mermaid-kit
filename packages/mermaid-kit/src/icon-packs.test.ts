@@ -6,7 +6,7 @@ import { clientConfig, resolveOptions } from './options.js';
 import type { SiteEnv } from './options.js';
 
 const ICONS = { prefix: 'kit', icons: { box: { body: '<rect width="16" height="16"/>' } } };
-const plain: SiteEnv = { highlighter: 'none', starlight: false };
+const plain: SiteEnv = { highlighter: 'none' };
 
 describe('resolveIconPacks', () => {
   it('is empty when the option is not set', () => {

@@ -26,19 +26,23 @@ import { shikiThemeSettings } from './source-themes.js';
 import { kitModules, throughWrapper } from './wrapper.js';
 import type { MermaidKitWrapper } from './wrapper.js';
 
+const STARLIGHT = '@astrojs/starlight';
+
 /** Integrations that bring Expressive Code. Starlight adds it inside its own setup hook. */
-const EXPRESSIVE_CODE_INTEGRATIONS = new Set(['astro-expressive-code', '@astrojs/starlight']);
+const EXPRESSIVE_CODE_INTEGRATIONS = ['astro-expressive-code', STARLIGHT];
+
+const hasIntegration = (config: Pick<AstroConfig, 'integrations'>, name: string): boolean =>
+  config.integrations.some((integration) => integration.name === name);
 
 function detectSite(config: AstroConfig): SiteEnv {
-  const names = new Set(config.integrations.map((integration) => integration.name));
-  const expressiveCode = [...EXPRESSIVE_CODE_INTEGRATIONS].some((name) => names.has(name));
   return {
-    highlighter: expressiveCode
+    highlighter: EXPRESSIVE_CODE_INTEGRATIONS.some((name) => hasIntegration(config, name))
       ? 'expressive-code'
       : config.markdown.syntaxHighlight === false
         ? 'none'
         : 'shiki',
-    starlight: names.has('@astrojs/starlight'),
+    // Starlight's own content styles leave an element with this class alone.
+    figureClasses: hasIntegration(config, STARLIGHT) ? ['not-content'] : [],
   };
 }
 
@@ -81,9 +85,6 @@ function grammarFor(langs: string[]): typeof mermaidGrammar {
 
 /** The integration's name, which `isRepeated` looks for in the site's list. */
 const NAME = 'astro-mermaid-kit';
-
-const hasIntegration = (config: Pick<AstroConfig, 'integrations'>, name: string): boolean =>
-  config.integrations.some((integration) => integration.name === name);
 
 /**
  * Whether another `mermaidKit()` comes before this one in the site's integrations. Setup hooks run
@@ -177,7 +178,9 @@ export function mermaidKit(
                 enabled: () => expressiveCodeRuns,
                 root: fileURLToPath(config.root),
                 // Starlight adds its own Expressive Code unless the site lists one.
-                fromStarlight: site.starlight && !hasIntegration(config, 'astro-expressive-code'),
+                fromStarlight:
+                  hasIntegration(config, STARLIGHT) &&
+                  !hasIntegration(config, 'astro-expressive-code'),
                 warn: (message) => logger.warn(message),
               }),
               ...(wrapper.wrappedBy === undefined ? [] : [kitModules()]),
