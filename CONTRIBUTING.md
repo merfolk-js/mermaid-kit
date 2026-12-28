@@ -27,6 +27,7 @@ Run these from the repository root.
 | `pnpm test:dev`          | Packs the packages, installs them into two copies of satteri-shiki, one of starlight-satteri, one of starlight-plugin-satteri and one of vitepress outside the workspace, and checks in Chromium that a diagram draws in `astro dev` (with the injected runtime, with `<MermaidAssets />`, and from `<MermaidDiagram>` with an Expressive Code source view) and in `vitepress dev`. A workspace link would hide dev-only failures. |
 | `pnpm test:packed`       | Packs the packages, installs the tarballs into copies of satteri-shiki, satteri-ec, starlight-satteri, starlight-plugin-unified, plain-satteri, plain-markdown-it, vitepress and eleventy outside the workspace, each with its own install, and builds them. The installs of the last four have strict peer dependencies on, so they fail if the core requires `astro` or a Markdown processor the site does not use.              |
 | `pnpm format:check`      | Prettier. `pnpm format` rewrites the files.                                                                                                                                                                                                                                                                                                                                                                                        |
+| `pnpm lint:baseline`     | The packages' Baseline check (ESLint): CSS and JavaScript outside their browser support target. See "Browser support" below.                                                                                                                                                                                                                                                                                                       |
 | `pnpm docs:lint`         | The docs site's Baseline check (ESLint): CSS and browser JavaScript outside its browser support target. See "Browser support" below.                                                                                                                                                                                                                                                                                               |
 | `pnpm lint:workflows`    | actionlint and zizmor on `.github`. Neither is on npm: `brew bundle` installs them.                                                                                                                                                                                                                                                                                                                                                |
 
@@ -34,7 +35,7 @@ A full local check, in the order CI runs it (`pnpm lint:workflows` needs actionl
 which `brew bundle` installs):
 
 ```bash
-pnpm lint:workflows && pnpm typecheck && pnpm format:check && pnpm docs:lint && pnpm build && pnpm test && pnpm test:packed
+pnpm lint:workflows && pnpm typecheck && pnpm format:check && pnpm lint:baseline && pnpm docs:lint && pnpm build && pnpm test && pnpm test:packed
 pnpm build:fixtures && pnpm test:build-output && pnpm test:e2e
 ```
 
@@ -53,13 +54,14 @@ In each package, unit tests sit beside the code as `*.test.ts`, and `tsc` compil
 
 - `packages/mermaid-kit/`: the core, with everything that does not need Astro: the figure builder,
   the Markdown adapters, the browser runtime, the palettes, the stylesheet, the grammar, the options,
-  the feed code and the build state. It is private until its first release. A unit test fails if any
+  the feed code and the build state. Its `dist/lightbox/` is a copy of the package below, made by
+  `scripts/build-lightbox.mjs`. A unit test fails if any
   module in it names an Astro package, even for a type. `./internal` (for code that runs while a page
   renders) and `./internal/build` (for the build around it) are for the packages below, not for sites.
-- `packages/mermaid-lightbox/`: `@merfolk-js/mermaid-lightbox`, the enlarged view. It is published
-  on its own, has no dependencies and does not follow the layout above: its tests are in `test/`
-  and `e2e/`, Vite builds it, and it has its own lints, size budgets and demo pages. The core
-  depends on it with `workspace:^`. [Its AGENTS.md](packages/mermaid-lightbox/AGENTS.md) has its
+- `packages/mermaid-lightbox/`: `@merfolk-js/mermaid-lightbox`, the enlarged view. It is private:
+  the core copies its build, so a change to it ships with the core. It was published on its own up to
+  0.10.1. It has no dependencies and does not follow the layout above: its tests are in `test/`
+  and `e2e/`, Vite builds it, and it has its own lints, size budgets and demo pages. [Its AGENTS.md](packages/mermaid-lightbox/AGENTS.md) has its
   checks and conventions.
 - `packages/astro-mermaid-kit/`: the published package, on top of the core: the integration, the
   `.astro` components, which ship as source, and what only they use. Its other subpaths are files
@@ -118,8 +120,9 @@ In each package, unit tests sit beside the code as `*.test.ts`, and `tsc` compil
 ## Commits and releases
 
 Commits follow [Conventional Commits](https://www.conventionalcommits.org/). Add changes to the
-"Unreleased" section of `CHANGELOG.md`, of `packages/starlight-mermaid/CHANGELOG.md` for the plugin,
-or of `packages/mermaid-lightbox/CHANGELOG.md` for the lightbox.
+"Unreleased" section of `CHANGELOG.md`, or of `packages/starlight-mermaid/CHANGELOG.md` for the
+Starlight plugin. `CHANGELOG.md` covers the kit, the core and the lightbox, and its versions are the
+kit's.
 
 Releases are off until the repository variable `NPM_RELEASE_ENABLED` is set to `true` (Settings,
 Secrets and variables, Actions, Variables). Create the npm trusted publisher for this repository,
@@ -131,13 +134,21 @@ A new trusted publisher expires after 2 days unless a publish through it succeed
 before the version bump merges. An expired one can't be renewed: delete it on npmjs.com and create
 it again.
 
-To release the kit, bump `version` in `packages/astro-mermaid-kit/package.json` on `main`. When the `ci`
-workflow passes on that push, the release workflow publishes the version if it is not on npm yet,
-by npm trusted publishing, then tags the tested commit `v<version>`. It runs three jobs:
+To release a package, bump `version` in its `package.json` on `main`. When the `ci` workflow passes on
+that push, the release workflow publishes each version that is not on npm yet, by npm trusted
+publishing, then tags the tested commit:
+
+| Package                                  | Jobs                                                    | Tag                            |
+| ---------------------------------------- | ------------------------------------------------------- | ------------------------------ |
+| The core, `packages/mermaid-kit`         | `build-core`, `publish-core`, `tag-core`                | `mermaid-kit-v<version>`       |
+| The kit, `packages/astro-mermaid-kit`    | `build`, `publish`, `tag`                               | `v<version>`                   |
+| The plugin, `packages/starlight-mermaid` | `build-starlight`, `publish-starlight`, `tag-starlight` | `starlight-mermaid-v<version>` |
+
+They run in that order, as each package depends on the one above it. No package's jobs need anything of
+a later one's, so a plugin release that fails does not stop the kit's. Each package has three jobs:
 
 - `build` (read-only): checks whether the version is on npm, and stops if one of the package's
-  `@merfolk-js/*` dependencies is not: `@merfolk-js/mermaid-kit` has to be published first, which
-  this workflow does not do. Then it installs, builds and packs the tarball, checks that its
+  `@merfolk-js/*` dependencies is not. Then it installs, builds and packs the tarball, checks that its
   `package.json` has no `workspace:` or `catalog:` ranges, and uploads it as an artifact.
 - `publish`: the only job with `id-token: write`, in the `npm` environment. It checks out nothing and installs nothing: it
   downloads the tarball, checks its SHA-256 and runs `npm publish --ignore-scripts` on it, so no
@@ -145,30 +156,41 @@ by npm trusted publishing, then tags the tested commit `v<version>`. It runs thr
 - `tag`: tags the commit with `contents: write` and no `id-token`. If only this job fails, re-run
   the failed jobs; the version is not published again.
 
-`build-starlight`, `publish-starlight` and `tag-starlight` run the same steps for
-`packages/starlight-mermaid`, after the kit's, and tag `starlight-mermaid-v<version>`. The kit's
-jobs need nothing from them, so a plugin release that fails does not stop the kit's. A release stops
-if a `@merfolk-js` package it depends on is not on npm.
-
 If `publish` fails with E404 or ENEEDAUTH, the trusted publisher has usually expired or doesn't
 match this repository, `release.yml` and the `npm` environment. Re-run the failed jobs with debug logging on to get npm's
 verbose log.
 
-`build-lightbox`, `publish-lightbox` and `tag-lightbox` run the same steps for
-`packages/mermaid-lightbox`, on their own, and tag `mermaid-lightbox-v<version>`. Releases up to
-0.10.1 were published from merfolk-js/mermaid-lightbox and tagged `v<version>` there. The package
-needs a trusted publisher that names this repository before its first release from here:
+### A package's first release
+
+npm only lets you add a trusted publisher to a package that exists, so a new package's first version
+is published by hand. Do it from the release's branch, once `ci` has passed and right before the merge,
+signed in to npm with 2FA as an owner of `merfolk-js`. For the core:
 
 ```bash
-npm trust github @merfolk-js/mermaid-lightbox --file release.yml \
+pnpm --filter @merfolk-js/mermaid-kit... build
+pnpm --filter @merfolk-js/mermaid-kit publish --access public --no-git-checks
+```
+
+After the merge the workflow finds that version on npm, skips it, and publishes the packages that
+depend on it. Tag the merge commit by hand, as the workflow tags only what it publishes. Add the
+trusted publisher right before the package's next version bump merges, because an unused one expires:
+
+```bash
+npm trust github @merfolk-js/mermaid-kit --file release.yml \
   --repo merfolk-js/mermaid-kit --env npm --allow-publish
 ```
 
+### When the core needs a release
+
+The kit depends on the core with `workspace:*`, which is packed as the core's exact version. A change
+to the core, or to the lightbox it ships, reaches sites only with a release of both: bump the core and
+the kit in the same pull request.
+
 ### When the Starlight plugin needs a release
 
-The two packages have their own versions. The plugin depends on the kit with `workspace:^`, which
+The plugin and the kit have their own versions. The plugin depends on the kit with `workspace:^`, which
 is packed as `^<the kit's version>`. On 0.x that range takes the kit's patches but not its next minor:
-`^0.8.0` takes 0.8.1, not 0.9.0.
+`^0.9.0` takes 0.9.1, not 0.10.0.
 
 - A kit patch needs no plugin release.
 - A kit minor needs one in the same pull request, or Starlight sites stay on the old kit. Bump the
@@ -206,10 +228,24 @@ Builds of other branches are off, so pull requests get no preview.
 
 ### Browser support
 
-The docs site targets [Baseline](https://web.dev/baseline) **2025**: the features that became
+There are two targets.
+
+**The packages target Baseline Widely available**: the features every major browser has had for two
+and a half years. Sites choose their own target, and many use Vite's or Astro's default, which is
+this one, so the packages can't ask for more. `pnpm lint:baseline` flags CSS and JavaScript outside
+it in `packages/*/src`, with the rules below, from `eslint.config.mjs` at the root; CI runs it in
+the `quality` job. It checks every module, including those that only run in Node.
+
+- **The target moves by itself.** The lint reads it from data its plugins depend on, so it changes
+  when Dependabot updates them, and only ever lets more through.
+- **The stylesheet ships as written**, with no Autoprefixer: nothing in the target needs a prefix
+  that `src/` doesn't have.
+- **The READMEs name browser versions.** Update them when you release: list them with
+  `pnpm --filter docs-site exec browserslist "baseline widely available"`.
+
+**The docs site targets [Baseline](https://web.dev/baseline) 2025**: the features that became
 Baseline by the end of 2025. Today that means Chrome and Edge 141 or later, Firefox 145 or later,
 and Safari 26.2 or later on macOS and iOS; `pnpm --filter docs-site exec browserslist` lists them.
-This covers the docs site only. The package ships source that each user's own build compiles.
 
 Readers often arrive from a search, on a work machine whose browser is managed and updated late.
 A fixed target about a year old keeps the site readable for them and still allows modern CSS.
@@ -264,8 +300,7 @@ the wrapper only adds CSS.
 **Use `@supports` when support changes what else the CSS says:** a different rule for browsers
 without the feature, declarations that only make sense together, or a new selector, since a browser
 that doesn't know a selector drops the whole rule. `css/use-baseline` accepts a feature inside an
-`@supports` block that tests for it. The kit's own `src/styles.css` does this for `:has()`: its
-`@supports not selector(:has(*))` block repeats each `:has()` rule without it.
+`@supports` block that tests for it.
 
 The exception comment is also the answer when `@supports` can't test a feature safely:
 

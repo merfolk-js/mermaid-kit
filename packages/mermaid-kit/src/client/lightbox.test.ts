@@ -35,6 +35,14 @@ describe('createLightbox', () => {
     expect(document.querySelectorAll('.mermaid-enlarge')).toHaveLength(1);
   });
 
+  it.each([true, false])("names the buttons in the browser's tooltips: %s", async (tooltips) => {
+    document.body.innerHTML = FIGURE;
+    await createLightbox(true, tooltips).enhance();
+    const button = document.querySelector('.mermaid-enlarge')!;
+    expect(button.getAttribute('title')).toBe(tooltips ? 'Enlarge Gantt chart' : null);
+    expect(button.getAttribute('aria-label')).toBe('Enlarge Gantt chart');
+  });
+
   describe('on a page with a diagram', () => {
     async function enhanced() {
       document.body.innerHTML = FIGURE;

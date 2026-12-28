@@ -39,6 +39,7 @@ describe('resolveOptions', () => {
       mermaidConfig: {},
       iconPacks: [],
       motion: false,
+      tooltips: true,
       autoRegister: true,
       inject: { styles: true, palette: true, runtime: true },
     });
@@ -349,6 +350,20 @@ describe("Mermaid's own look (palette: 'mermaid')", () => {
   it('keeps motion and icon packs working beside it', () => {
     const both = resolveOptions({ palette: 'mermaid', motion: true }, plain);
     expect(clientConfig(both)).toMatchObject({ palette: 'mermaid', motion: true });
+  });
+});
+
+describe('tooltips', () => {
+  it('are on by default and off with false', () => {
+    expect(resolveOptions({}, plain).tooltips).toBe(true);
+    expect(resolveOptions({ tooltips: true }, plain).tooltips).toBe(true);
+    expect(resolveOptions({ tooltips: false }, plain).tooltips).toBe(false);
+  });
+
+  it.each([null, 'false', 0, {}])('throws for %j', (tooltips) => {
+    expect(() => resolveOptions({ tooltips } as never, plain)).toThrow(
+      `mermaid-kit: tooltips must be a boolean (got ${JSON.stringify(tooltips)})`,
+    );
   });
 });
 

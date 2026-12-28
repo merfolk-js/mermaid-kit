@@ -1,0 +1,55 @@
+// The lightbox library is in this repository but not on npm any more, so the package has to ship
+// all of it. These read what `pnpm build` wrote.
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { describe, expect, it } from 'vitest';
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+const DIST = join(ROOT, 'dist');
+const LIBRARY = '@merfolk-js/mermaid-lightbox';
+
+const built = readdirSync(DIST, { recursive: true, encoding: 'utf8' }).filter((file) =>
+  /\.(js|d\.ts)$/.test(file),
+);
+const read = (file: string) => readFileSync(join(DIST, file), 'utf8');
+const specifiersIn = (code: string) =>
+  [...code.matchAll(/(?:\bfrom\s*|\bimport\s*\(?\s*)['"]([^'"\n]+)['"]/g)].map(([, name]) => name!);
+
+describe('the bundled lightbox', () => {
+  it('is no dependency of the package', () => {
+    const manifest = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8'));
+    expect(Object.keys(manifest.dependencies)).not.toContain(LIBRARY);
+    expect(Object.keys(manifest.peerDependencies)).not.toContain(LIBRARY);
+  });
+
+  it('is imported by name in no built file', () => {
+    expect(built).toContain('lightbox.js');
+    for (const file of built) expect(specifiersIn(read(file)), file).not.toContain(LIBRARY);
+  });
+
+  // Node and TypeScript's `nodenext` resolution both need the extension.
+  it('has files that name each other with an extension that is there', () => {
+    const files = built.filter((file) => file.startsWith('lightbox'));
+    expect(files.length).toBeGreaterThan(2);
+    for (const file of files) {
+      for (const name of specifiersIn(read(file))) {
+        expect(name, file).toMatch(/^\..*\.js$/);
+        const target = join(DIST, dirname(file), name);
+        expect(
+          existsSync(file.endsWith('.d.ts') ? target.replace(/\.js$/, '.d.ts') : target),
+          `${file}: ${name}`,
+        ).toBe(true);
+      }
+    }
+  });
+
+  it('exports the functions that enlarge things, for a page to call itself', async () => {
+    const lightbox = await import(/* @vite-ignore */ join(DIST, 'lightbox.js'));
+    expect(Object.keys(lightbox).sort()).toEqual([
+      'enhanceImages',
+      'enhanceLightbox',
+      'enhanceMermaid',
+    ]);
+  });
+});

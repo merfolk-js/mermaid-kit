@@ -17,15 +17,17 @@ what users read.
 - **Logos in GitHub Markdown.** To show a different version per GitHub theme, embed both with
   `#gh-light-mode-only` and `#gh-dark-mode-only` fragments, not `<picture>` with a
   `prefers-color-scheme` source, which follows the reader's OS instead.
+- **The packages target Baseline Widely available.** `pnpm lint:baseline` checks them. See "Browser
+  support" in CONTRIBUTING.md.
 - **The docs site targets Baseline 2025.** `pnpm docs:lint` flags CSS and browser JavaScript
   outside it. In CSS, write a feature that a browser can skip as a plain declaration with a
   one-line exception comment, and use `@supports` only when the CSS without it must differ, as
   "Browser support" in CONTRIBUTING.md says.
-- **Changelog.** Add each change to the "Unreleased" section of `CHANGELOG.md`, or of
-  `packages/starlight-mermaid/CHANGELOG.md` for the Starlight plugin, or of
-  `packages/mermaid-lightbox/CHANGELOG.md` for the lightbox.
-- **The lightbox has its own notes.** `packages/mermaid-lightbox/` is published on its own, has
-  its own checks and bumps its version in the PR that changes what ships. Read
+- **Changelog.** Add each change to the "Unreleased" section of `CHANGELOG.md`, which covers the
+  core, the kit and the lightbox, or of `packages/starlight-mermaid/CHANGELOG.md` for the Starlight
+  plugin.
+- **The lightbox has its own notes.** `packages/mermaid-lightbox/` is not published: the core ships
+  a copy of its build. It has its own checks. Read
   [its AGENTS.md](packages/mermaid-lightbox/AGENTS.md) before changing it.
 - **The docs deploy on every push to `main`.** Workers Builds does not wait for `ci`; the ruleset
   that requires `ci` before a merge is what keeps a failing change off the site. See "Docs site"

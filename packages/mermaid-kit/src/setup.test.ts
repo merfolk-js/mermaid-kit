@@ -29,6 +29,11 @@ describe('resolveAssets', () => {
     expect(css).not.toContain('data-theme');
   });
 
+  it('takes the lightbox tooltips, and sends the key only when they are off', () => {
+    expect(resolveAssets({ tooltips: true }).clientConfig).not.toHaveProperty('tooltips');
+    expect(resolveAssets({ tooltips: false }).clientConfig.tooltips).toBe(false);
+  });
+
   it('takes the palette, the lightbox, the Mermaid config and the icon packs', () => {
     const iconPacks = [{ name: 'logos', url: '/icons/logos.json' }];
     const { clientConfig, paletteCss: css } = resolveAssets({
@@ -86,6 +91,7 @@ const ASTRO_FREE = [
   './remark',
   './markdown-it',
   './client',
+  './lightbox',
   './palettes',
   './mermaid-config',
   './grammar',

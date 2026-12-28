@@ -13,6 +13,7 @@ mermaidKit({
   darkSelector: "html[data-theme='dark']",
   captions: true,
   lightbox: true,
+  tooltips: true,
   sourceView: 'auto',
   figureClass: undefined,
   langs: ['mermaid'],
@@ -198,9 +199,34 @@ gets no name.
 
 Type: `boolean`. Default: `true`.
 
-The Enlarge button and dialog, from
-[`@merfolk-js/mermaid-lightbox`](https://www.npmjs.com/package/@merfolk-js/mermaid-lightbox). `false` also turns off the source view,
-which only the lightbox's `</>` button shows.
+The Enlarge button and dialog. `false` also turns off the source view, which only the lightbox's
+`</>` button shows.
+
+### Enlarge images too
+
+The kit exports the functions its lightbox is made of, so a site can give its photos and
+screenshots the same button and dialog. Nothing extra is downloaded for it on a page with a
+diagram. Call `enhanceImages()` from a script on the page:
+
+```ts
+import { enhanceImages } from '@merfolk-js/astro-mermaid-kit/lightbox';
+
+enhanceImages({ selector: '.post img' });
+```
+
+`enhanceLightbox()` does the same for any other element, such as a wide table. The kit's stylesheet
+has the styles for both. Don't call `enhanceMermaid()` on a page where the kit runs: the kit calls it
+for you.
+
+## `tooltips`
+
+Type: `boolean`. Default: `true`.
+
+Whether the Enlarge, source and close buttons show their names in the browser's own tooltips, from
+`title`. Set `false` if your site shows tooltips of its own, or readers get two. The buttons have
+no `title` then, and each keeps its `aria-label`, which your tooltip can show.
+
+`enhanceImages()` and `enhanceLightbox()` take a `tooltips` option of their own.
 
 ## `sourceView`
 

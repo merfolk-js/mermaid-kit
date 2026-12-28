@@ -42,28 +42,6 @@ const look = (page: Page, selector: string) =>
     };
   });
 
-/** A button's name chip: how much of it shows, and the box it takes, from its computed insets. */
-const chip = (page: Page, selector: string) =>
-  page.locator(selector).evaluate((el) => {
-    const style = getComputedStyle(el, '::after');
-    const button = el.getBoundingClientRect();
-    const right = button.right - parseFloat(style.right);
-    const top = button.top + parseFloat(style.top);
-    return {
-      // Some engines give the function and not what it comes to.
-      text: style.content.replace('attr(aria-label)', `"${el.getAttribute('aria-label')}"`),
-      opacity: style.display === 'none' ? 0 : Number(style.opacity),
-      left: right - parseFloat(style.width),
-      right,
-      top,
-      bottom: top + parseFloat(style.height),
-      below: top - button.bottom,
-    };
-  });
-
-const shown = async (page: Page, selector: string) =>
-  expect.poll(async () => (await chip(page, selector)).opacity).toBe(1);
-
 /** How far the content of an element reaches past it, across and down. 0 is no scrollbar. */
 const overflow = (page: Page, selector: string) =>
   page.locator(selector).evaluate((el) => ({
@@ -183,44 +161,6 @@ test('the buttons change at once with reduced motion', async ({ page }) => {
   expect(await durations()).toBe('0s');
 });
 
-for (const dir of ['ltr', 'rtl'] as const) {
-  for (const placement of ['wrap', 'inside'] as const) {
-    test(`hover shows the buttons' names inside a phone's screen: ${placement}, ${dir}`, async ({
-      page,
-    }) => {
-      await page.setViewportSize({ width: 390, height: 844 });
-      await page.evaluate((dir) => (document.documentElement.dir = dir), dir);
-      // Boxes that would scroll if a name reached out of them.
-      await page.addStyleTag({ content: '#main, pre.mermaid { overflow: auto; }' });
-      await setup(page, { placement });
-      const settled = async () => {
-        await expectNoSidewaysScroll(page);
-        expect(await overflow(page, '#main')).toEqual({ across: 0, down: 0 });
-        expect(await overflow(page, 'pre.mermaid')).toEqual({ across: 0, down: 0 });
-      };
-      const shows = async (selector: string, text: string) => {
-        expect((await chip(page, selector)).opacity).toBe(0);
-        await page.locator(selector).hover();
-        await shown(page, selector);
-        const name = await chip(page, selector);
-        expect(name.text).toBe(`"${text}"`);
-        expect(name.below).toBeCloseTo(8, 0);
-        expect(name.left).toBeGreaterThanOrEqual(0);
-        expect(name.right).toBeLessThanOrEqual(390);
-        expect(name.top).toBeGreaterThanOrEqual(0);
-        expect(name.bottom).toBeLessThanOrEqual(844);
-        await settled();
-      };
-      await settled();
-      await shows(SOURCE, 'Show flowchart source');
-      await shows(ENLARGE, 'Enlarge flowchart');
-      await page.locator(ENLARGE).click();
-      await shows(CLOSE, 'Close enlarged diagram');
-      expect(await overflow(page, 'dialog.mermaid-lightbox')).toEqual({ across: 0, down: 0 });
-    });
-  }
-}
-
 /** Call `enhanceImages()` or `enhanceLightbox()` on `html`. */
 const enhanceHtml = (page: Page, call: string, html: string, options: object = {}) =>
   page.evaluate(
@@ -266,7 +206,6 @@ test.describe('images and other elements name their button with `title`', () => 
     await page.locator(selector).hover();
     await expect(page.locator(selector)).toHaveAttribute('title', title);
     await expect(page.locator(selector)).toHaveAttribute('aria-label', title);
-    expect((await chip(page, selector)).text).toBe('none');
   };
 
   test('a short table in a box that scrolls sideways gets no scrollbar', async ({ page }) => {
@@ -309,34 +248,20 @@ test.describe('images and other elements name their button with `title`', () => 
     await expectTitle(page, left, 'Enlarge image: The first of two photos');
     await expectNoSidewaysScroll(page);
   });
-
-  test("the dialog's close button still has a chip", async ({ page }) => {
-    await enhanceHtml(page, 'enhanceImages', image(300, 'A cat'));
-    await page.locator(ENLARGE).click();
-    await page.locator(CLOSE).hover();
-    await shown(page, CLOSE);
-    await page.keyboard.press('Escape');
-    await expect(page.locator(ENLARGE)).toBeFocused();
-    await expect(page.locator(ENLARGE)).toHaveAttribute('class', 'mermaid-enlarge');
-  });
 });
 
-test('a long name wraps', async ({ page }) => {
-  await page.setViewportSize({ width: 320, height: 640 });
-  await setup(page, { labels: { 'flowchart-v2': 'a very long name '.repeat(8).trim() } });
-  await page.locator(ENLARGE).hover();
-  await expect.poll(async () => (await chip(page, ENLARGE)).opacity).toBe(1);
-  expect((await chip(page, ENLARGE)).left).toBeGreaterThanOrEqual(0);
-});
-
-test('without tooltips the buttons have titles and no chips', async ({ page }) => {
+test('without tooltips the buttons have names and no titles', async ({ page }) => {
   await setup(page, { tooltips: false });
-  await page.locator(ENLARGE).hover();
-  expect((await chip(page, ENLARGE)).text).toBe('none');
-  await expect(page.locator(ENLARGE)).toHaveAttribute('title', 'Enlarge flowchart');
+  for (const [selector, name] of [
+    [ENLARGE, 'Enlarge flowchart'],
+    [SOURCE, 'Show flowchart source'],
+  ] as const) {
+    await expect(page.locator(selector)).toHaveAccessibleName(name);
+    await expect(page.locator(selector)).not.toHaveAttribute('title');
+  }
 });
 
-test('keyboard focus shows a ring and the name', async ({ page }) => {
+test('keyboard focus shows a ring', async ({ page }) => {
   await setup(page);
   const outline = (selector: string) =>
     page.locator(selector).evaluate((el) => {
@@ -349,31 +274,11 @@ test('keyboard focus shows a ring and the name', async ({ page }) => {
   for (const selector of [ENLARGE, SOURCE]) {
     await page.locator(selector).focus();
     expect(await outline(selector), selector).toEqual(ring);
-    await expect.poll(async () => (await chip(page, selector)).opacity).toBe(1);
   }
   await page.locator(ENLARGE).focus();
   await page.keyboard.press('Enter');
   await expect(page.locator(CLOSE)).toBeFocused();
   expect(await outline(CLOSE)).toEqual(ring);
-  await page.locator(CLOSE).blur();
-  await page.locator(CLOSE).focus();
-  await expect.poll(async () => (await chip(page, CLOSE)).opacity).toBe(1);
-});
-
-test('opening and closing leaves no name showing, whichever button gets the focus', async ({
-  page,
-}) => {
-  // Without the fade, a name that is to show on focus does so at once.
-  await page.emulateMedia({ reducedMotion: 'reduce' });
-  await setup(page);
-  await page.locator('pre.mermaid > svg').click();
-  await expect(page.locator(CLOSE)).toBeFocused();
-  expect((await chip(page, CLOSE)).opacity).toBe(0);
-  await page.keyboard.press('Escape');
-  await expect(page.locator(ENLARGE)).toBeFocused();
-  expect((await chip(page, ENLARGE)).opacity).toBe(0);
-  await page.locator(ENLARGE).hover();
-  await expect.poll(async () => (await chip(page, ENLARGE)).opacity).toBe(1);
 });
 
 for (const [how, target] of [

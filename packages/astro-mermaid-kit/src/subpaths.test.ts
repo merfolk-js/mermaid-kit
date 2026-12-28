@@ -39,6 +39,7 @@ const FROM_CORE: Record<string, string[]> = {
   ],
   './setup': ['resolveAssets'],
   './client': ['start'],
+  './lightbox': ['enhanceImages', 'enhanceLightbox', 'enhanceMermaid'],
   './client/dev-deps': ['elkLayouts', 'icons', 'mermaid'],
 };
 

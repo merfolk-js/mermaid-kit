@@ -26,7 +26,7 @@ body:
     attributes:
       label: Versions
       description: '`@merfolk-js/astro-mermaid-kit`, Astro and Mermaid versions.'
-      placeholder: astro-mermaid-kit 0.8.0, astro 7.5.1, mermaid 13.0.0
+      placeholder: astro-mermaid-kit 0.9.0, astro 7.5.1, mermaid 13.0.0
     validations:
       required: true
   - type: input

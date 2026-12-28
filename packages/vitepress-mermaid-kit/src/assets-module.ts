@@ -36,16 +36,11 @@ export function assetsModule({ clientConfig, paletteCss }: KitAssets): Plugin {
       // Named here, so they are bundled at startup:
       // - the browser runtime;
       // - the kit's dev-deps module, which imports Mermaid and its icons and ELK packages: see the
-      //   comment in that module for why they are not named themselves;
-      // - mermaid-lightbox, which the runtime imports on demand.
+      //   comment in that module for why they are not named themselves.
       // Each is named through the package that depends on it: under pnpm the site cannot resolve
       // them.
       optimizeDeps: {
-        include: [
-          `${THIS} > ${KIT}/client`,
-          `${THIS} > ${KIT}/client/dev-deps`,
-          `${THIS} > ${KIT} > @merfolk-js/mermaid-lightbox`,
-        ],
+        include: [`${THIS} > ${KIT}/client`, `${THIS} > ${KIT}/client/dev-deps`],
         exclude: [THIS],
       },
       // vitepress build: Vite leaves dependencies to Node in the server build, and Node cannot

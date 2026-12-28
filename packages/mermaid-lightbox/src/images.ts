@@ -52,9 +52,9 @@ export interface ImageOptions {
   /** Replacement text for accessible names, for example to translate them. */
   text?: Partial<ImageText>;
   /**
-   * Show the name of the dialog's close button in a small chip on hover and
-   * keyboard focus. `false` uses the browser's own tooltip, from `title`, as the
-   * Enlarge buttons always do. `zoom()` has its own option for its buttons.
+   * Show the buttons' names in the browser's own tooltips, from `title`.
+   * `false` adds none, for a page that shows its own: the buttons keep their
+   * `aria-label`. `zoom()` has its own option for its buttons.
    * @default true
    */
   tooltips?: boolean;

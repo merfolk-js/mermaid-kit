@@ -8,15 +8,6 @@ The Markdown plugins, the browser runtime and the stylesheet are in a package of
 site built another way sets up by hand what the integration does on an Astro site. It needs a
 bundler, such as [Vite](https://vite.dev/), for the browser code.
 
-:::note
-The package is not on npm yet. The install command below works from its first release.
-
-The same subpaths exist on `@merfolk-js/astro-mermaid-kit`. Its released version, 0.8.0, has
-`/satteri`, `/remark`, `/client` and `/styles.css`. It does not have `/setup` or `/markdown-it`, so
-`resolveAssets()` and `markdownItMermaid` below need its next release. 0.8.0 also has `astro` as a
-required peer dependency.
-:::
-
 For a VitePress or an Eleventy site, use the [VitePress](../vitepress/) or [Eleventy](../eleventy/)
 package instead: it does all of this for you.
 
@@ -29,7 +20,7 @@ With another Markdown processor, install that instead of `satteri`.
 ## Resolve the options
 
 `resolveAssets()` from `@merfolk-js/mermaid-kit/setup` takes the `palette`, `darkSelector`,
-`lightbox`, `mermaidConfig` and `iconPacks` [options](../options/) and returns what a page needs:
+`lightbox`, `tooltips`, `mermaidConfig` and `iconPacks` [options](../options/) and returns what a page needs:
 `clientConfig` for the browser runtime, and `paletteCss`, the palette's custom properties. It uses
 no Node API, so call it from one module that both the build and the browser code import:
 

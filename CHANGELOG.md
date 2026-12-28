@@ -5,12 +5,23 @@ release may change options or markup.
 
 ## Unreleased
 
+## 0.9.0
+
+`@merfolk-js/mermaid-kit`, the core this package is now built on, is on npm from this release, as
+0.1.0.
+
 ### Added
 
+- The `tooltips` option. The Enlarge, source and close buttons show their names in the browser's own
+  tooltips, as they did. `tooltips: false` leaves `title` off, for a site that shows tooltips of its
+  own; each button keeps its `aria-label`. The Astro, Starlight, VitePress and Eleventy packages and
+  `resolveAssets()` take it. See "tooltips" on the docs site's Options page.
+- `@merfolk-js/astro-mermaid-kit/lightbox`, and the same from `@merfolk-js/mermaid-kit`, exports the
+  lightbox's functions. `enhanceImages()` and `enhanceLightbox()` give a site's images and other
+  elements the button and dialog its diagrams have, with no other package to install.
 - `@merfolk-js/mermaid-kit`, a new package in this repository, holds everything that does not need
   Astro: the remark, Sätteri and markdown-it plugins, the browser runtime, the palettes, the
-  stylesheet, the grammar and the feed helpers. Use it on a site built with another tool. It is not on
-  npm yet. See "Outside Astro" on the docs site.
+  stylesheet, the grammar and the feed helpers. Use it on a site built with another tool. See "Outside Astro" on the docs site.
 - `@merfolk-js/vitepress-mermaid-kit`, a new package in this repository, gives a VitePress 1.6 site
   the kit's figures from `mermaid` fences: `withMermaidKit()` wraps the config and
   `enhanceAppWithMermaidKit()` goes in the theme. Diagrams follow VitePress's appearance switch, draw
@@ -47,10 +58,23 @@ release may change options or markup.
 
 ### Changed
 
-- mermaid-lightbox now lives in this repository, in `packages/mermaid-lightbox/`, and is still
-  published as `@merfolk-js/mermaid-lightbox`. The kit installs the same package as before.
-  Report lightbox problems here; merfolk-js/mermaid-lightbox is no longer
-  developed and will be archived.
+- `@merfolk-js/astro-mermaid-kit` is built on `@merfolk-js/mermaid-kit`, which it installs. Every
+  option and every import, such as `@merfolk-js/astro-mermaid-kit/remark`, works as before.
+- The packages' browser support is Baseline Widely available: Chrome and Edge 125, Firefox 127 and
+  Safari 17.5 or later, as of this release. The stylesheet no longer has vendor prefixes, or its
+  fallback for a browser without `:has()`.
+- The kit ships the lightbox itself and no longer installs `@merfolk-js/mermaid-lightbox`. That
+  package's last version is 0.10.1. A site that imports from it has to list it in its own
+  `package.json`, or import from `@merfolk-js/astro-mermaid-kit/lightbox`. Its zoom and source panel
+  add-ons are only in that package. The lightbox's code is now in this repository, in
+  `packages/mermaid-lightbox/`: report its problems here.
+- The Enlarge and source buttons look different on every page. They are faint icons with no
+  background or border, which get stronger while the pointer is over the diagram. On hover, on
+  keyboard focus and while the source shows, they are round and tinted from the page's colors.
+  `--mermaid-lightbox-hover` no longer does anything, and `--mermaid-lightbox-border` no longer
+  applies to the buttons. The new `--mermaid-lightbox-control-bg`, `--mermaid-lightbox-control-text`,
+  `--mermaid-lightbox-control-radius` and `--mermaid-lightbox-rest-opacity` restyle them, and
+  `--mermaid-lightbox-icon-enlarge`, `-source` and `-close` replace their icons.
 - The bare words `code` and `diagram` after a fence's language now have a meaning, so a fence
   that already had one of them reads differently. A caption that contains either word must be
   quoted: `mermaid caption=Source code`, which was drawn with the caption "Source", is now left as
@@ -74,6 +98,12 @@ release may change options or markup.
   slash, such as `/options.md`. "Copy page" and "View Markdown", two boxes on the line under the
   title, copy and open it, as on starlight-mermaid-starter. Beside the sidebar, that line and the
   footer's fade out towards it, and both now show in the light theme. The package is unchanged.
+
+### Fixed
+
+- A page where the lightbox is set up twice for the same diagram gets one Enlarge button and one
+  dialog for it.
+- A diagram source with a very long run of spaces inside it no longer holds up the page.
 
 ## 0.8.0
 
@@ -110,22 +140,6 @@ release may change options or markup.
 
 ### Changed
 
-- `@merfolk-js/astro-mermaid-kit` is built on `@merfolk-js/mermaid-kit`, which it installs. Every
-  option and every import, such as `@merfolk-js/astro-mermaid-kit/remark`, works as before.
-- mermaid-lightbox is 0.10.1 or later, which accepts Mermaid 13 as its peer. An install with strict
-  peer dependencies no longer fails on it.
-- With mermaid-lightbox 0.10.0, the Enlarge and source buttons look different on every page. They are
-  faint icons with no background or border, which get stronger while the pointer is over the
-  diagram. On hover, on keyboard focus and while the source shows, they are round and tinted from the
-  page's colours, and they show their names in a chip in place of the browser's tooltip.
-  `--mermaid-lightbox-hover` no longer does anything, and `--mermaid-lightbox-border` no longer
-  applies to the buttons. The new `--mermaid-lightbox-control-bg`, `--mermaid-lightbox-control-text`,
-  `--mermaid-lightbox-control-radius` and `--mermaid-lightbox-rest-opacity` restyle them, and
-  `--mermaid-lightbox-icon-enlarge`, `-source` and `-close` replace their icons. See
-  [mermaid-lightbox's changelog](https://github.com/merfolk-js/mermaid-lightbox/blob/main/CHANGELOG.md).
-- With mermaid-lightbox 0.10.1, a page where the lightbox is set up twice for the same diagram gets one
-  Enlarge button and one dialog for it, and the close button's name no longer covers a source panel's
-  Copy button.
 - The docs site takes starlight-mermaid-starter's new layout. The header is a row of boxes that
   lines up with the page below it, the sidebar's list is rows from edge to edge with the current
   page's row tinted, and the search dialog has the same rows, highlights the words that matched and

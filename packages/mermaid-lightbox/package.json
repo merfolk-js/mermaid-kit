@@ -1,22 +1,13 @@
 {
   "name": "@merfolk-js/mermaid-lightbox",
   "version": "0.10.1",
+  "private": true,
   "description": "Framework-agnostic lightbox for Mermaid diagrams: an accessible <dialog> that enlarges a diagram without duplicating IDs.",
   "license": "MIT",
   "author": {
     "name": "Jason Worden",
     "url": "https://github.com/jasonworden"
   },
-  "funding": [
-    {
-      "type": "github",
-      "url": "https://github.com/sponsors/jasonworden"
-    },
-    {
-      "type": "ko-fi",
-      "url": "https://ko-fi.com/jasonworden"
-    }
-  ],
   "repository": {
     "type": "git",
     "url": "git+https://github.com/merfolk-js/mermaid-kit.git",
@@ -53,12 +44,6 @@
     },
     "./source.css": "./dist/source.css"
   },
-  "publishConfig": {
-    "access": "public"
-  },
-  "files": [
-    "dist"
-  ],
   "scripts": {
     "dev": "vite",
     "build": "vite build && vite build --config vite.zoom.config.ts && vite build --config vite.source.config.ts && tsc -p tsconfig.build.json && node scripts/copy-style.mjs",
@@ -74,8 +59,7 @@
     "lint:unused": "knip",
     "typecheck": "tsc --noEmit",
     "verify": "pnpm lint:spelling && pnpm verify:node",
-    "verify:node": "pnpm lint && pnpm lint:mermaid && pnpm lint:unused && pnpm typecheck && pnpm test && pnpm build && pnpm test:size && pnpm test:package",
-    "test:package": "node scripts/pack-check.mjs"
+    "verify:node": "pnpm lint && pnpm lint:mermaid && pnpm lint:unused && pnpm typecheck && pnpm test && pnpm build && pnpm test:size"
   },
   "peerDependencies": {
     "mermaid": "^11.0.0 || ^12.0.0 || ^13.0.0"

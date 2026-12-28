@@ -27,6 +27,7 @@ export type EleventyKitOptions = Pick<
   | 'darkSelector'
   | 'captions'
   | 'lightbox'
+  | 'tooltips'
   | 'figureClass'
   | 'langs'
   | 'fences'

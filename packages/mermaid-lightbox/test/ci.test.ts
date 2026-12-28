@@ -25,17 +25,3 @@ it('runs the browser jobs in the Playwright image for the installed @playwright/
   expect(images.length).toBeGreaterThan(0);
   for (const version of images) expect(version).toBe(installed);
 });
-
-it('publishes to npm only from the jobs in the main-only environment', () => {
-  // The trusted publisher on npmjs.com names the `npm` environment. A job with `id-token: write`
-  // outside it could not publish, and the jobs inside it must be the publish jobs alone.
-  const jobs = read('../../.github/workflows/release.yml')
-    .split(/^ {2}(?=[\w-]+:$)/m)
-    .slice(1);
-  const named = (pattern: RegExp) =>
-    jobs.filter((job) => pattern.test(job)).map((job) => job.slice(0, job.indexOf(':')));
-  const withToken = named(/^ {6}id-token: write/m);
-  expect(withToken).toContain('publish-lightbox');
-  expect(named(/^ {4}environment: npm$/m)).toEqual(withToken);
-  for (const job of withToken) expect(job).toMatch(/^publish(-|$)/);
-});

@@ -11,13 +11,14 @@ you:
 - [`@merfolk-js/astro-mermaid-kit`](https://github.com/merfolk-js/mermaid-kit/tree/main/packages/astro-mermaid-kit)
   for Astro
 - [`@merfolk-js/vitepress-mermaid-kit`](https://github.com/merfolk-js/mermaid-kit/tree/main/packages/vitepress-mermaid-kit)
-  for VitePress
+  for VitePress (not on npm yet)
 - [`@merfolk-js/eleventy-mermaid-kit`](https://github.com/merfolk-js/mermaid-kit/tree/main/packages/eleventy-mermaid-kit)
-  for Eleventy
+  for Eleventy (not on npm yet)
 
 Documentation: <https://merfolk-astro.jasonworden.com/outside-astro/>.
 
-> **Status:** not on npm yet. The install command below works from the first release.
+> **Status:** 0.1.0. The package stays on 0.x while its options and exports settle, so a minor release
+> may change them.
 
 ## Install
 
@@ -80,27 +81,31 @@ processors, the plugins' options, and content swapped in without a reload.
 
 ## Exports
 
-| Import              | What it has                                                                                                                                     |
-| ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| `./remark`          | `remarkMermaid`                                                                                                                                 |
-| `./satteri`         | `satteriMermaid`                                                                                                                                |
-| `./markdown-it`     | `markdownItMermaid`                                                                                                                             |
-| `./setup`           | `resolveAssets()`: the runtime's config and the palette's CSS                                                                                   |
-| `./client`          | `start()`, the browser runtime                                                                                                                  |
-| `./client/dev-deps` | What the runtime loads on demand, for a dev server's dependency optimiser to name                                                               |
-| `./styles.css`      | The stylesheet                                                                                                                                  |
-| `./palettes`        | The presets, `definePalette()`, `checkPalette()` and other palette helpers                                                                      |
-| `./mermaid-config`  | `resolveMermaidConfig()`: the Mermaid config the kit draws with                                                                                 |
-| `./grammar`         | `mermaidGrammar` and `mermaidInMarkdown`, for Shiki                                                                                             |
-| `./feed`            | `feedHtml()`, `feedFigure()` and `feedImagePath()`. They read what a framework package records during a build, so they do not work on their own |
+| Import              | What it has                                                                                                                                                         |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `./remark`          | `remarkMermaid`                                                                                                                                                     |
+| `./satteri`         | `satteriMermaid`                                                                                                                                                    |
+| `./markdown-it`     | `markdownItMermaid`                                                                                                                                                 |
+| `./setup`           | `resolveAssets()`: the runtime's config and the palette's CSS                                                                                                       |
+| `./client`          | `start()`, the browser runtime                                                                                                                                      |
+| `./client/dev-deps` | What the runtime loads on demand, for a dev server's dependency optimiser to name                                                                                   |
+| `./lightbox`        | `enhanceImages()` and `enhanceLightbox()`, which give images and other elements the same Enlarge button and dialog, and `enhanceMermaid()`, which the runtime calls |
+| `./styles.css`      | The stylesheet                                                                                                                                                      |
+| `./palettes`        | The presets, `definePalette()`, `checkPalette()` and other palette helpers                                                                                          |
+| `./mermaid-config`  | `resolveMermaidConfig()`: the Mermaid config the kit draws with                                                                                                     |
+| `./grammar`         | `mermaidGrammar` and `mermaidInMarkdown`, for Shiki                                                                                                                 |
+| `./feed`            | `feedHtml()`, `feedFigure()` and `feedImagePath()`. They read what a framework package records during a build, so they do not work on their own                     |
 
 `./internal` and `./internal/build` are for the packages in this repository and can change in any
 release.
 
 ## Browsers
 
-The stylesheet is tested in current Chromium, Firefox and WebKit. Its vendor prefixes are added for
-Chrome and Edge 107, Firefox 104 and Safari 15.4, which is a prefixing target and not a tested list.
+The browser code and the stylesheet stay within
+[Baseline Widely available](https://web.dev/baseline): features that every major browser has had for
+two and a half years. For this release that means Chrome and Edge 125, Firefox 127 and Safari 17.5,
+or later. They are tested in current Chromium, Firefox and WebKit. Mermaid itself may need a newer
+browser.
 
 ## Licence
 

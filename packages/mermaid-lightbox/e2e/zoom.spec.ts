@@ -91,9 +91,7 @@ const watchAnimations = (page: Page) =>
     const names: string[] = [];
     (window as unknown as { started: string[] }).started = names;
     el.addEventListener('animationstart', (event) => {
-      const { animationName, pseudoElement } = event as AnimationEvent;
-      // Not a button's name fading in, which is its `::after`.
-      if (!pseudoElement) names.push(animationName);
+      names.push((event as AnimationEvent).animationName);
     });
   });
 const startedAnimations = (page: Page) =>
@@ -697,65 +695,11 @@ test.describe('zoom', () => {
     expect(await takes('ArrowRight')).toBe(false);
   });
 
-  /** The name above a button, as it is now. */
-  const chip = (page: Page, name: string) =>
-    button(page, name).evaluate((el) => {
-      const { content, display, opacity, animationDuration } = getComputedStyle(el, '::after');
-      // Some engines give the function and not what it comes to.
-      const text = content.replace('attr(aria-label)', `"${el.getAttribute('aria-label')}"`);
-      return { text, opacity: display === 'none' ? 0 : Number(opacity), animationDuration };
-    });
-
-  test('names a button above it on hover and keyboard focus', async ({ page }) => {
-    await openZoomed(page);
-    expect(await chip(page, 'Zoom in')).toMatchObject({ text: '"Zoom in"', opacity: 0 });
-    await button(page, 'Zoom in').hover();
-    await expect.poll(async () => (await chip(page, 'Zoom in')).opacity).toBe(1);
-    // A dimmed one too, and one at a time.
-    await expect(button(page, 'Fit to view')).toHaveAttribute('aria-disabled', 'true');
-    await button(page, 'Fit to view').hover();
-    await expect.poll(async () => (await chip(page, 'Fit to view')).opacity).toBe(1);
-    expect((await chip(page, 'Fit to view')).text).toBe('"Fit to view"');
-    await expect.poll(async () => (await chip(page, 'Zoom in')).opacity).toBe(0);
-    await page.mouse.move(6, 6);
-    await expect.poll(async () => (await chip(page, 'Fit to view')).opacity).toBe(0);
-    await dialog(page).getByRole('button', { name: 'Close enlarged diagram' }).focus();
-    await page.keyboard.press('Tab');
-    await expect(button(page, 'Zoom out')).toBeFocused();
-    await expect.poll(async () => (await chip(page, 'Zoom out')).opacity).toBe(1);
-  });
-
-  test('the names appear at once with reduced motion', async ({ page }) => {
-    await page.emulateMedia({ reducedMotion: 'reduce' });
-    await openZoomed(page);
-    expect((await chip(page, 'Zoom in')).animationDuration).toBe('0s');
-  });
-
-  test("a page can restyle the buttons' names from the root", async ({ page }) => {
-    await page.addStyleTag({
-      content: `:root {
-        --mermaid-lightbox-tip-bg: rgb(1, 2, 3);
-        --mermaid-lightbox-tip-text: rgb(4, 5, 6);
-        --mermaid-lightbox-tip-gap: 20px;
-      }`,
-    });
-    await openZoomed(page);
-    // It has no size to measure until it shows.
-    await button(page, 'Zoom in').hover();
-    const style = await button(page, 'Zoom in').evaluate((el) => {
-      const { backgroundColor, color, bottom } = getComputedStyle(el, '::after');
-      return { backgroundColor, color, gap: parseFloat(bottom) - el.clientHeight };
-    });
-    expect(style).toEqual({ backgroundColor: 'rgb(1, 2, 3)', color: 'rgb(4, 5, 6)', gap: 20 });
-  });
-
-  test('shows no names without tooltips', async ({ page }) => {
+  test('with tooltips off the buttons have no titles', async ({ page }) => {
     await addDiagrams(page, [FLOWCHART]);
     await enhanceWithZoom(page, { tooltips: false });
     await page.locator('.mermaid-enlarge').click();
-    await button(page, 'Zoom in').hover();
-    expect((await chip(page, 'Zoom in')).text).toBe('none');
-    await expect(button(page, 'Zoom in')).toHaveAttribute('title', 'Zoom in');
+    await expect(button(page, 'Zoom in')).not.toHaveAttribute('title');
   });
 
   test.describe('HTML', () => {

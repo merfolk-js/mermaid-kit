@@ -30,7 +30,7 @@ export interface ZoomIcons {
 export interface ZoomOptions {
   /** The largest scale the reader can zoom to. An image stops at 1. Default 4. */
   max?: number;
-  /** Show a button's name above it on hover and keyboard focus. `false` uses `title`. Default `true`. */
+  /** Show the buttons' names in the browser's tooltips, from `title`. Default `true`. */
   tooltips?: boolean;
   text?: Partial<ZoomText>;
   /**
@@ -93,9 +93,6 @@ const PULSE_EVERY = 1500;
 const PULSE_CLASS = 'mermaid-lightbox-zoom-pulse';
 const PANNABLE_CLASS = 'mermaid-lightbox-pannable';
 const PANNING_CLASS = 'mermaid-lightbox-panning';
-
-/** Shows the `aria-label` of a button above it. See tooltip.css. */
-const TIP_CLASS = 'mermaid-lightbox-tip';
 
 /** A page's own icon, and the button that has one. See style.css. */
 const ICON_CLASS = 'mermaid-lightbox-icon';
@@ -188,8 +185,7 @@ export function zoom(options: ZoomOptions = {}): LightboxZoom {
       button.type = 'button';
       button.className = `mermaid-lightbox-zoom-${part}`;
       button.setAttribute('aria-label', name);
-      if (tooltips) button.classList.add(TIP_CLASS);
-      else button.title = name;
+      if (tooltips) button.title = name;
       // The core's setIcon(), of which this file can import only the types.
       if (svg) {
         const icon = doc.createElement('span');

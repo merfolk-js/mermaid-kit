@@ -89,6 +89,7 @@ describe('the Vite settings', () => {
     const { include, exclude } = plugin().config().optimizeDeps;
     expect(exclude).toEqual(['@merfolk-js/vitepress-mermaid-kit']);
     // Through this package: under pnpm the site cannot resolve the kit itself.
+    expect(include).toHaveLength(2);
     for (const id of include) expect(id).toMatch(/^@merfolk-js\/vitepress-mermaid-kit > /);
   });
 });

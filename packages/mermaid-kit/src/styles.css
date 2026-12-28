@@ -25,9 +25,7 @@ pre.mermaid {
   text-align: center;
   overflow-x: auto;
 }
-/* Clicking a diagram enlarges it, unless it has no Enlarge button (lightbox: false).
-   Every rule here that uses :has() has a fallback at the end of this file, for
-   browsers without it. */
+/* Clicking a diagram enlarges it, unless it has no Enlarge button (lightbox: false). */
 pre.mermaid:has(~ .mermaid-enlarge) {
   cursor: zoom-in;
 }
@@ -191,25 +189,4 @@ p.mermaid-caption[data-align='right'] {
 .mermaid-caption code::before,
 .mermaid-caption code::after {
   content: none;
-}
-/* Browsers without :has() (Firefox before 121) skip every rule above that uses
-   it. They get the same declarations on every diagram instead, which is how
-   sites styled diagrams before :has(): right for a figure with a caption and an
-   Enlarge button, the usual case. A figure without a caption then has no space
-   below it, and a diagram with the lightbox off still shows the zoom cursor.
-   Each rule here is a :has() rule above with the :has() taken out of its
-   selector; a test checks that every one has its fallback. */
-@supports not selector(:has(*)) {
-  pre.mermaid {
-    cursor: zoom-in;
-  }
-  .mermaid-figure {
-    padding-bottom: 0;
-  }
-  .mermaid-figure > .mermaid-source {
-    margin-bottom: 0.5rem;
-  }
-  .mermaid-figure pre.mermaid {
-    margin-bottom: 0.5rem;
-  }
 }

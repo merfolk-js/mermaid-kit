@@ -18,6 +18,6 @@ and a changelog entry.
 
 The kit runs at build time: it renders Mermaid diagrams to static SVG and adds the lightbox script
 to the built pages. Reports about the kit's code, its generated output, the docs site or its CI and
-release workflows are in scope. Vulnerabilities in Astro, Mermaid, mermaid-lightbox or another
+release workflows are in scope. Vulnerabilities in Astro, Mermaid or another
 dependency belong in that project; report them there. If a vulnerable dependency version affects
 the kit, Dependabot updates it.
