@@ -320,6 +320,14 @@ describe('the docs pages as Markdown', () => {
     expect(doc.querySelector('page-actions a')?.getAttribute('href')).toBe(`/${slug}.md`);
   });
 
+  // Without it, browsers read `Sätteri` as `SÃ¤tteri`. Only the live site shows that: the local
+  // runtime adds a charset of its own.
+  it('is sent as UTF-8, and so are the llms.txt files', () => {
+    const headers = readFileSync(join(DIST, '_headers'), 'utf8');
+    expect(headers).toMatch(/^\/\*\.md\n {2}Content-Type: text\/markdown; charset=utf-8$/m);
+    expect(headers).toMatch(/^\/\*\.txt\n {2}Content-Type: text\/plain; charset=utf-8$/m);
+  });
+
   it('opens with the title and the description', () => {
     expect(markdown('ai-tools')).toMatch(/^# Use with AI tools\n\n> The plain-text copies .+\n\n/);
   });

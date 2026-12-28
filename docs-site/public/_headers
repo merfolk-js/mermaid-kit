@@ -1,3 +1,8 @@
-# Each page's Markdown version names its page as the canonical one, so search results lead there.
+# Cloudflare sends text files with no charset, and browsers then misread every character outside
+# ASCII. Each page's Markdown version also names its page as the canonical one, so search results
+# lead there.
 /*.md
+  Content-Type: text/markdown; charset=utf-8
   Link: <https://merfolk-astro.jasonworden.com/:splat/>; rel="canonical"
+/*.txt
+  Content-Type: text/plain; charset=utf-8
