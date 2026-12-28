@@ -67,6 +67,9 @@ release may change options or markup.
   now `MERMAID_KIT_NO_PLAYWRIGHT` (was `ASTRO_MERMAID_KIT_NO_PLAYWRIGHT`).
 - The repository is now [merfolk-js/mermaid-kit](https://github.com/merfolk-js/mermaid-kit). GitHub
   redirects the old address. The packages' names on npm are unchanged.
+- With a mouse, the arrow keys move through the docs site's search results and Enter opens one. In a
+  window of at least 40rem by 30rem, a line at the bottom of the search dialog says which keys to use
+  and has an Esc button that closes it, in place of the close button at the top.
 - Each page of the docs site has a Markdown version, at its address with `.md` in place of the last
   slash, such as `/options.md`. "Copy page" and "View Markdown", two boxes on the line under the
   title, copy and open it, as on starlight-mermaid-starter. Beside the sidebar, that line and the

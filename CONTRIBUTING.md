@@ -108,8 +108,8 @@ In each package, unit tests sit beside the code as `*.test.ts`, and `tsc` compil
   build that runs only `inject-off.spec.ts`, one for its own-look build (`palette: 'mermaid'` and
   `fences: 'marked'`) that runs only `own-look.spec.ts`, and one for the built docs site that runs
   only the `docs-*.spec.ts` specs: axe on three pages and the search dialog in both themes, the site's
-  header, sidebar and search dialog, and the boxes under a page's title and the footer's line. Those
-  run in Chromium. Four more projects run only
+  header and sidebar, the search dialog with its arrow keys and line of keys, and the boxes under a
+  page's title and the footer's line. Those run in Chromium. Four more projects run only
   `smoke.spec.ts`, in Firefox and WebKit, on satteri-shiki and satteri-ec.
 - `scripts/packed-install.mjs`: the packed-install check. `scripts/packed-copy.mjs` packs and installs
   the copy it and `scripts/dev-check.mjs` use; `tests/e2e-dev/` and `playwright.dev.config.ts` are
@@ -222,7 +222,7 @@ A browser older than the target still gets every page. It may miss what's newer 
 | -------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
 | `browserslist` in `docs-site/package.json`               | The query, `baseline 2025`                                                                            |
 | `vite.build.target` in `docs-site/astro.config.ts`       | Read from the query. What Vite lowers and prefixes CSS for, and lowers `<script>` blocks' own code to |
-| `baseline-js/use-baseline` (`eslint-plugin-baseline-js`) | Flags JavaScript features outside the target in the `<script>` blocks of `.astro` files               |
+| `baseline-js/use-baseline` (`eslint-plugin-baseline-js`) | Flags JavaScript features outside the target in `.astro` `<script>` blocks and `src/scripts/`         |
 | `css/use-baseline` (`@eslint/css`)                       | Flags CSS features outside the target in `.css` files                                                 |
 
 `pnpm docs:lint` runs both rules, from `docs-site/eslint.config.mjs`; CI runs it in the `quality`
@@ -289,9 +289,21 @@ from `pnpm og` in `docs-site/public/`. Copy them again when the brand changes.
 The header, sidebar and search dialog follow
 [starlight-mermaid-starter](https://github.com/merfolk-js/starlight-mermaid-starter). Their styles
 are `header.css`, `sidebar.css` and `search.css` in `docs-site/src/styles/`, each loaded through
-`customCss` and each able to go without the others. `docs-site/src/components/Search.astro` lists
-the pages the search dialog offers before a search, in `startPages`. The dialog's markup is
-Pagefind's, so check it when Starlight is bumped. Search works in a built site only, not in
+`customCss` and each able to go without the others. Without `search.css`, take the `search-keys`
+template and script out of `docs-site/src/components/Search.astro` too: their styles are in it. That
+component also lists the pages the search dialog offers before a search, in `startPages`.
+
+With a mouse (`(hover: hover) and (pointer: fine)`), the arrow keys move one highlight through the
+search results and "Load more results" while focus stays in the field, and Enter opens the
+highlighted one (the [combobox pattern](https://www.w3.org/WAI/ARIA/apg/patterns/combobox/);
+`docs-site/src/scripts/search-keys.ts`). Down and Up also walk the pages to start from. In a window
+of at least 40rem by 30rem, a line at the bottom of the dialog, the `search-keys` template in
+`Search.astro`, says which keys to use and ends in an Esc button, which takes the place of the close
+button at the top. Without a mouse the script adds nothing.
+
+The dialog's markup is Pagefind's, and the script and `search.css` go by its class names, so check
+them when Starlight is bumped. The script takes the results to be for what the field held when
+Pagefind last showed its "Searching" line. Search works in a built site only, not in
 `pnpm docs:dev`: run `pnpm docs:build`, then `pnpm --filter docs-site exec astro preview`.
 
 Each page but the home page has a Markdown version, at its address with `.md` in place of the last

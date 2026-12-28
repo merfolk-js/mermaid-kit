@@ -1,6 +1,9 @@
 ---
-// Starlight's search, with a few pages to start from in its dialog until something is typed. The
-// dialog's look is in src/styles/search.css. From starlight-mermaid-starter.
+// Starlight's search, with two additions. Until something is typed, the dialog lists a few pages
+// to start from. And with a mouse, the arrow keys move through the results
+// (src/scripts/search-keys.ts), and a line at the bottom says which keys to use and ends in an Esc
+// button that closes the dialog. The dialog's look, the line and the highlight included, is in
+// src/styles/search.css. From starlight-mermaid-starter.
 import { Icon } from '@astrojs/starlight/components';
 import Default from '@astrojs/starlight/components/Search.astro';
 
@@ -53,7 +56,67 @@ const startPages = [
   </nav>
 </template>
 
+{/* The arrows are drawn: as characters, a font puts them off center. `data-results` names the
+    list of results. */}
+<template id="search-keys" data-results="Results">
+  <div class="search-keys">
+    <span aria-hidden="true">
+      <span>
+        <kbd>
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <polyline points="12,19 12,5" />
+            <polyline points="6,11 12,5 18,11" />
+          </svg>
+        </kbd>
+        <kbd>
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <polyline points="12,5 12,19" />
+            <polyline points="6,13 12,19 18,13" />
+          </svg>
+        </kbd>
+      </span>
+      to move
+    </span>
+    <span aria-hidden="true">
+      <kbd>
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <polyline points="19,6 19,13 5,13" />
+          <polyline points="10,8 5,13 10,18" />
+        </svg>
+      </kbd>
+      to open
+    </span>
+    <button type="button" class="search-close">
+      <kbd>Esc</kbd>
+      to close
+    </button>
+  </div>
+</template>
+
 <script>
+  import '../scripts/search-keys';
+
   // Moves the list into the search dialog, which is Starlight's and has no slot for it.
   const start = document.querySelector<HTMLTemplateElement>('#search-start');
   if (start) {
@@ -118,7 +181,7 @@ const startPages = [
     position: absolute;
     inset: 0;
   }
-  span {
+  li span {
     color: var(--sl-color-gray-2);
     font-size: var(--sl-text-sm);
   }

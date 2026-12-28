@@ -2,8 +2,9 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { expectDiagramsRendered } from './helpers.js';
 
-// axe on the built docs site, in both themes, and its header, sidebar and search dialog. Runs only in the `docs-site` project, which serves
-// `docs-site/dist/` (built by `pnpm build:fixtures`). Any violation fails the test.
+// axe on the built docs site, in both themes, and its header and sidebar. Runs only in the
+// `docs-site` project, which serves `docs-site/dist/` (built by `pnpm build:fixtures`). Any
+// violation fails the test.
 
 const THEMES = ['light', 'dark'] as const;
 type Theme = (typeof THEMES)[number];
@@ -76,57 +77,6 @@ for (const theme of THEMES) {
       expect(summary).toEqual([]);
     });
   }
-}
-
-// The search dialog (docs-site/src/styles/search.css and Search.astro). Its markup is Pagefind's,
-// so a Starlight or Pagefind bump can break the styles.
-async function openSearch(page: Page) {
-  await page.goto('/options/');
-  const field = page.locator('.pagefind-ui__search-input');
-  // Pagefind draws the field once the browser is idle.
-  await expect(field).toBeAttached();
-  await page.locator('button[data-open-modal]').click();
-  return field;
-}
-
-test('the search dialog lists pages to start from until something is typed', async ({ page }) => {
-  const field = await openSearch(page);
-  const start = page.getByRole('navigation', { name: 'Start here' });
-  await expect(start).toBeVisible();
-  // Straight from the field to the list: the clear button is not there yet.
-  await expect(field).toBeFocused();
-  await page.keyboard.press('Tab');
-  await expect(start.getByRole('link').first()).toBeFocused();
-
-  await field.fill('palette');
-  await expect(page.locator('.pagefind-ui__result').first()).toBeVisible();
-  await expect(start).toBeHidden();
-  // The words that matched are highlighted, not only bold.
-  const mark = page.locator('.pagefind-ui__result-excerpt mark').first();
-  await expect(mark).not.toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
-
-  await page.locator('.pagefind-ui__search-clear').click();
-  await expect(start).toBeVisible();
-  await start.getByRole('link', { name: 'Palettes' }).click();
-  await expect(page).toHaveURL('/palettes/');
-});
-
-for (const theme of THEMES) {
-  test(`axe finds no violations in the search dialog, ${theme} theme`, async ({ page }) => {
-    await page.addInitScript((value) => localStorage.setItem('starlight-theme', value), theme);
-    const field = await openSearch(page);
-    const check = () =>
-      new AxeBuilder({ page })
-        .include('site-search dialog')
-        // Pagefind names its field with a title and a placeholder only.
-        .disableRules(['label-title-only'])
-        .analyze();
-    await expect(page.locator('.search-start')).toBeVisible();
-    expect((await check()).violations).toEqual([]);
-    await field.fill('palette');
-    await expect(page.locator('.pagefind-ui__result').first()).toBeVisible();
-    expect((await check()).violations).toEqual([]);
-  });
 }
 
 // On a wide docs page the header divides as the page does (docs-site/src/styles/header.css).
