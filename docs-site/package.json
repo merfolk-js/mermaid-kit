@@ -23,8 +23,8 @@
     "@iconify-json/simple-icons": "^1.2.107",
     "@iconify/utils": "^3.1.8",
     "@typescript-eslint/parser": "^8.76.0",
-    "baseline-browser-mapping": "^2.11.45",
-    "browserslist": "^4.29.6",
+    "baseline-browser-mapping": "^2.11.46",
+    "browserslist": "^4.30.0",
     "eslint": "^10.17.0",
     "eslint-plugin-astro": "^2.1.1",
     "eslint-plugin-baseline-js": "^0.7.8"
