@@ -126,7 +126,7 @@
   },
   "devDependencies": {
     "@merfolk-js/mermaid-lightbox": "workspace:*",
-    "@playwright/test": "^1.66.0",
+    "@playwright/test": "^1.66.1",
     "@types/node": "^26.6.6",
     "happy-dom": "^21.0.4",
     "markdown-it": "^15.2.0",
@@ -139,7 +139,7 @@
     "typescript": "^6.0.3",
     "unified": "^11.0.5",
     "vfile": "^6.0.3",
-    "vitest": "^4.1.12"
+    "vitest": "^5.1.2"
   },
   "dependencies": {
     "@mermaid-js/layout-elk": "^13.0.0",
