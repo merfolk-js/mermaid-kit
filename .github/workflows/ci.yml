@@ -19,7 +19,7 @@ concurrency:
 
 jobs:
   # Which of the jobs below this change needs: scripts/ci-scope.mjs has the rules and the reasons. A
-  # pull request skips the jobs it cannot affect; a push to main skips only the benchmarks. Not a
+  # pull request skips the jobs it cannot affect; a push to main, only the lightbox ones. Not a
   # `paths:` filter on the workflow: the required `ci` check would then never report.
   changes:
     name: changes

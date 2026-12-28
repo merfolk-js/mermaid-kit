@@ -91,10 +91,16 @@ test('mermaid-lightbox runs its own jobs, and everything that uses its build', (
   assert.equal(readme.benchmarks, false);
 });
 
-test('a push to main runs everything, and the benchmarks only for the lightbox', () => {
-  const main = (path) => scope([path], { node, main: true });
-  assert.deepEqual(main('README.md'), { ...EVERYTHING, nodes: ALL_NODES });
-  assert.equal(main('packages/mermaid-lightbox/src/index.ts').benchmarks, true);
+test('a push to main skips only the lightbox jobs', () => {
+  const main = (...paths) => scope(paths, { node, main: true });
+  const all = { ...EVERYTHING, nodes: ALL_NODES };
+  for (const path of ['README.md', 'docs-site/src/a.md', 'packages/mermaid-kit/src/index.ts']) {
+    assert.deepEqual(main(path), { ...all, lightbox: false }, path);
+  }
+  assert.deepEqual(main('pnpm-lock.yaml'), all);
+  assert.deepEqual(main('README.md', 'package.json'), all);
+  assert.deepEqual(main(), all);
+  assert.deepEqual(main('packages/mermaid-lightbox/src/index.ts'), { ...all, benchmarks: true });
 });
 
 test('mermaid-lightbox depends on no other package here', () => {
