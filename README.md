@@ -42,10 +42,7 @@ are not on npm yet.
 
 astro-mermaid-kit is part of [merfolk-js](https://github.com/merfolk-js), created and maintained by
 [Jason Worden](https://github.com/jasonworden). Contributions are welcome: to work on it, see
-[CONTRIBUTING.md](CONTRIBUTING.md). Changes are listed in
-[CHANGELOG.md](CHANGELOG.md) and in each version's
-[GitHub Release](https://github.com/merfolk-js/mermaid-kit/releases).
-
-If it saves you time, you can sponsor the work on [GitHub Sponsors](https://github.com/sponsors/jasonworden) or [Ko-fi](https://ko-fi.com/jasonworden).
-
-MIT licence.
+[CONTRIBUTING.md](CONTRIBUTING.md). Changes are listed in [CHANGELOG.md](CHANGELOG.md) and in each
+version's [GitHub Release](https://github.com/merfolk-js/mermaid-kit/releases). If it saves you
+time, you can sponsor the work on [GitHub Sponsors](https://github.com/sponsors/jasonworden) or
+[Ko-fi](https://ko-fi.com/jasonworden). MIT licence.
