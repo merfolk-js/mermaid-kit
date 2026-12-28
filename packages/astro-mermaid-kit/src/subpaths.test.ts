@@ -43,6 +43,8 @@ const FROM_CORE: Record<string, string[]> = {
   './client/dev-deps': ['elkLayouts', 'icons', 'mermaid'],
 };
 
+const STYLESHEETS = ['./styles.css', './styles-no-lightbox.css'];
+
 /** The source file a subpath is compiled from. */
 function sourceOf(subpath: string): string {
   const entry = exports[subpath];
@@ -53,7 +55,7 @@ function sourceOf(subpath: string): string {
 describe('the subpath exports', () => {
   it('are the ones sites import', () => {
     expect(Object.keys(exports).sort()).toEqual(
-      ['.', './components', './internal', './styles.css', ...Object.keys(FROM_CORE)].sort(),
+      ['.', './components', './internal', ...STYLESHEETS, ...Object.keys(FROM_CORE)].sort(),
     );
   });
 
@@ -89,10 +91,11 @@ describe('the subpath exports', () => {
     );
   });
 
-  it("./styles.css is this package's own copy of the core's stylesheet", () => {
-    expect(exports['./styles.css']).toBe('./dist/styles.css');
-    const core = fileURLToPath(import.meta.resolve('@merfolk-js/mermaid-kit/styles.css'));
-    expect(readFileSync(join(ROOT, 'dist/styles.css'), 'utf8')).toBe(readFileSync(core, 'utf8'));
+  it.each(STYLESHEETS)("%s is this package's own copy of the core's stylesheet", (subpath) => {
+    const file = subpath.slice(2);
+    expect(exports[subpath]).toBe(`./dist/${file}`);
+    const core = fileURLToPath(import.meta.resolve(`@merfolk-js/mermaid-kit/${file}`));
+    expect(readFileSync(join(ROOT, 'dist', file), 'utf8')).toBe(readFileSync(core, 'utf8'));
   });
 });
 

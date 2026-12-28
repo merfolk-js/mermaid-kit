@@ -98,6 +98,10 @@ const runtime = start(kit.clientConfig);
 `start()` draws the page's diagrams, and draws them again when `<html>` starts or stops matching
 `darkSelector`. Mermaid and the lightbox are loaded only on a page that has a diagram.
 
+With `lightbox: false`, import `@merfolk-js/mermaid-kit/styles-no-lightbox.css` in place of
+`styles.css`: the same stylesheet without the lightbox's rules. A page that calls `enhanceImages()` or
+`enhanceLightbox()` itself still needs `styles.css`.
+
 If your site swaps in new content without a reload, call `refresh()` afterwards to draw the
 diagrams in it:
 

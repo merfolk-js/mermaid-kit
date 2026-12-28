@@ -254,32 +254,38 @@ try {
   // The package-level checks below run in the first site's install.
   const install = dirOf(SITES[0]);
 
-  // The stylesheet a site imports through its own CSS pipeline is self-contained: it has
-  // mermaid-lightbox's rules inlined and no @import to resolve from the site's folders.
-  const stylesheet = readFileSync(
-    execFileSync(
-      'node',
-      [
-        '--input-type=module',
-        '-e',
-        "console.log(new URL(import.meta.resolve('@merfolk-js/astro-mermaid-kit/styles.css')).pathname);",
-      ],
-      { cwd: install, encoding: 'utf8', env: cleanEnv() },
-    ).trim(),
-    'utf8',
-  );
-  const stylesheetProblems = [
-    ...(/@import\b/.test(stylesheet) ? ['has an @import'] : []),
-    ...(stylesheet.includes('.mermaid-lightbox-image') ? [] : ['lacks the mermaid-lightbox rules']),
-    ...(stylesheet.includes('pre.mermaid {') ? [] : ["lacks the kit's rules"]),
-  ];
-  if (stylesheetProblems.length) {
-    console.error(
-      `packed-install: @merfolk-js/astro-mermaid-kit/styles.css ${stylesheetProblems.join(', ')}`,
+  // The stylesheets a site imports through its own CSS pipeline are self-contained: they have no
+  // @import to resolve from the site's folders, and styles.css has mermaid-lightbox's rules inlined.
+  for (const [file, hasLightbox] of [
+    ['styles.css', true],
+    ['styles-no-lightbox.css', false],
+  ]) {
+    const name = `@merfolk-js/astro-mermaid-kit/${file}`;
+    const stylesheet = readFileSync(
+      execFileSync(
+        'node',
+        [
+          '--input-type=module',
+          '-e',
+          `console.log(new URL(import.meta.resolve('${name}')).pathname);`,
+        ],
+        { cwd: install, encoding: 'utf8', env: cleanEnv() },
+      ).trim(),
+      'utf8',
     );
-    failed = true;
-  } else {
-    console.log('packed-install: @merfolk-js/astro-mermaid-kit/styles.css is self-contained');
+    const problems = [
+      ...(/@import\b/.test(stylesheet) ? ['has an @import'] : []),
+      ...(stylesheet.includes('.mermaid-lightbox-image') === hasLightbox
+        ? []
+        : [`${hasLightbox ? 'lacks' : 'has'} the mermaid-lightbox rules`]),
+      ...(stylesheet.includes('pre.mermaid {') ? [] : ["lacks the kit's rules"]),
+    ];
+    if (problems.length) {
+      console.error(`packed-install: ${name} ${problems.join(', ')}`);
+      failed = true;
+    } else {
+      console.log(`packed-install: ${name} is self-contained`);
+    }
   }
 
   // The browser-safe entry resolves from a real install and runs without the integration.

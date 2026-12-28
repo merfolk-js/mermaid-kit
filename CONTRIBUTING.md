@@ -55,7 +55,8 @@ In each package, unit tests sit beside the code as `*.test.ts`, and `tsc` compil
 - `packages/mermaid-kit/`: the core, with everything that does not need Astro: the figure builder,
   the Markdown adapters, the browser runtime, the palettes, the stylesheet, the grammar, the options,
   the feed code and the build state. Its `dist/lightbox/` is a copy of the package below, made by
-  `scripts/build-lightbox.mjs`. A unit test fails if any
+  `scripts/build-lightbox.mjs`. `scripts/build-styles.mjs` writes the stylesheet twice: whole, and
+  without what only the lightbox uses, for a site with `lightbox: false`. A unit test fails if any
   module in it names an Astro package, even for a type. `./internal` (for code that runs while a page
   renders) and `./internal/build` (for the build around it) are for the packages below, not for sites.
 - `packages/mermaid-lightbox/`: `@merfolk-js/mermaid-lightbox`, the enlarged view. It is private:
@@ -65,7 +66,7 @@ In each package, unit tests sit beside the code as `*.test.ts`, and `tsc` compil
   checks and conventions.
 - `packages/astro-mermaid-kit/`: the published package, on top of the core: the integration, the
   `.astro` components, which ship as source, and what only they use. Its other subpaths are files
-  that re-export the core's, and its `dist/styles.css` is a copy of the core's. Under pnpm a site
+  that re-export the core's, and the stylesheets in its `dist/` are copies of the core's. Under pnpm a site
   cannot resolve the core by name, so whatever a component, an injected script or `optimizeDeps`
   names goes through this package.
 - `packages/starlight-mermaid/`: the Starlight plugin, a thin wrapper that depends on the Astro

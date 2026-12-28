@@ -6,6 +6,14 @@ the repository root. The package is on 0.x, so a minor release may change option
 
 ## Unreleased
 
+## 0.3.1
+
+### Changed
+
+- The kit it sets up is 0.10.0 or later. With `lightbox: false`, pages no longer load the lightbox's
+  CSS. See
+  [the kit's changelog](https://github.com/merfolk-js/mermaid-kit/blob/main/CHANGELOG.md#0100).
+
 ## 0.3.0
 
 ### Changed

@@ -215,7 +215,13 @@ export function mermaidKit(
         // In the page's CSS before any script runs: the Enlarge button must be hidden
         // before Mermaid draws.
         const css = [
-          ...(resolved.inject.styles ? [`import '@merfolk-js/astro-mermaid-kit/styles.css';`] : []),
+          ...(resolved.inject.styles
+            ? [
+                resolved.lightbox
+                  ? `import '@merfolk-js/astro-mermaid-kit/styles.css';`
+                  : `import '@merfolk-js/astro-mermaid-kit/styles-no-lightbox.css';`,
+              ]
+            : []),
           ...(resolved.inject.palette ? [`import ${JSON.stringify(paletteCssPath())};`] : []),
         ];
         if (css.length) injectScript('page-ssr', css.join('\n'));
