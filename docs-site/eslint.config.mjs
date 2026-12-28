@@ -15,9 +15,10 @@ export default [
   ...astro.configs['flat/base'],
   { files: ['**/*.ts'], languageOptions: { parser: tsParser } },
   // JavaScript features outside the target, in the code that runs in readers' browsers: the
-  // components' <script> blocks. The frontmatter and src/*.ts run at build time, in Node.
+  // components' <script> blocks and src/scripts/. The frontmatter and src/*.ts run at build time, in
+  // Node.
   {
-    files: ['src/**/*.astro/*.{js,ts}'],
+    files: ['src/**/*.astro/*.{js,ts}', 'src/scripts/**/*.ts'],
     plugins: { 'baseline-js': baselineJs },
     rules: {
       // The same options as the plugin's `recommended` preset, which only covers .js files.
