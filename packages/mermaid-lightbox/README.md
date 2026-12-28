@@ -9,7 +9,7 @@ An Enlarge button and a modal dialog for [Mermaid](https://mermaid.js.org/) diag
 - **Images and anything else, if you want them.** `enhanceImages()` gives photos and screenshots the same button and dialog, and `enhanceLightbox()` does it for any element you select, such as wide tables. Both are off unless you call them.
 - **Zoom, if you want it.** `zoom()` adds pinch, drag, double-click and three buttons to the enlarged view. A page that doesn't import it downloads none of it. See [Zoom](#zoom).
 - **The source in the enlarged view, if you want it.** `sourcePanel()` shows it beside the diagram, with a Copy button. It is an add-on like zoom. See [Source in the enlarged view](#source-in-the-enlarged-view).
-- **Small.** About 5.6 KB of JavaScript and 4.4 KB of CSS, gzipped, with everything but the two add-ons; a bundler drops `enhanceImages()` and `enhanceLightbox()` if you don’t import them. Zoom adds about 3.8 KB of JavaScript and 2.4 KB of CSS, and the source panel 1.4 KB and 1.9 KB. No dependencies.
+- **Small.** About 5.6 KB of JavaScript and 3.6 KB of CSS, gzipped, with everything but the two add-ons; a bundler drops `enhanceImages()` and `enhanceLightbox()` if you don’t import them. Zoom adds about 3.8 KB of JavaScript and 2.4 KB of CSS, and the source panel 1.4 KB and 1.9 KB. No dependencies.
 
 **[Try the demo](https://merfolk-mermaid-lightbox.jasonworden.com/)** or read [the post that introduces it](https://jasonworden.com/blog/introducing-mermaid-lightbox/).
 
@@ -19,7 +19,7 @@ An Enlarge button and a modal dialog for [Mermaid](https://mermaid.js.org/) diag
 
 A site that uses one of the kits already has it: see [Enlarge images too](https://merfolk-astro.jasonworden.com/options/#enlarge-images-too).
 
-The last version published on its own is `@merfolk-js/mermaid-lightbox` 0.10.1. It stays on npm and keeps working, with both add-ons, but gets no more releases. Its buttons show their names in chips, which this version has replaced with the browser's own tooltips. The imports below are the ones of that package.
+The last version published on its own is `@merfolk-js/mermaid-lightbox` 0.11.0. It stays on npm and keeps working, with both add-ons, but gets no more releases. The imports below are the ones of that package.
 
 ## Use
 

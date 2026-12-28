@@ -2,7 +2,16 @@
 
 ## Unreleased
 
-0.10.1 is the last version published on its own. The lightbox is now part of `@merfolk-js/mermaid-kit`, and changes to it are in [mermaid-kit's changelog](https://github.com/merfolk-js/mermaid-kit/blob/main/CHANGELOG.md).
+0.11.0 is the last version published on its own. The lightbox is now part of `@merfolk-js/mermaid-kit`, and changes to it are in [mermaid-kit's changelog](https://github.com/merfolk-js/mermaid-kit/blob/main/CHANGELOG.md).
+
+## 0.11.0
+
+- **This is the last version of this package.** The lightbox is now part of [`@merfolk-js/mermaid-kit`](https://github.com/merfolk-js/mermaid-kit), and changes to it are in [mermaid-kit's changelog](https://github.com/merfolk-js/mermaid-kit/blob/main/CHANGELOG.md). This version keeps working, and has the same code as mermaid-kit's copy, plus the zoom and source panel add-ons. Report issues in mermaid-kit's repository.
+- **The buttons show their names in the browser's own tooltips, from `title`,** in place of the chips that 0.10.0 added. The `--mermaid-lightbox-tip-*` custom properties no longer do anything.
+- **`tooltips: false` now leaves `title` off**, for a page that shows tooltips of its own. Before, it used `title` in place of the chips. The buttons keep their `aria-label`. This goes for `enhanceMermaid()`, `enhanceImages()`, `enhanceLightbox()`, `zoom()` and `sourcePanel()`. A page that set it to get the browser's tooltips can take it out.
+- `style.css` is smaller, as it no longer has the chips' styles.
+- A diagram source with a very long run of spaces inside it no longer holds up the page while `enhanceMermaid()` reads it. The source shown is the same.
+- The package's homepage and issue links go to mermaid-kit's repository.
 
 ## 0.10.1
 
