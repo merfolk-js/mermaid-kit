@@ -289,8 +289,9 @@ from `pnpm og` in `docs-site/public/`. Copy them again when the brand changes.
 The header, sidebar and search dialog follow
 [starlight-mermaid-starter](https://github.com/merfolk-js/starlight-mermaid-starter). Their styles
 are `header.css`, `sidebar.css` and `search.css` in `docs-site/src/styles/`, each loaded through
-`customCss` and each able to go without the others. `docs-site/src/components/Search.astro` lists
-the pages the search dialog offers before a search, in `startPages`.
+`customCss` and each able to go without the others. Without `search.css`, take the `search-keys`
+template and script out of `docs-site/src/components/Search.astro` too: their styles are in it. That
+component also lists the pages the search dialog offers before a search, in `startPages`.
 
 With a mouse (`(hover: hover) and (pointer: fine)`), the arrow keys move one highlight through the
 search results and "Load more results" while focus stays in the field, and Enter opens the

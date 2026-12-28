@@ -3,7 +3,8 @@
    row. The results keep Starlight's look, but for the matched words. The markup is Pagefind's,
    and its styles and Starlight's sit in a cascade layer, so these win. The pages listed before a
    search, and the line of keys under the results, are in src/components/Search.astro. To go back
-   to Starlight's dialog, remove this file from `customCss` in astro.config.ts. From
+   to Starlight's dialog, remove this file from `customCss` in astro.config.ts, and the
+   `search-keys` template and script, which need these styles, from Search.astro. From
    starlight-mermaid-starter. */
 
 site-search dialog {

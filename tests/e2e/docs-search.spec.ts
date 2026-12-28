@@ -138,7 +138,8 @@ test('the pages to start from stay below the field in a short window', async ({ 
 for (const theme of ['light', 'dark'] as const) {
   test(`axe finds no accessibility violations in the dialog, ${theme} theme`, async ({ page }) => {
     await page.addInitScript((saved) => localStorage.setItem('starlight-theme', saved), theme);
-    await search(page);
+    const field = await openSearch(page);
+    await expect(page.locator('.search-start')).toBeVisible();
     const axe = () =>
       new AxeBuilder({ page })
         .include('site-search dialog')
@@ -146,7 +147,10 @@ for (const theme of ['light', 'dark'] as const) {
         .disableRules(['label-title-only'])
         .analyze();
     expect((await axe()).violations).toEqual([]);
-    // And before a search.
+    await field.fill('diagram');
+    await expect(page.locator('.pagefind-ui__result').first()).toBeVisible();
+    expect((await axe()).violations).toEqual([]);
+    // And once it is cleared.
     await page.locator('.pagefind-ui__search-clear').click();
     await expect(page.locator('.search-start')).toBeVisible();
     expect((await axe()).violations).toEqual([]);
