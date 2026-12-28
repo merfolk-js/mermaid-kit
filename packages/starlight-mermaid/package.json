@@ -69,9 +69,9 @@
     "mermaid": "^13.0.0"
   },
   "devDependencies": {
-    "@astrojs/starlight": "0.43.2",
+    "@astrojs/starlight": "0.43.4",
     "@types/node": "^26.6.6",
-    "astro": "7.5.1",
+    "astro": "7.5.3",
     "mermaid": "^13.0.0",
     "typescript": "^6.0.3",
     "vitest": "^4.1.12"

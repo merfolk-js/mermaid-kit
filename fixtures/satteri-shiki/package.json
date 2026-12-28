@@ -8,8 +8,8 @@
     "build:own-look": "MERMAID_KIT_PALETTE=mermaid MERMAID_KIT_FENCES=marked MERMAID_KIT_OUT=dist-own-look MERMAID_KIT_CACHE=node_modules/.astro-own-look astro build --force"
   },
   "dependencies": {
-    "@astrojs/mdx": "8.2.0",
-    "astro": "7.5.1",
+    "@astrojs/mdx": "8.2.1",
+    "astro": "7.5.3",
     "@merfolk-js/astro-mermaid-kit": "workspace:*",
     "mermaid": "^13.0.0"
   }

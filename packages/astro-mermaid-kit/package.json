@@ -139,7 +139,7 @@
   "devDependencies": {
     "@types/mdast": "^4.0.4",
     "@types/node": "^26.6.6",
-    "astro": "7.5.1",
+    "astro": "7.5.3",
     "mermaid": "^13.0.0",
     "satteri": "^0.11.7",
     "typescript": "^6.0.3",
