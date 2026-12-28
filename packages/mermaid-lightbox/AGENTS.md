@@ -13,7 +13,7 @@ Mermaid 11, 12 and 13, Chromium, Firefox and WebKit) in `e2e/`, and benchmarks i
 private: `packages/mermaid-kit` copies its build into its own `dist/lightbox/`, inlines its
 `style.css`, and exports its functions from `/lightbox`.
 
-It was published on its own as `@merfolk-js/mermaid-lightbox` up to 0.10.1, from
+It was published on its own as `@merfolk-js/mermaid-lightbox` up to 0.11.0, from
 merfolk-js/mermaid-lightbox. That repository will be archived and keeps the
 history, issues and pull requests from before the move.
 
@@ -42,7 +42,7 @@ To ignore a false positive, do it as narrowly as possible and say why beside it:
 
 - **Keep the library dependency-free** and inside its size budgets.
 - **There are no releases of its own.** A change here ships with the core. Put it in the
-  repository's `CHANGELOG.md`, and bump nothing here: `version` stays at 0.10.1, the last one
+  repository's `CHANGELOG.md`, and bump nothing here: `version` stays at 0.11.0, the last one
   published. `CHANGELOG.md` in this folder covers the versions up to that one.
 - **Zoom and the source panel are not in the kit.** The core copies only `mermaid-lightbox.js`,
   its types and `style.css`. To ship an add-on, export it in `packages/mermaid-kit/src/lightbox.ts`
