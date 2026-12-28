@@ -21,3 +21,7 @@ to the built pages. Reports about the kit's code, its generated output, the docs
 release workflows are in scope. Vulnerabilities in Astro, Mermaid or another
 dependency belong in that project; report them there. If a vulnerable dependency version affects
 the kit, Dependabot updates it.
+
+
+
+*   badly   formatted
