@@ -83,7 +83,7 @@ In each package, unit tests sit beside the code as `*.test.ts`, and `tsc` compil
   renders) and `./internal/build` (for the build around it) are for the packages below, not for sites.
 - `packages/mermaid-lightbox/`: `@merfolk-js/mermaid-lightbox`, the enlarged view. It is private:
   the core copies its build, so a change to it ships with the core. It was published on its own up to
-  0.10.1. It has no dependencies and does not follow the layout above: its tests are in `test/`
+  0.11.0. It has no dependencies and does not follow the layout above: its tests are in `test/`
   and `e2e/`, Vite builds it, and it has its own lints, size budgets and demo pages. [Its AGENTS.md](packages/mermaid-lightbox/AGENTS.md) has its
   checks and conventions.
 - `packages/astro-mermaid-kit/`: the published package, on top of the core: the integration, the
