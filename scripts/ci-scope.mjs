@@ -10,9 +10,13 @@
 //   benchmarks  Whether to run mermaid-lightbox's benchmarks.
 //
 // It only takes jobs away for paths it recognises. Any other path (a root config, a workflow, the
-// lockfile, a new package), or no path at all, runs everything but the benchmarks. A push to main
-// (`--main`) runs everything but the benchmarks whatever it changes: a release waits for that run.
-// The benchmarks only print timings, so they run only for a change to mermaid-lightbox's code.
+// lockfile, a new package), or no path at all, runs everything but the benchmarks. The benchmarks
+// only print timings, so they run only for a change to mermaid-lightbox's code.
+//
+// A push to main (`--main`) follows the rules only for the lightbox and the benchmarks, and runs the
+// rest whatever it changes: a release waits for that run, and `test` and `e2e` do more there than on
+// a pull request. The lightbox jobs do not, and a pull request has to be up to date with main to
+// merge, so they have passed on the same files.
 //
 // `quality` always runs. It checks what this skips tests for: it builds the docs site, and its unit
 // tests and packed install read the changelogs and the packages' READMEs.
@@ -46,7 +50,9 @@ const NOT_IN_LIGHTBOX = [
 export function scope(paths, { node, main = false }) {
   const files = paths.map((path) => path.trim()).filter(Boolean);
   /** @param {(path: string) => boolean} test */
-  const only = (test) => !main && files.length > 0 && files.every(test);
+  const all = (test) => files.length > 0 && files.every(test);
+  /** @param {(path: string) => boolean} test */
+  const only = (test) => !main && all(test);
 
   const isProse = (/** @type {string} */ path) => PROSE.test(path);
   const isText = (/** @type {string} */ path) => isProse(path) || DOCS_SITE.test(path);
@@ -62,7 +68,7 @@ export function scope(paths, { node, main = false }) {
     nodes,
     e2e: !only(isProse),
     'e2e-dev': !only(isText),
-    lightbox: !only(skipsLightbox),
+    lightbox: !all(skipsLightbox),
     benchmarks: files.some((path) => LIGHTBOX.test(path) && !isProse(path)),
   };
 }

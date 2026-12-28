@@ -50,12 +50,16 @@ request changes, by the rules in `scripts/ci-scope.mjs`:
 | Anything else, or a file the rules don't name                         | Everything (see below for the benchmarks)   |
 
 The lightbox benchmarks only print timings, so they run only when mermaid-lightbox's code changes,
-and its Markdown runs its other jobs too, which lint it. Pushes to `main` run everything else: a
-release waits for that run, and a job skipped there could hide a failure from the commit before. The
-`ci` check, the one a merge requires, accepts a skipped job only when `changes` said to skip it. **A
-new package or top-level folder runs everything until the script names it**; name it only where the
-skipped jobs cannot read it. GitHub's Free plan runs 20 jobs at once, and a pull request that runs
-everything starts about that many with CodeQL's two, so count the jobs before you add one.
+and its Markdown runs its other jobs too, which lint it. A push to `main` skips the lightbox jobs by
+the same rules, and runs everything else, on every Node version and with the full browser tests: a
+release waits for that run. Skipping them there is safe because a pull request has to be up to date
+with `main` to merge, so they have passed on the same files. **Keep that setting on in the branch
+ruleset.** The `ci` check, the one a merge requires, accepts a skipped job only when `changes` said
+to skip it.
+
+**A new package or top-level folder runs everything until the script names it**; name it only where
+the skipped jobs cannot read it. GitHub's Free plan runs 20 jobs at once, and a pull request that
+runs everything starts about that many with CodeQL's two, so count the jobs before you add one.
 
 Locally, Playwright reuses a server that is already on one of its ports. If another checkout of this
 repository may be running its own, set `E2E_PORT_BASE` (default `4401`) to move the ports, or the
