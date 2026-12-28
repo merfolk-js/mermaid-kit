@@ -1,4 +1,4 @@
-import { mkdtempSync, rmSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -159,6 +159,19 @@ describe('lightbox: false on the site', () => {
       expect(figure.nextElementSibling?.matches('p.mermaid-caption')).toBe(true);
     },
   );
+
+  it("loads the kit's stylesheet without the lightbox's rules", () => {
+    const css = (build: string) =>
+      [...parse(page(fixture, 'flowchart', build)).querySelectorAll('link[rel="stylesheet"]')]
+        .map((link) => readFileSync(join(build, link.getAttribute('href')!), 'utf8'))
+        .join('\n');
+    const without = css(outDir('noLightbox'));
+    expect(without).toContain('p.mermaid-caption');
+    expect(without).toContain('--mermaid-lightbox-gutter');
+    expect(without).not.toMatch(/\.mermaid-(?:lightbox|enlarge|source)/);
+    // The same site with the lightbox on.
+    expect(css(outDir('plain'))).toMatch(/\.mermaid-enlarge/);
+  });
 
   it('leaves <MermaidDiagram> with no source view, whatever its props say', () => {
     const component = parse(page(fixture, 'component', outDir('noLightbox')));

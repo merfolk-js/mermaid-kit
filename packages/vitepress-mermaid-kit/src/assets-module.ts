@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import type { KitAssets } from '@merfolk-js/mermaid-kit/setup';
 import type { Plugin } from 'vitepress';
 
@@ -13,12 +15,21 @@ const SOURCE_VIEW_CSS =
 
 /**
  * The Vite plugin that hands the theme entry (src/theme.ts) what the config worked out: the
- * runtime's config and the CSS with the palette, as two virtual modules.
+ * runtime's config, and the CSS, which is the kit's stylesheet and the palette, as two virtual
+ * modules.
  */
 export function assetsModule({ clientConfig, paletteCss }: KitAssets): Plugin {
+  const stylesheet = readFileSync(
+    fileURLToPath(
+      clientConfig.lightbox
+        ? import.meta.resolve('@merfolk-js/mermaid-kit/styles.css')
+        : import.meta.resolve('@merfolk-js/mermaid-kit/styles-no-lightbox.css'),
+    ),
+    'utf8',
+  );
   const modules: Record<string, string> = {
     'virtual:vitepress-mermaid-kit': `export const clientConfig = ${JSON.stringify(clientConfig)};`,
-    'virtual:vitepress-mermaid-kit/styles.css': `${paletteCss}\n${SOURCE_VIEW_CSS}\n`,
+    'virtual:vitepress-mermaid-kit/styles.css': `${stylesheet}\n${paletteCss}\n${clientConfig.lightbox ? `${SOURCE_VIEW_CSS}\n` : ''}`,
   };
   return {
     name: 'vitepress-mermaid-kit',
@@ -44,7 +55,7 @@ export function assetsModule({ clientConfig, paletteCss }: KitAssets): Plugin {
         exclude: [THIS],
       },
       // vitepress build: Vite leaves dependencies to Node in the server build, and Node cannot
-      // import the stylesheet or the virtual modules.
+      // import the virtual modules, or find the kit from the site under pnpm.
       ssr: { noExternal: [THIS, KIT] },
     }),
   };

@@ -163,6 +163,10 @@ figure on a page without the runtime shows its source as text.
 The stylesheet `@merfolk-js/astro-mermaid-kit/styles.css` is self-contained: the lightbox's rules
 are inlined in it, so your CSS pipeline has no `@import` to resolve.
 
+With `lightbox: false`, import `@merfolk-js/astro-mermaid-kit/styles-no-lightbox.css` in its place. It
+is the same stylesheet without the rules of the lightbox and the source view: about 1 kB gzipped, where
+the whole one is about 6 kB.
+
 A site with a strict Content Security Policy must allow the inline `<style>` and the JSON
 `<script>` that `<MermaidAssets />` writes, for example with a hash or a nonce, or keep injection
 on: injected assets are files.

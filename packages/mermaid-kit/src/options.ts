@@ -36,6 +36,11 @@ export interface MermaidKitOptions {
    * type (see `CaptionOptions`).
    */
   captions?: boolean | CaptionOptions;
+  /**
+   * The Enlarge button and dialog. `false` also turns off the source view, which only the
+   * lightbox's `</>` button shows, and the stylesheet a framework package adds is then the one
+   * without the lightbox's rules (`styles-no-lightbox.css`).
+   */
   lightbox?: boolean;
   /**
    * Whether the lightbox's buttons (Enlarge, source and close) show their names in the browser's

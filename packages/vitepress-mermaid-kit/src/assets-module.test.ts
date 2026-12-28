@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { roseTeal } from '@merfolk-js/mermaid-kit/palettes';
 import { resolveAssets } from '@merfolk-js/mermaid-kit/setup';
 import type { UserConfig } from 'vitepress';
@@ -25,20 +27,33 @@ function load(id: string, options?: VitePressKitOptions): string {
   return hooks.load(hooks.resolveId(id)!)!;
 }
 
+/** A stylesheet of the core's. */
+const coreCss = (file: string): string =>
+  readFileSync(fileURLToPath(import.meta.resolve(`@merfolk-js/mermaid-kit/${file}`)), 'utf8');
+
 describe('the virtual modules', () => {
-  it("hold the runtime config and the palette, on VitePress's dark selector", () => {
+  it("hold the runtime config, and the stylesheet and palette, on VitePress's dark selector", () => {
     const { clientConfig, paletteCss } = resolveAssets({ darkSelector: 'html.dark' });
     expect(load('virtual:vitepress-mermaid-kit')).toBe(
       `export const clientConfig = ${JSON.stringify(clientConfig)};`,
     );
-    expect(load('virtual:vitepress-mermaid-kit/styles.css').startsWith(`${paletteCss}\n`)).toBe(
-      true,
-    );
+    expect(
+      load('virtual:vitepress-mermaid-kit/styles.css').startsWith(
+        `${coreCss('styles.css')}\n${paletteCss}\n`,
+      ),
+    ).toBe(true);
   });
 
   it("give the source view the background of VitePress's code blocks", () => {
     expect(load('virtual:vitepress-mermaid-kit/styles.css')).toContain(
       '.mermaid-source > pre.vp-code{background-color:var(--vp-code-block-bg)}',
+    );
+  });
+
+  it("have none of the lightbox's or the source view's rules with lightbox: false", () => {
+    const { paletteCss } = resolveAssets({ darkSelector: 'html.dark' });
+    expect(load('virtual:vitepress-mermaid-kit/styles.css', { lightbox: false })).toBe(
+      `${coreCss('styles-no-lightbox.css')}\n${paletteCss}\n`,
     );
   });
 
@@ -78,7 +93,7 @@ it("drops Rollup's warning about a comment in Mermaid, and no other", () => {
 });
 
 describe('the Vite settings', () => {
-  it('bundle both packages for SSR, where Node cannot import their stylesheet', () => {
+  it('bundle both packages for SSR, where Node cannot import the virtual modules or find the kit', () => {
     expect(plugin().config().ssr.noExternal).toEqual([
       '@merfolk-js/vitepress-mermaid-kit',
       '@merfolk-js/mermaid-kit',

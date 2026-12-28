@@ -57,4 +57,5 @@ report them yourself.
 ## The stylesheet
 
 The stylesheet is also exported as `@merfolk-js/astro-mermaid-kit/styles.css`, for sites that import it
-themselves. See [Where the assets go](../components/#where-the-assets-go).
+themselves, and without the lightbox's rules as `@merfolk-js/astro-mermaid-kit/styles-no-lightbox.css`,
+for sites with `lightbox: false`. See [Where the assets go](../components/#where-the-assets-go).

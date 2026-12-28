@@ -4,4 +4,3 @@ declare module 'virtual:vitepress-mermaid-kit' {
   export const clientConfig: ClientConfig;
 }
 declare module 'virtual:vitepress-mermaid-kit/styles.css' {}
-declare module '@merfolk-js/mermaid-kit/styles.css' {}

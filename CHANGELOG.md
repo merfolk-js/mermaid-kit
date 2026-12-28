@@ -5,6 +5,24 @@ release may change options or markup.
 
 ## Unreleased
 
+## 0.10.0
+
+`@merfolk-js/mermaid-kit`, the core, is 0.2.0 in this release.
+
+### Added
+
+- `@merfolk-js/astro-mermaid-kit/styles-no-lightbox.css`, and the same from
+  `@merfolk-js/mermaid-kit`: the stylesheet without the rules of the lightbox and the source view, for
+  a site that sets `lightbox: false` and imports the stylesheet itself. It is about 1 kB gzipped, where
+  `styles.css` is about 6 kB. `styles.css` is unchanged.
+
+### Changed
+
+- With `lightbox: false`, the Astro integration, the Starlight plugin and the VitePress and Eleventy
+  packages add that smaller stylesheet in place of the whole one. Diagrams and captions look the same.
+  A site that turns the lightbox off and still calls `enhanceImages()` or `enhanceLightbox()` has to
+  import `styles.css` as well. See "lightbox" on the docs site's Options page.
+
 ## 0.9.0
 
 `@merfolk-js/mermaid-kit`, the core this package is now built on, is on npm from this release, as

@@ -268,6 +268,13 @@ describe('injecting the runtime and the stylesheet', () => {
     const palette = join(cacheRoot, 'mermaid-kit', 'palette.css');
     expect(script).toContain(`import ${JSON.stringify(palette)};`);
   });
+
+  it("injects the stylesheet without the lightbox's rules with lightbox: false", async () => {
+    const { injectScript } = await setup({ lightbox: false });
+    const script = String(injectScript.mock.calls.find(([stage]) => stage === 'page-ssr')![1]);
+    expect(script).toContain("import '@merfolk-js/astro-mermaid-kit/styles-no-lightbox.css';");
+    expect(script).not.toContain('/styles.css');
+  });
 });
 
 describe("where <MermaidDiagram> gets Expressive Code's <Code> from", () => {

@@ -200,7 +200,7 @@ gets no name.
 Type: `boolean`. Default: `true`.
 
 The Enlarge button and dialog. `false` also turns off the source view, which only the lightbox's
-`</>` button shows.
+`</>` button shows. A page then loads neither the lightbox's JavaScript nor its CSS.
 
 ### Enlarge images too
 
@@ -217,6 +217,13 @@ enhanceImages({ selector: '.post img' });
 `enhanceLightbox()` does the same for any other element, such as a wide table. The kit's stylesheet
 has the styles for both. Don't call `enhanceMermaid()` on a page where the kit runs: the kit calls it
 for you.
+
+With `lightbox: false`, the stylesheet the kit adds has none of these styles. Import the whole one
+beside the script as well:
+
+```ts
+import '@merfolk-js/astro-mermaid-kit/styles.css';
+```
 
 ## `tooltips`
 
@@ -417,12 +424,13 @@ Type: `boolean`. Default: `true`.
 
 Type: `boolean | { styles?: boolean; palette?: boolean; runtime?: boolean }`. Default: `true`.
 
-What the integration adds to every page: `styles`, the stylesheet; `palette`, the palette's custom
-properties; and `runtime`, the browser script. Each is `true` unless set, and `false` turns all
-three off. Turn off `styles` to import the stylesheet into your own cascade layer; turn off all
-three to keep diagram assets off pages without diagrams, and add the palette and the runtime back
-with `<MermaidAssets />`. Any other value, or a sub-key that is not a boolean, throws. See
-[Where the assets go](../components/#where-the-assets-go).
+What the integration adds to every page: `styles`, the stylesheet, without the lightbox's rules when
+[`lightbox`](#lightbox) is `false`; `palette`, the palette's custom properties; and `runtime`, the
+browser script. Each is `true` unless set, and `false` turns all three off. Turn off `styles` to
+import the stylesheet into your own cascade layer; turn off all three to keep diagram assets off
+pages without diagrams, and add the palette and the runtime back with `<MermaidAssets />`. Any other
+value, or a sub-key that is not a boolean, throws. See [Where the assets
+go](../components/#where-the-assets-go).
 
 ## Per-diagram settings
 

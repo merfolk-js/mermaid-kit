@@ -329,6 +329,14 @@ describe('the assets', () => {
     expect(js).toMatch(/import\("\.\/mermaid-kit-chunks\/[^"]+\.js"\)/);
   }, 30_000);
 
+  it("have none of the lightbox's rules with lightbox: false", async () => {
+    await eleventy({ options: { lightbox: false } }, 'no-lightbox').write();
+    const css = readFileSync(join(root, 'no-lightbox/_mermaid-kit/styles.css'), 'utf8');
+    expect(css).toContain('pre.mermaid {');
+    expect(css).toContain(':root{--mermaid-page:');
+    expect(css).not.toMatch(/\.mermaid-(?:lightbox|enlarge|source)/);
+  }, 30_000);
+
   it('replace the chunks of an earlier version, and leave files of the site', async () => {
     const dir = join(root, 'upgrade/assets');
     const chunks = join(dir, 'mermaid-kit-chunks');
