@@ -1,14 +1,7 @@
 import { cloneForLightbox } from './clone';
 import { diagramLabel } from './labels';
 import { type LightboxPanel, type LightboxZoom, createLightbox } from './lightbox';
-import {
-  ICON_CLASS,
-  type LightboxIcons,
-  nameButton,
-  removeTip,
-  setAttribute,
-  setIcon,
-} from './name';
+import { ICON_CLASS, type LightboxIcons, nameButton, setAttribute, setIcon } from './name';
 import { MAX_SCALE, MIN_SCALE, naturalSize } from './scale';
 
 export interface EnhanceText {
@@ -89,9 +82,9 @@ export interface EnhanceOptions {
   /** Replacement text for accessible names, for example to translate them. */
   text?: Partial<EnhanceText>;
   /**
-   * Show the names of the buttons in small chips on hover and keyboard focus.
-   * `false` uses the browser's own tooltips, from `title`.
-   * `zoom()` and `sourcePanel()` have their own option.
+   * Show the buttons' names in the browser's own tooltips, from `title`.
+   * `false` adds none, for a page that shows its own: the buttons keep their
+   * `aria-label`. `zoom()` and `sourcePanel()` have their own option.
    * @default true
    */
   tooltips?: boolean;
@@ -561,8 +554,6 @@ export function enhanceMermaid(options: EnhanceOptions = {}): LightboxHandle {
         if (taken(figure)) continue;
         figure.removeAttribute(READY);
         figure.classList.remove(HOST_CLASS, CLICKABLE_CLASS);
-        // A button that came with the page stays.
-        [...figure.children].forEach(removeTip);
       }
       me.live = false;
     },

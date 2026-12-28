@@ -18,8 +18,6 @@
   "ignoreIssues": {
     // Prettier runs from the repository root and finds this config by its place.
     "prettier.config.mjs": ["files"],
-    // scripts/pack-check.mjs runs it as a child process, by a path knip can't follow.
-    "scripts/check-package.mjs": ["files"],
     // FALLBACK_LABEL is only used inside labels.ts. Changing src/ would mean a release (see
     // AGENTS.md) for no change in behaviour, so it stays exported until labels.ts next changes.
     "src/labels.ts": ["exports"],

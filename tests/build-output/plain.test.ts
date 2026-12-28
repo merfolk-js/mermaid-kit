@@ -51,7 +51,7 @@ describe.each(PLAIN_SITES)('$name, a site without Astro', (site) => {
   it('installs no Astro package, and no other Markdown processor', () => {
     const names = [...installedTree(site.dir)];
     // Guards the walk: it reached the kit's own dependencies.
-    expect(names).toEqual(expect.arrayContaining([site.processor, '@merfolk-js/mermaid-lightbox']));
+    expect(names).toEqual(expect.arrayContaining([site.processor, '@mermaid-js/layout-elk']));
     expect(
       names.filter((name) => /^(astro$|astro-|@astrojs\/|@merfolk-js\/astro-)/.test(name)),
     ).toEqual([]);

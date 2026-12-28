@@ -6,7 +6,7 @@ import { gzipSync } from 'node:zlib';
 const BUDGETS = {
   'mermaid-lightbox.js': 6450,
   'mermaid-lightbox.iife.js': 5850,
-  'style.css': 4650,
+  'style.css': 3800,
   'zoom.js': 4400,
   'zoom.iife.js': 3950,
   'zoom.css': 2450,

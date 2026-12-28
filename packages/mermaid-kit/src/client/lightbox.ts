@@ -6,7 +6,7 @@
 //
 // Like Mermaid itself, the library is loaded only on a page that has a diagram, and only
 // with a dynamic import.
-import type { LightboxHandle } from '@merfolk-js/mermaid-lightbox';
+import type { LightboxHandle } from '../lightbox.js';
 
 export interface Lightbox {
   /** Enhance the page's diagrams, once per page. Loads the library the first time. */
@@ -20,7 +20,8 @@ export interface Lightbox {
   closeIfGone(): void;
 }
 
-export function createLightbox(enabled: boolean): Lightbox {
+/** `tooltips`: whether the buttons show their names in the browser's tooltips. */
+export function createLightbox(enabled: boolean, tooltips = true): Lightbox {
   let handle: LightboxHandle | undefined;
   // Astro's view transitions swap in a new <body>, which takes the dialog with it. A
   // new body is how a new page is told apart from the one already enhanced.
@@ -39,11 +40,11 @@ export function createLightbox(enabled: boolean): Lightbox {
 
   async function enhanceOnce() {
     if (enhancedBody === document.body) return;
-    const { enhanceMermaid } = await import('@merfolk-js/mermaid-lightbox');
+    const { enhanceMermaid } = await import('../lightbox.js');
     if (enhancedBody === document.body) return;
     handle?.destroy();
     // `<MermaidDiagram lightbox={false}>` marks its diagram, which gets no Enlarge button.
-    handle = enhanceMermaid({ selector: "pre.mermaid:not([data-lightbox='off'])" });
+    handle = enhanceMermaid({ selector: "pre.mermaid:not([data-lightbox='off'])", tooltips });
     enhancedBody = document.body;
   }
 

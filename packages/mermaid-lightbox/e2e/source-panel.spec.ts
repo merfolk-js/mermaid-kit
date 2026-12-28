@@ -421,44 +421,6 @@ test('a page that reads right to left mirrors it', async ({ page }) => {
   await expect(page.locator(`${PANEL} > pre`)).toHaveCSS('direction', 'ltr');
 });
 
-for (const dir of ['ltr', 'rtl'] as const) {
-  for (const [what, selector] of [
-    ['the button', TOGGLE],
-    ['the close button', CLOSE],
-  ] as const) {
-    // Under both buttons is the panel's Copy, so a name goes beside them.
-    test(`${what}'s name shows clear of the source, both buttons and the screen's edge: ${dir}`, async ({
-      page,
-    }) => {
-      await page.evaluate((dir) => (document.documentElement.dir = dir), dir);
-      await page.setViewportSize(PHONE);
-      await openEnlarged(page);
-      await toggle(page).click();
-      await page.locator(selector).hover();
-      const chip = () =>
-        page.locator(selector).evaluate((el) => {
-          const style = getComputedStyle(el, '::after');
-          const button = el.getBoundingClientRect();
-          const left = button.left + parseFloat(style.left);
-          return {
-            shown: style.display === 'block' && style.opacity === '1',
-            left,
-            right: left + parseFloat(style.width),
-            bottom: button.top + parseFloat(style.top) + parseFloat(style.height),
-          };
-        });
-      await expect.poll(async () => (await chip()).shown).toBe(true);
-      const name = await chip();
-      const [button, close] = [await box(page, TOGGLE), await box(page, CLOSE)];
-      expect(name.bottom).toBeLessThanOrEqual((await box(page, PANEL)).top);
-      if (dir === 'ltr') expect(name.right).toBeLessThanOrEqual(Math.min(button.left, close.left));
-      else expect(name.left).toBeGreaterThanOrEqual(Math.max(button.right, close.right));
-      expect(name.left).toBeGreaterThanOrEqual(0);
-      expect(name.right).toBeLessThanOrEqual(PHONE.width);
-    });
-  }
-}
-
 test('forced colours draw an edge around the button, Copy and the panel', async ({
   page,
   browserName,

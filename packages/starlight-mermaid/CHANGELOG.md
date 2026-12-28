@@ -6,6 +6,15 @@ the repository root. The package is on 0.x, so a minor release may change option
 
 ## Unreleased
 
+## 0.3.0
+
+### Changed
+
+- The kit it sets up is 0.9.0 or later. The Enlarge and source buttons look different, there is a
+  `tooltips` option, and the browser support is Baseline Widely available. See
+  [the kit's changelog](https://github.com/merfolk-js/mermaid-kit/blob/main/CHANGELOG.md#090) for
+  the rest.
+
 ## 0.2.0
 
 ### Added

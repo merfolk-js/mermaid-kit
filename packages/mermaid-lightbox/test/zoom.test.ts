@@ -67,9 +67,9 @@ describe('zoom: the buttons', () => {
     expect($('.mermaid-lightbox-inner').nextElementSibling).toBe(group());
     expect(group().outerHTML).toBe(
       '<div class="mermaid-lightbox-zoom" role="group" aria-label="Zoom" hidden="">' +
-        '<button type="button" class="mermaid-lightbox-zoom-out mermaid-lightbox-tip" aria-label="Zoom out"></button>' +
-        '<button type="button" class="mermaid-lightbox-zoom-fit mermaid-lightbox-tip" aria-label="Fit to view"></button>' +
-        '<button type="button" class="mermaid-lightbox-zoom-in mermaid-lightbox-tip" aria-label="Zoom in"></button>' +
+        '<button type="button" class="mermaid-lightbox-zoom-out" aria-label="Zoom out" title="Zoom out"></button>' +
+        '<button type="button" class="mermaid-lightbox-zoom-fit" aria-label="Fit to view" title="Fit to view"></button>' +
+        '<button type="button" class="mermaid-lightbox-zoom-in" aria-label="Zoom in" title="Zoom in"></button>' +
         '<span class="mermaid-lightbox-zoom-level" aria-live="polite"></span></div>',
     );
   });
@@ -82,15 +82,14 @@ describe('zoom: the buttons', () => {
     expect(button('fit').getAttribute('aria-label')).toBe('Fit to view');
   });
 
-  it('names them with `title` instead of the tooltips when asked to', () => {
-    setup({ tooltips: false, text: { zoomIn: 'Agrandir' } });
-    expect(group().querySelector('.mermaid-lightbox-tip')).toBeNull();
+  it.each([true, false])('gives them a `title` unless tooltips are off: %s', (tooltips) => {
+    setup({ tooltips, text: { zoomIn: 'Agrandir' } });
     for (const [name, title] of [
       ['out', 'Zoom out'],
       ['fit', 'Fit to view'],
       ['in', 'Agrandir'],
     ] as const) {
-      expect(button(name).title).toBe(title);
+      expect(button(name).getAttribute('title')).toBe(tooltips ? title : null);
       expect(button(name).getAttribute('aria-label')).toBe(title);
     }
   });
@@ -104,7 +103,7 @@ describe('zoom: the buttons', () => {
       ['fit', 'Fit to view'],
     ] as const) {
       expect(button(part).outerHTML).toBe(
-        `<button type="button" class="mermaid-lightbox-zoom-${part} mermaid-lightbox-tip mermaid-lightbox-has-icon" aria-label="${name}">` +
+        `<button type="button" class="mermaid-lightbox-zoom-${part} mermaid-lightbox-has-icon" aria-label="${name}" title="${name}">` +
           `<span class="mermaid-lightbox-icon" aria-hidden="true">${svg(part)}</span></button>`,
       );
     }
@@ -113,7 +112,7 @@ describe('zoom: the buttons', () => {
     setup({ icons: { zoomIn: '', fit: svg('fit') } });
     for (const part of ['in', 'out'] as const) {
       expect(button(part).childNodes).toHaveLength(0);
-      expect(button(part).className).toBe(`mermaid-lightbox-zoom-${part} mermaid-lightbox-tip`);
+      expect(button(part).className).toBe(`mermaid-lightbox-zoom-${part}`);
     }
     expect(button('fit').querySelector('[data-icon="fit"]')).not.toBeNull();
   });
@@ -675,14 +674,11 @@ describe('zoom: the files', () => {
     expect(rule).toContain('touch-action: manipulation;');
   });
 
-  it('ships the tooltip once, in style.css, as a unit that knows nothing of zoom', () => {
-    const tooltip = readFileSync(`${src}tooltip.css`, 'utf8');
-    expect(tooltip).not.toMatch(/zoom/i);
+  it('ships style.css without the add-ons, and zoom.css as it is', () => {
     const out = mkdtempSync(join(tmpdir(), 'mermaid-lightbox-'));
     try {
       execFileSync('node', ['scripts/copy-style.mjs', out]);
       const shipped = readFileSync(join(out, 'style.css'), 'utf8');
-      expect(shipped.split(tooltip)).toHaveLength(2);
       expect(shipped).toContain('.mermaid-enlarge {');
       expect(shipped).not.toContain('@import');
       expect(shipped).not.toContain('mermaid-lightbox-zoom');
@@ -690,7 +686,6 @@ describe('zoom: the files', () => {
       const zoomCss = readFileSync(join(out, 'zoom.css'), 'utf8');
       expect(zoomCss).toBe(readFileSync(`${src}zoom.css`, 'utf8'));
       expect(zoomCss).not.toContain('@import');
-      expect(zoomCss).not.toContain('mermaid-lightbox-tip::after');
     } finally {
       rmSync(out, { recursive: true });
     }

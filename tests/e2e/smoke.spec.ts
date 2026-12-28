@@ -43,37 +43,6 @@ async function expectIcon(button: Locator, size: number) {
   expect(drawn.image).toMatch(/^url\(/);
 }
 
-/**
- * Makes the page's stylesheets what a browser without `:has()` reads: every rule with `:has()`
- * in its selector is gone, and the rules in `@supports not selector(:has(*))` apply. No current
- * browser lacks `:has()`, so this stands in for Firefox before 121.
- */
-function dropHasSupport(page: Page) {
-  return page.evaluate(() => {
-    let fallbacks = 0;
-    const visit = (parent: CSSStyleSheet | CSSGroupingRule) => {
-      for (let i = parent.cssRules.length - 1; i >= 0; i--) {
-        const rule = parent.cssRules[i]!;
-        if (
-          rule instanceof CSSSupportsRule &&
-          /not\s+selector\(\s*:has\(/.test(rule.conditionText)
-        ) {
-          const inner = [...rule.cssRules].map((child) => child.cssText);
-          parent.deleteRule(i);
-          inner.forEach((text, offset) => parent.insertRule(text, i + offset));
-          fallbacks += inner.length;
-        } else if (rule instanceof CSSStyleRule && rule.selectorText.includes(':has(')) {
-          parent.deleteRule(i);
-        } else if (rule instanceof CSSGroupingRule) {
-          visit(rule);
-        }
-      }
-    };
-    for (const sheet of document.styleSheets) visit(sheet);
-    return fallbacks;
-  });
-}
-
 test('a diagram draws without a console error', async ({ page }) => {
   const errors = collectErrors(page);
   await page.goto('/flowchart/');
@@ -162,9 +131,7 @@ test('the caption sits centred, 0.5rem under the diagram and below the figure', 
   expect(Math.abs(boxes.caption.centre - boxes.figure.centre)).toBeLessThanOrEqual(1);
 });
 
-test('without :has() every figure is styled as one with a caption and Enlarge', async ({
-  page,
-}) => {
+test('a figure is styled by whether it has a caption and Enlarge', async ({ page }) => {
   await page.goto('/component/');
   await expectDiagramsRendered(page);
   const look = () =>
@@ -190,26 +157,16 @@ test('without :has() every figure is styled as one with a caption and Enlarge', 
       };
     });
 
-  // A figure with a caption and Enlarge looks the same with :has() and without it.
-  const captioned = {
-    paddingBottom: '0px',
-    cursor: 'zoom-in',
-    sourceMarginBottom: '8px',
-    captionGap: 8,
-  };
   expect(await look()).toEqual({
-    captioned,
+    captioned: {
+      paddingBottom: '0px',
+      cursor: 'zoom-in',
+      sourceMarginBottom: '8px',
+      captionGap: 8,
+    },
     // mermaid-lightbox's gutter, 2.5rem, stays under a figure with no caption.
     noCaption: { paddingBottom: '40px', sourceMarginBottom: '0px' },
     noLightbox: { cursor: 'auto' },
-  });
-
-  // The kit's fallback rules. A site's minifier may merge some of the four.
-  expect(await dropHasSupport(page)).toBeGreaterThan(0);
-  expect(await look()).toEqual({
-    captioned,
-    noCaption: { paddingBottom: '0px', sourceMarginBottom: '8px' },
-    noLightbox: { cursor: 'zoom-in' },
   });
 });
 

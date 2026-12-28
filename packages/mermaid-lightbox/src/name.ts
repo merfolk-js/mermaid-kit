@@ -1,8 +1,3 @@
-/** Shows a button's `aria-label` in a chip. See tooltip.css. */
-const TIP_CLASS = 'mermaid-lightbox-tip';
-/** Keeps the chip closed while its button has focus. */
-const QUIET_CLASS = `${TIP_CLASS}-quiet`;
-
 /** Holds a page's own icon, in place of the stylesheet's. */
 export const ICON_CLASS = 'mermaid-lightbox-icon';
 /** Switches off the stylesheet's icon on the button that has one. */
@@ -22,26 +17,14 @@ export const setAttribute = (el: Element, name: string, value: string) => {
 };
 
 /**
- * Name an icon button for assistive technology, and for everyone else with a
- * tooltip: the library's chip, or `title`. Never both, or two would show.
+ * Name an icon button for assistive technology, and for everyone else with the
+ * browser's tooltip, from `title`. Without tooltips it takes off a `title` that
+ * came with the page, or that would show beside the page's own tooltip.
  */
 export const nameButton = (button: Element, name: string, tooltips: boolean) => {
   setAttribute(button, 'aria-label', name);
-  if (button.classList.contains(TIP_CLASS) !== tooltips) button.classList.toggle(TIP_CLASS);
-  if (tooltips) button.removeAttribute('title');
-  else setAttribute(button, 'title', name);
-};
-
-/**
- * Keep a chip closed until its button is next focused, for focus that a script
- * is about to move there. Every browser can take that for the keyboard's, such as
- * after a click on the diagram itself, and would leave the chip over the content.
- */
-export const quietTip = (button: Element) => {
-  const { classList } = button;
-  if (!classList.contains(TIP_CLASS)) return;
-  classList.add(QUIET_CLASS);
-  button.addEventListener('blur', () => classList.remove(QUIET_CLASS), { once: true });
+  if (tooltips) setAttribute(button, 'title', name);
+  else button.removeAttribute('title');
 };
 
 /**
@@ -58,6 +41,3 @@ export const setIcon = (button: Element, svg?: string) => {
   button.classList.add(HAS_ICON_CLASS);
   button.append(icon);
 };
-
-/** Take the chip off a button that stays on the page. */
-export const removeTip = (button: Element) => button.classList.remove(TIP_CLASS, QUIET_CLASS);

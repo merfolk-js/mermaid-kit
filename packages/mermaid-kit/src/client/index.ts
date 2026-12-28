@@ -10,6 +10,8 @@ import { createRenderer, currentMode } from './render.js';
 export interface ClientConfig {
   darkSelector: string;
   lightbox: boolean;
+  /** The `tooltips` option. Absent when they are on. */
+  tooltips?: false;
   /** `mermaidInitConfig(o, 'light')` */
   light: Record<string, unknown>;
   /** `mermaidInitConfig(o, 'dark')` */
@@ -44,7 +46,7 @@ export function start(config: ClientConfig): KitRuntime {
 }
 
 function createRuntime(config: ClientConfig): KitRuntime {
-  const lightbox = createLightbox(config.lightbox);
+  const lightbox = createLightbox(config.lightbox, config.tooltips);
   const restoreHashPosition = holdHashPosition();
   const renderer = createRenderer(config, () => {
     restoreHashPosition();

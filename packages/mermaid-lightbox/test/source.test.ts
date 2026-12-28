@@ -67,8 +67,8 @@ describe('sourcePanel: the button and panel', () => {
     const { id } = section();
     expect(id).toMatch(/^mermaid-lightbox-source-panel-\d+$/);
     expect($('.mermaid-lightbox-panel').innerHTML).toBe(
-      `<button class="mermaid-lightbox-source-toggle mermaid-lightbox-tip" type="button" aria-controls="${id}" aria-expanded="false" aria-label="Show source" hidden=""></button>` +
-        '<button type="button" class="mermaid-lightbox-close mermaid-lightbox-tip" aria-label="Close enlarged diagram" autofocus=""></button>' +
+      `<button class="mermaid-lightbox-source-toggle" type="button" aria-controls="${id}" aria-expanded="false" aria-label="Show source" title="Show source" hidden=""></button>` +
+        '<button type="button" class="mermaid-lightbox-close" aria-label="Close enlarged diagram" title="Close enlarged diagram" autofocus=""></button>' +
         `<section class="mermaid-lightbox-source-panel" id="${id}" aria-labelledby="${id}-label" hidden="">` +
         `<div class="mermaid-lightbox-source-header"><span id="${id}-label">Mermaid source</span>` +
         '<span class="mermaid-lightbox-source-status" aria-live="polite"></span>' +
@@ -377,13 +377,12 @@ describe('sourcePanel: options', () => {
     await vi.waitFor(() => expect(status().textContent).toBe('Ctrl+C pour copier'));
   });
 
-  it('names the button with `title` instead of the chip when asked to', () => {
-    setup(undefined, { tooltips: false });
+  it.each([true, false])('gives the button a `title` unless tooltips are off: %s', (tooltips) => {
+    setup(undefined, { tooltips });
     open();
-    expect(toggle().classList.contains('mermaid-lightbox-tip')).toBe(false);
-    expect(toggle().title).toBe('Show source');
+    expect(toggle().getAttribute('title')).toBe(tooltips ? 'Show source' : null);
     toggle().click();
-    expect(toggle().title).toBe('Hide source');
+    expect(toggle().getAttribute('title')).toBe(tooltips ? 'Hide source' : null);
     expect(toggle().getAttribute('aria-label')).toBe('Hide source');
   });
 

@@ -37,6 +37,12 @@ export interface MermaidKitOptions {
    */
   captions?: boolean | CaptionOptions;
   lightbox?: boolean;
+  /**
+   * Whether the lightbox's buttons (Enlarge, source and close) show their names in the browser's
+   * own tooltips, from `title`. Default `true`. With `false` they have no `title`, for a site that
+   * shows tooltips of its own; each button keeps its `aria-label`.
+   */
+  tooltips?: boolean;
   sourceView?: 'auto' | 'shiki' | 'expressive-code' | false;
   /** Extra class names for the figure and the caption, e.g. `not-prose`. */
   figureClass?: string;
@@ -111,6 +117,7 @@ export interface ResolvedOptions {
   /** The wording table every caption, Enlarge label and feed alt text uses. */
   captionWording: CaptionWording;
   lightbox: boolean;
+  tooltips: boolean;
   sourceView: 'shiki' | 'expressive-code' | 'plain' | false;
   figureClasses: string[];
   langs: string[];
@@ -185,11 +192,13 @@ function resolveOnUnavailable(option: unknown): FeedOnUnavailable {
   return option;
 }
 
-function resolveMotion(option: MermaidKitOptions['motion']): boolean {
-  if (option !== undefined && typeof option !== 'boolean') {
-    throw new Error(`mermaid-kit: motion must be a boolean (got ${JSON.stringify(option)})`);
+/** A boolean option, or its default. Throws on anything else, `null` included. */
+function resolveBoolean(name: string, option: unknown, byDefault: boolean): boolean {
+  if (option === undefined) return byDefault;
+  if (typeof option !== 'boolean') {
+    throw new Error(`mermaid-kit: ${name} must be a boolean (got ${JSON.stringify(option)})`);
   }
-  return option ?? false;
+  return option;
 }
 
 export function resolveOptions(user: MermaidKitOptions, env: SiteEnv = {}): ResolvedOptions {
@@ -210,6 +219,7 @@ export function resolveOptions(user: MermaidKitOptions, env: SiteEnv = {}): Reso
     darkSelector,
     ...resolveCaptions(user.captions),
     lightbox,
+    tooltips: resolveBoolean('tooltips', user.tooltips, true),
     // The source view is shown only by the lightbox's </> button, so without the lightbox
     // nothing could show it.
     sourceView: lightbox ? resolveSourceView(user.sourceView, env.highlighter ?? 'shiki') : false,
@@ -233,7 +243,7 @@ export function resolveOptions(user: MermaidKitOptions, env: SiteEnv = {}): Reso
           },
     mermaidConfig: user.mermaidConfig ?? {},
     iconPacks: resolveIconPacks(user.iconPacks),
-    motion: resolveMotion(user.motion),
+    motion: resolveBoolean('motion', user.motion, false),
     autoRegister: user.autoRegister ?? true,
     inject: resolveInject(user.inject),
   };
@@ -309,6 +319,8 @@ export function clientConfig(o: ResolvedOptions): ClientConfig {
   return {
     darkSelector: o.darkSelector,
     lightbox: o.lightbox,
+    // Only when they are off, so a site that sets nothing sends the same config as before.
+    ...(o.tooltips ? {} : { tooltips: false as const }),
     light: mermaidInitConfig(o, 'light'),
     dark: mermaidInitConfig(o, 'dark'),
     // Only with Mermaid's own look, so every other site sends the same config as before.

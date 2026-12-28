@@ -44,6 +44,6 @@ addresses.
 ## Why there's no docs site
 
 The [README](../README.md) is the documentation, and the site links to it (Docs, in the header)
-instead of copying it. It's short, it covers the whole API, and npm and GitHub already show it.
+instead of copying it. It's short, it covers the whole API, and GitHub already shows it.
 If the docs outgrow one README, with guides or per-framework pages, copy the Starlight docs site
 that [mermaid-lint](https://github.com/jasonworden/mermaid-lint) builds from its Markdown.

@@ -82,6 +82,7 @@ caption. Everywhere else on the page it works as usual.
 | `darkSelector`  | CSS selector that `<html>` matches in dark mode                          | `'html.dark'` |
 | `captions`      | `boolean \| { mermaid?, types?, generated?, order?, separator? }`        | `true`        |
 | `lightbox`      | `boolean`                                                                | `true`        |
+| `tooltips`      | `boolean`                                                                | `true`        |
 | `sourceView`    | `'highlight' \| 'plain' \| false`                                        | `'highlight'` |
 | `figureClass`   | `string`                                                                 | none          |
 | `langs`         | `string[]`                                                               | `['mermaid']` |

@@ -85,7 +85,7 @@ a prop, written out as an expression, so its line breaks and indentation are kep
 ## Where the assets go
 
 By default the integration adds three things to every page: the stylesheet (the kit's rules and
-mermaid-lightbox's), the palette's custom properties, and the browser runtime, a small script.
+the lightbox's), the palette's custom properties, and the browser runtime, a small script.
 Mermaid and the lightbox themselves load only on pages with a diagram. The `inject` option turns
 any of them off, for two reasons:
 
@@ -160,9 +160,8 @@ once. It needs a prerendered page to emit anything: on a page rendered on demand
 nothing and logs one warning. Markdown figures are built on every page whatever `inject` says: a
 figure on a page without the runtime shows its source as text.
 
-The stylesheet `@merfolk-js/astro-mermaid-kit/styles.css` is self-contained: mermaid-lightbox's rules are
-inlined in it, with the version named in a comment at the top, so your CSS pipeline has no
-`@import` to resolve and your site needs no `mermaid-lightbox` dependency of its own.
+The stylesheet `@merfolk-js/astro-mermaid-kit/styles.css` is self-contained: the lightbox's rules
+are inlined in it, so your CSS pipeline has no `@import` to resolve.
 
 A site with a strict Content Security Policy must allow the inline `<style>` and the JSON
 `<script>` that `<MermaidAssets />` writes, for example with a hash or a nonce, or keep injection

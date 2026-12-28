@@ -69,6 +69,11 @@ jobs:
         if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
         run: pnpm format:check
 
+      # Features outside the packages' browser support target (Baseline Widely available).
+      - name: Packages lint (Baseline)
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        run: pnpm lint:baseline
+
       # Features outside the docs site's browser support target (Baseline 2025).
       - name: Docs lint (Baseline)
         if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
@@ -203,7 +208,7 @@ jobs:
 
   # mermaid-lightbox's own checks. Its types and unit tests run in `quality`, with every package's.
   lightbox:
-    name: lightbox (lint, size, package)
+    name: lightbox (lint, size)
     runs-on: ubuntu-latest
     timeout-minutes: 15
     defaults:
@@ -247,10 +252,6 @@ jobs:
       - name: Size budgets
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: pnpm test:size
-
-      - name: Packed tarball
-        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
-        run: pnpm test:package
 
   # The image's browsers only work with the Playwright version they were built for, so its tag is
   # the installed @playwright/test version; packages/mermaid-lightbox/test/ci.test.ts checks it.

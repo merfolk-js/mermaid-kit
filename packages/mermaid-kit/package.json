@@ -1,7 +1,6 @@
 {
   "name": "@merfolk-js/mermaid-kit",
-  "version": "0.0.0",
-  "private": true,
+  "version": "0.1.0",
   "description": "Mermaid diagrams for sites built with any tool: Markdown plugins, browser runtime, palettes, stylesheet and feed images.",
   "keywords": [
     "mermaid",
@@ -15,6 +14,16 @@
     "name": "Jason Worden",
     "url": "https://github.com/jasonworden"
   },
+  "funding": [
+    {
+      "type": "github",
+      "url": "https://github.com/sponsors/jasonworden"
+    },
+    {
+      "type": "ko-fi",
+      "url": "https://ko-fi.com/jasonworden"
+    }
+  ],
   "homepage": "https://merfolk-astro.jasonworden.com/outside-astro/",
   "repository": {
     "type": "git",
@@ -66,6 +75,10 @@
       "types": "./dist/client/dev-deps.d.ts",
       "default": "./dist/client/dev-deps.js"
     },
+    "./lightbox": {
+      "types": "./dist/lightbox.d.ts",
+      "default": "./dist/lightbox.js"
+    },
     "./internal": {
       "types": "./dist/internal.d.ts",
       "default": "./dist/internal.js"
@@ -81,7 +94,7 @@
     "!src/**/*.test.ts"
   ],
   "scripts": {
-    "build": "tsc -p tsconfig.build.json && node scripts/build-styles.mjs",
+    "build": "tsc -p tsconfig.build.json && node scripts/build-lightbox.mjs && node scripts/build-styles.mjs",
     "typecheck": "tsc -p tsconfig.json",
     "test": "vitest run"
   },
@@ -111,9 +124,9 @@
     }
   },
   "devDependencies": {
+    "@merfolk-js/mermaid-lightbox": "workspace:*",
     "@playwright/test": "^1.66.0",
     "@types/node": "^26.6.6",
-    "autoprefixer": "^10.7.1",
     "happy-dom": "^21.0.4",
     "markdown-it": "^15.2.0",
     "mermaid": "^13.0.0",
@@ -128,7 +141,6 @@
     "vitest": "^4.1.12"
   },
   "dependencies": {
-    "@merfolk-js/mermaid-lightbox": "workspace:^",
     "@mermaid-js/layout-elk": "^13.0.0",
     "@mermaid-js/plugin-icons": "^13.0.0",
     "@types/hast": "^3.0.5",

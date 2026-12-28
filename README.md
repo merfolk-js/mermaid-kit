@@ -28,14 +28,15 @@ For VitePress sites there is
 [`packages/vitepress-mermaid-kit`](packages/vitepress-mermaid-kit/README.md), and for Eleventy sites
 [`packages/eleventy-mermaid-kit`](packages/eleventy-mermaid-kit/README.md). All are built on
 [`packages/mermaid-kit`](packages/mermaid-kit/README.md), which has the Markdown plugins, the browser
-runtime and the stylesheet for a site built with any other tool. None of these three is on npm yet.
+runtime and the stylesheet for a site built with any other tool. The VitePress and Eleventy packages
+are not on npm yet.
 
 ## In this repository
 
 - `docs-site/`: the documentation site, a Starlight site built with the kit.
 
-- `packages/mermaid-lightbox/`: [`@merfolk-js/mermaid-lightbox`](packages/mermaid-lightbox/README.md),
-  the enlarged view the kit uses. It is published on its own and works without the kit.
+- `packages/mermaid-lightbox/`: [the enlarged view](packages/mermaid-lightbox/README.md). The core
+  ships a copy of it. It was published on its own up to 0.10.1.
 - `fixtures/`: eleven sites the tests build: seven Astro sites, for each Markdown processor,
   highlighter and setup, a VitePress site, an Eleventy site, and two with none of these.
 - `tests/`: build-output tests (Vitest) and browser tests (Playwright) that run on the fixtures.

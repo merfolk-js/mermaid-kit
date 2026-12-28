@@ -20,7 +20,7 @@ export interface SourcePanelIcons {
 }
 
 export interface SourcePanelOptions {
-  /** Show the button's name in a chip on hover and keyboard focus. `false` uses `title`. Default `true`. */
+  /** Show the button's name in the browser's tooltip, from `title`. Default `true`. */
   tooltips?: boolean;
   text?: Partial<SourcePanelText>;
   /**
@@ -53,9 +53,6 @@ const BESIDE_CLASS = 'mermaid-lightbox-source-beside';
 const PANEL_CLASS = 'mermaid-lightbox-source-panel';
 /** On the status while there is something in it to see, and not only to hear. */
 const HINT_CLASS = 'mermaid-lightbox-source-hint';
-
-/** Shows the `aria-label` of a button. See tooltip.css. */
-const TIP_CLASS = 'mermaid-lightbox-tip';
 
 /** A page's own icon, and the button that has one. See style.css. */
 const ICON_CLASS = 'mermaid-lightbox-icon';
@@ -91,7 +88,6 @@ export function sourcePanel(options: SourcePanelOptions = {}): LightboxPanel {
     };
 
     const toggle = createButton('mermaid-lightbox-source-toggle');
-    if (tooltips) toggle.classList.add(TIP_CLASS);
     // The core's setIcon(), of which this file can import only the types.
     if (icons.source) {
       const icon = create('span', ICON_CLASS);
@@ -192,7 +188,7 @@ export function sourcePanel(options: SourcePanelOptions = {}): LightboxPanel {
       const name = open ? text.hide : text.show;
       toggle.setAttribute('aria-expanded', String(open));
       toggle.setAttribute('aria-label', name);
-      if (!tooltips) toggle.title = name;
+      if (tooltips) toggle.title = name;
       resetCopy();
       // The border box, as making room changes only what is inside it.
       if (open) observer.observe(panel, { box: 'border-box' });

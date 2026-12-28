@@ -1,4 +1,4 @@
-import { nameButton, quietTip, setIcon } from './name';
+import { nameButton, setIcon } from './name';
 import { type ScaleLimits, type Size, lightboxScale } from './scale';
 
 /** What the dialog is showing, as an add-on sees it. */
@@ -141,7 +141,6 @@ export function createLightbox(
     const returnTarget = opener;
     opener = null;
     if (!returnTarget) return;
-    quietTip(returnTarget);
     // A browser can take this focus for the keyboard's, and would leave the button
     // filled until the reader clicks elsewhere.
     // The browser may already have put the focus back itself, as the keyboard's:
@@ -178,7 +177,6 @@ export function createLightbox(
       inner.replaceChildren(content.node);
       dialog.setAttribute('aria-label', content.name);
       nameButton(closeButton, content.close, tooltips);
-      quietTip(closeButton);
       prepare?.(content);
       dialog.showModal();
       size();

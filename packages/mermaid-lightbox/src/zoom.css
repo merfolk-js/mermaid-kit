@@ -30,6 +30,7 @@
   --mermaid-lightbox-fade-top: 0px;
   --mermaid-lightbox-fade-bottom: 0px;
   -webkit-user-select: none;
+  /* eslint-disable-next-line css/use-baseline -- Safari has only the prefixed one, above. */
   user-select: none;
   touch-action: pan-x pan-y;
   mask-image:
@@ -128,12 +129,6 @@
   cursor: default;
 }
 
-/* The buttons' names clear the pill's own padding by 0.5rem. Here, and not as a
-   value of the property, so that a page can set it from anywhere above. */
-.mermaid-lightbox-zoom > button::after {
-  bottom: calc(100% + var(--mermaid-lightbox-tip-gap, 0.75rem));
-}
-
 /* Masks filled with the text colour, like the icons in style.css. */
 .mermaid-lightbox-zoom > button::before {
   content: '';
@@ -196,6 +191,7 @@
     color: ButtonText;
   }
   .mermaid-lightbox-zoom > button::before {
+    /* eslint-disable-next-line css/use-baseline -- Limited availability; without it, the icon keeps a color the browser picks. */
     forced-color-adjust: none;
     background-color: ButtonText;
   }

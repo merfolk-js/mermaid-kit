@@ -13,11 +13,8 @@
 }
 
 /* Out of the layout, so that the content keeps its size. It looks like the
-   buttons in style.css, but its name opens beside it, clear of the panel. */
+   buttons in style.css. */
 .mermaid-lightbox-source-toggle {
-  --mermaid-lightbox-tip-inset: 0.5rem calc(100% + var(--mermaid-lightbox-tip-gap, 0.5rem)) auto
-    auto;
-  --mermaid-lightbox-tip-shift: 0;
   --mermaid-lightbox-icon-box: var(--mermaid-lightbox-icon-size, 1.125rem);
   position: absolute;
   top: 0.5rem;
@@ -43,10 +40,6 @@
   color: var(--mermaid-lightbox-control-text, var(--mermaid-lightbox-text, CanvasText));
   font: inherit;
   cursor: pointer;
-}
-.mermaid-lightbox-source-toggle:dir(rtl) {
-  --mermaid-lightbox-tip-inset: 0.5rem auto auto
-    calc(100% + var(--mermaid-lightbox-tip-gap, 0.5rem));
 }
 .mermaid-lightbox-source-toggle:hover,
 .mermaid-lightbox-source-toggle[aria-expanded='true'] {
@@ -94,16 +87,6 @@
 .mermaid-lightbox-source-open .mermaid-lightbox-panel {
   width: 100%;
   height: 100%;
-}
-/* Under the close button is the open panel's Copy, so its name goes where this
-   button's does: beside the two of them. */
-.mermaid-lightbox-source-open .mermaid-lightbox-close {
-  --mermaid-lightbox-tip-inset: 0.5rem
-    calc(100% + 2.875rem + var(--mermaid-lightbox-tip-gap, 0.5rem)) auto auto;
-}
-.mermaid-lightbox-source-open .mermaid-lightbox-close:dir(rtl) {
-  --mermaid-lightbox-tip-inset: 0.5rem auto auto
-    calc(100% + 2.875rem + var(--mermaid-lightbox-tip-gap, 0.5rem));
 }
 /* Hidden as well as covered, so the keyboard can't reach it. It keeps its size. */
 .mermaid-lightbox-source-open:not(.mermaid-lightbox-source-beside)
@@ -185,6 +168,7 @@
   margin: 0;
   padding: 0.875rem;
   overflow: auto;
+  /* eslint-disable-next-line css/use-baseline -- Limited availability; without it, scrolling on at an edge can move what is behind. */
   overscroll-behavior: contain;
   border: 0;
   background: none;
@@ -212,6 +196,7 @@
     color: ButtonText;
   }
   .mermaid-lightbox-source-toggle::before {
+    /* eslint-disable-next-line css/use-baseline -- Limited availability; without it, the icon keeps a color the browser picks. */
     forced-color-adjust: none;
     background-color: ButtonText;
   }

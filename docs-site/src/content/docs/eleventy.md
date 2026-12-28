@@ -74,6 +74,7 @@ If the site already draws Mermaid another way, such as with a script or a highli
 | `darkSelector`  | CSS selector that `<html>` matches in dark mode                          | `"html[data-theme='dark']"` |
 | `captions`      | `boolean \| { mermaid?, types?, generated?, order?, separator? }`        | `true`                      |
 | `lightbox`      | `boolean`                                                                | `true`                      |
+| `tooltips`      | `boolean`                                                                | `true`                      |
 | `sourceView`    | `'highlight' \| 'plain' \| false`                                        | `'highlight'`               |
 | `figureClass`   | `string`                                                                 | none                        |
 | `langs`         | `string[]`                                                               | `['mermaid']`               |

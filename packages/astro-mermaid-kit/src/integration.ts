@@ -165,9 +165,7 @@ export function mermaidKit(
         // - the client entry, so the injected script's import is optimised at startup, not
         //   discovered on the first page load (which costs a reload);
         // - the kit's dev-deps module, which imports Mermaid and its icons and ELK packages.
-        //   They are not named themselves: see the core's src/client/dev-deps.ts for why;
-        // - mermaid-lightbox through the kit and its core, whose dependency it is: under pnpm the
-        //   site cannot resolve either directly.
+        //   They are not named themselves: see the core's src/client/dev-deps.ts for why.
         // A build ignores optimizeDeps.
         // <MermaidDiagram> gets Expressive Code's <Code> from this plugin, which names the
         // package only on a site that runs Expressive Code (see astro:config:done).
@@ -190,7 +188,6 @@ export function mermaidKit(
                 [
                   '@merfolk-js/astro-mermaid-kit/client',
                   '@merfolk-js/astro-mermaid-kit/client/dev-deps',
-                  '@merfolk-js/astro-mermaid-kit > @merfolk-js/mermaid-kit > @merfolk-js/mermaid-lightbox',
                 ],
                 wrapper,
               ),

@@ -44,18 +44,19 @@ describe('enhanceImages', () => {
     expect(button.parentElement).toBe(wrap);
     expect(button.getAttribute('aria-haspopup')).toBe('dialog');
     expect(button.getAttribute('aria-label')).toBe('Enlarge image: A cat');
-    // A chip could reach out of a small image.
     expect(button.title).toBe('Enlarge image: A cat');
-    expect(button.classList.contains('mermaid-lightbox-tip')).toBe(false);
-    expect($('.mermaid-lightbox-close').hasAttribute('title')).toBe(false);
-    expect($('.mermaid-lightbox-close').classList.contains('mermaid-lightbox-tip')).toBe(true);
+    expect($('.mermaid-lightbox-close').title).toBe('Close enlarged image');
   });
 
-  it('names the buttons with `title` instead of the chips when asked to', () => {
+  it('gives the buttons no `title` with tooltips off, and keeps their names', () => {
     setup('<img src="/a.png" alt="A cat">', { tooltips: false });
-    expect($('.mermaid-lightbox-tip')).toBeNull();
-    expect($('.mermaid-enlarge').title).toBe('Enlarge image: A cat');
-    expect($('.mermaid-lightbox-close').title).toBe('Close enlarged image');
+    for (const [selector, name] of [
+      ['.mermaid-enlarge', 'Enlarge image: A cat'],
+      ['.mermaid-lightbox-close', 'Close enlarged image'],
+    ] as const) {
+      expect($(selector).hasAttribute('title')).toBe(false);
+      expect($(selector).getAttribute('aria-label')).toBe(name);
+    }
   });
 
   it("puts the page's icons in the buttons, and keeps the names", () => {

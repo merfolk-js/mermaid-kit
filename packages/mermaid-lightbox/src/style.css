@@ -28,9 +28,7 @@
  *   --mermaid-lightbox-icon-size   width and height of every icon
  *
  * The defaults are system colours, which follow the page's `color-scheme`.
- * The build puts the tooltip's rules in the same file.
  */
-@import './tooltip.css';
 
 /* Each diagram and its buttons. They sit in a gutter above the diagram's
    top-right corner, so they never cover it, with the same space below to
@@ -68,10 +66,6 @@
 .mermaid-enlarge,
 .mermaid-source-toggle,
 .mermaid-lightbox-close {
-  /* At the top right of what they belong to, so their names open below them and
-     reach left. */
-  --mermaid-lightbox-tip-inset: calc(100% + var(--mermaid-lightbox-tip-gap, 0.5rem)) 0 auto auto;
-  --mermaid-lightbox-tip-shift: 0;
   --mermaid-lightbox-icon-box: var(--mermaid-lightbox-icon-size, 1rem);
   display: inline-flex;
   flex: none;
@@ -272,6 +266,7 @@
   .mermaid-enlarge::before,
   .mermaid-source-toggle::before,
   .mermaid-lightbox-close::before {
+    /* eslint-disable-next-line css/use-baseline -- Limited availability; without it, the icon keeps a color the browser picks. */
     forced-color-adjust: none;
     background-color: ButtonText;
   }
@@ -328,15 +323,12 @@ html:has(.mermaid-lightbox[open]) {
   height: 2.5rem;
   margin-inline-end: -0.5rem;
 }
-/* On a page that reads right to left it is at the top left. */
-.mermaid-lightbox-close:dir(rtl) {
-  --mermaid-lightbox-tip-inset: calc(100% + var(--mermaid-lightbox-tip-gap, 0.5rem)) auto auto 0;
-}
 .mermaid-lightbox-inner {
   display: flex;
   flex: 1;
   min-height: 0;
   overflow: auto;
+  /* eslint-disable-next-line css/use-baseline -- Limited availability; without it, scrolling on at an edge can move what is behind. */
   overscroll-behavior: contain;
 }
 .mermaid-lightbox-inner > * {

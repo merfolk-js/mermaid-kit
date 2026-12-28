@@ -1,7 +1,8 @@
 name: release
 
-# Publishes each package whose version on main is not on npm yet: the kit, then the Starlight plugin,
-# which depends on it, and mermaid-lightbox on its own. Bump `version` in a package's package.json to release it. Off until the
+# Publishes each package whose version on main is not on npm yet: the core, then the Astro kit, which
+# depends on it, then the Starlight plugin, which depends on that. Bump `version` in a package's
+# package.json to release it. Off until the
 # repository variable NPM_RELEASE_ENABLED is set to `true`; set it only once the npm trusted
 # publisher exists. A package with `"private": true` is never published. Runs only after the ci
 # workflow passed on a push to main, and publishes the commit ci tested. Never runs on pull requests.
@@ -14,9 +15,12 @@ name: release
 # - tag: tags the tested commit. Has `contents: write` but no `id-token`.
 # Tests and the packed-install check run in ci.yml, without either permission.
 #
-# The kit's jobs come first and need nothing of the plugin's, so a plugin release that fails leaves
-# the kit published and tagged. The plugin's jobs run the same steps (the YAML anchors), and take
-# what differs from their `env`.
+# No package's jobs need anything of a later one's, so a plugin release that fails leaves the core and
+# the kit published and tagged. Every package's jobs run the same steps (the YAML anchors, set in the
+# core's), and take what differs from their `env`.
+#
+# npm lets you add a trusted publisher only to a package that exists, so the first version of a new
+# package is published by hand: see "A package's first release" in CONTRIBUTING.md.
 on:
   # Fires only for pushes to main in this repository (the build job's `if`), and checks out the
   # commit ci tested, so no pull request code runs here.
@@ -33,7 +37,7 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  build:
+  build-core:
     if: >-
       ${{ github.repository == 'merfolk-js/mermaid-kit'
       && github.event.workflow_run.conclusion == 'success'
@@ -47,9 +51,9 @@ jobs:
       contents: read
     env:
       NPM_REGISTRY: https://registry.npmjs.org
-      PACKAGE_DIR: packages/astro-mermaid-kit
-      TAG_PREFIX: v
-      ARTIFACT: npm-package
+      PACKAGE_DIR: packages/mermaid-kit
+      TAG_PREFIX: mermaid-kit-v
+      ARTIFACT: npm-package-mermaid-kit
     outputs: &build-outputs
       publish: ${{ steps.state.outputs.publish }}
       version: ${{ steps.state.outputs.version }}
@@ -110,7 +114,7 @@ jobs:
 
       # `pnpm pack` writes a version in place of `workspace:`. If npm does not have it, nobody could
       # install the release, so stop before building it. Tries for two minutes: npm can take a
-      # moment to list a kit the jobs above just published.
+      # moment to list a package the jobs above just published.
       - name: Check our own dependencies are on npm
         if: steps.state.outputs.publish == 'true'
         run: |
@@ -154,8 +158,8 @@ jobs:
         if: steps.state.outputs.publish == 'true'
         run: pnpm install --frozen-lockfile
 
-      # The package and the ones it depends on, and nothing else: the kit's release does not build
-      # the plugin.
+      # The package and the ones it depends on, the lightbox the core bundles among them, and nothing
+      # else: the kit's release does not build the plugin.
       - name: Build
         if: steps.state.outputs.publish == 'true'
         env:
@@ -212,9 +216,9 @@ jobs:
           if-no-files-found: error
           retention-days: 1
 
-  publish:
-    needs: build
-    if: ${{ needs.build.outputs.publish == 'true' }}
+  publish-core:
+    needs: build-core
+    if: ${{ needs.build-core.outputs.publish == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     # Only `main` can deploy to this environment, and the trusted publisher on npmjs.com names it,
@@ -224,10 +228,10 @@ jobs:
       contents: read # download-artifact
       id-token: write # mint the OIDC token npm trusted publishing exchanges
     env:
-      ARTIFACT: npm-package
-      NODE_VERSION: ${{ needs.build.outputs.node-version }}
-      TARBALL: ${{ needs.build.outputs.tarball }}
-      SHA256: ${{ needs.build.outputs.sha256 }}
+      ARTIFACT: npm-package-mermaid-kit
+      NODE_VERSION: ${{ needs.build-core.outputs.node-version }}
+      TARBALL: ${{ needs.build-core.outputs.tarball }}
+      SHA256: ${{ needs.build-core.outputs.sha256 }}
     steps: &publish-steps
       # No checkout, no install, no cache: nothing from the repository or its dependencies runs
       # while this job can mint a publish token.
@@ -278,15 +282,15 @@ jobs:
   # Separate from publish so the job with `id-token: write` holds no write access to the
   # repository. Tags the commit ci tested, through the API, so it needs no checkout. If only this
   # job fails, "Re-run failed jobs" runs it again without publishing.
-  tag:
-    needs: [build, publish]
-    if: ${{ needs.build.outputs.publish == 'true' }}
+  tag-core:
+    needs: [build-core, publish-core]
+    if: ${{ needs.build-core.outputs.publish == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
       contents: write # create the release tag
     env:
-      TAG: ${{ needs.build.outputs.tag }}
+      TAG: ${{ needs.build-core.outputs.tag }}
     steps: &tag-steps
       - name: Tag the release
         env:
@@ -299,10 +303,59 @@ jobs:
             gh api "repos/${GITHUB_REPOSITORY}/git/refs" -f ref="refs/tags/${TAG}" -f sha="${HEAD_SHA}"
           fi
 
-  # The Starlight plugin, after the kit: when both are released together, the plugin's dependency on
-  # the kit is on npm by the time it is checked. `build` ran, so its conditions hold here too. `if`
-  # needs !cancelled(): without a status function, a job is skipped when any job before it was, and
-  # `publish` is whenever the kit has no new version.
+  # The Astro kit, after the core: when both are released together, the kit's dependency on the core is
+  # on npm by the time it is checked. `build-core` ran, so its conditions hold here too. `if` needs
+  # !cancelled(): without a status function, a job is skipped when any job before it was, and
+  # `publish-core` is whenever the core has no new version.
+  build:
+    needs: [build-core, publish-core]
+    if: >-
+      ${{ !cancelled()
+      && needs.build-core.result == 'success'
+      && (needs.publish-core.result == 'success' || needs.publish-core.result == 'skipped') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    env:
+      NPM_REGISTRY: https://registry.npmjs.org
+      PACKAGE_DIR: packages/astro-mermaid-kit
+      TAG_PREFIX: v
+      ARTIFACT: npm-package
+    outputs: *build-outputs
+    steps: *build-steps
+
+  publish:
+    needs: build
+    if: >-
+      ${{ !cancelled()
+      && needs.build.result == 'success'
+      && needs.build.outputs.publish == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: npm
+    permissions:
+      contents: read # download-artifact
+      id-token: write # mint the OIDC token npm trusted publishing exchanges
+    env:
+      ARTIFACT: npm-package
+      NODE_VERSION: ${{ needs.build.outputs.node-version }}
+      TARBALL: ${{ needs.build.outputs.tarball }}
+      SHA256: ${{ needs.build.outputs.sha256 }}
+    steps: *publish-steps
+
+  tag:
+    needs: [build, publish]
+    if: ${{ !cancelled() && needs.publish.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write # create the release tag
+    env:
+      TAG: ${{ needs.build.outputs.tag }}
+    steps: *tag-steps
+
+  # The Starlight plugin, after the kit, in the same way.
   build-starlight:
     needs: [build, publish]
     if: >-
@@ -349,54 +402,4 @@ jobs:
       contents: write # create the release tag
     env:
       TAG: ${{ needs.build-starlight.outputs.tag }}
-    steps: *tag-steps
-
-  # mermaid-lightbox, on its own: it depends on no other package here. Its tags are
-  # `mermaid-lightbox-vX.Y.Z`; releases up to 0.10.1 were tagged `vX.Y.Z` in
-  # merfolk-js/mermaid-lightbox, where it lived.
-  build-lightbox:
-    if: >-
-      ${{ github.repository == 'merfolk-js/mermaid-kit'
-      && github.event.workflow_run.conclusion == 'success'
-      && github.event.workflow_run.event == 'push'
-      && github.event.workflow_run.head_branch == 'main'
-      && github.event.workflow_run.head_repository.full_name == github.repository
-      && vars.NPM_RELEASE_ENABLED == 'true' }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    permissions:
-      contents: read
-    env:
-      NPM_REGISTRY: https://registry.npmjs.org
-      PACKAGE_DIR: packages/mermaid-lightbox
-      TAG_PREFIX: mermaid-lightbox-v
-      ARTIFACT: npm-package-mermaid-lightbox
-    outputs: *build-outputs
-    steps: *build-steps
-
-  publish-lightbox:
-    needs: build-lightbox
-    if: ${{ needs.build-lightbox.outputs.publish == 'true' }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    environment: npm
-    permissions:
-      contents: read # download-artifact
-      id-token: write # mint the OIDC token npm trusted publishing exchanges
-    env:
-      ARTIFACT: npm-package-mermaid-lightbox
-      NODE_VERSION: ${{ needs.build-lightbox.outputs.node-version }}
-      TARBALL: ${{ needs.build-lightbox.outputs.tarball }}
-      SHA256: ${{ needs.build-lightbox.outputs.sha256 }}
-    steps: *publish-steps
-
-  tag-lightbox:
-    needs: [build-lightbox, publish-lightbox]
-    if: ${{ needs.build-lightbox.outputs.publish == 'true' }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    permissions:
-      contents: write # create the release tag
-    env:
-      TAG: ${{ needs.build-lightbox.outputs.tag }}
     steps: *tag-steps
