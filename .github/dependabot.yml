@@ -10,6 +10,12 @@ updates:
     cooldown:
       default-days: 7
     groups:
+      # A group without `applies-to` takes only version updates, so without this one each vulnerable
+      # package would get a pull request, and a CI run, of its own.
+      npm-security:
+        applies-to: security-updates
+        patterns:
+          - '*'
       astro:
         patterns:
           - astro
@@ -52,6 +58,10 @@ updates:
     cooldown:
       default-days: 7
     groups:
+      actions-security:
+        applies-to: security-updates
+        patterns:
+          - '*'
       actions:
         patterns:
           - '*'

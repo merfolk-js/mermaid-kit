@@ -20,7 +20,7 @@ Run these from the repository root.
 | ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `pnpm build`             | Compiles each package in `packages/` to its `dist/`, the core first: the Astro, VitePress and Eleventy packages are compiled and tested against the core's `dist/`, and the Starlight plugin against the Astro package's.                                                                                                                                                                                                          |
 | `pnpm typecheck`         | Builds the core and the lightbox it uses, then type-checks the packages, tests included.                                                                                                                                                                                                                                                                                                                                           |
-| `pnpm test`              | The packages' unit tests (Vitest). Run `pnpm build` first. Then `pnpm test:release`, which checks that each published version has its changelog entry.                                                                                                                                                                                                                                                                             |
+| `pnpm test`              | The packages' unit tests (Vitest). Run `pnpm build` first. Then `pnpm test:scripts`, which checks that each published version has its changelog entry, and the rules for which CI jobs run.                                                                                                                                                                                                                                        |
 | `pnpm build:fixtures`    | Builds every fixture site, satteri-shiki and eleventy again with `inject: false` into `dist-inject-off/`, and satteri-shiki once more with `palette: 'mermaid'` and `fences: 'marked'` into `dist-own-look/`. Run `pnpm build` first.                                                                                                                                                                                              |
 | `pnpm test:build-output` | Checks each fixture's `dist/`. Some tests build fixtures again with other settings.                                                                                                                                                                                                                                                                                                                                                |
 | `pnpm test:e2e`          | Browser tests (Playwright) on a preview of each fixture and of the docs site: every spec in Chromium, the smoke spec in Firefox and WebKit on two fixtures, one spec each on the two plain sites, the VitePress site and the Eleventy site, and axe on the docs site. Then `pnpm test:dev`.                                                                                                                                        |
@@ -38,6 +38,23 @@ which `brew bundle` installs):
 pnpm lint:workflows && pnpm typecheck && pnpm format:check && pnpm lint:baseline && pnpm docs:lint && pnpm build && pnpm test && pnpm test:packed
 pnpm build:fixtures && pnpm test:build-output && pnpm test:e2e
 ```
+
+A pull request runs only the CI jobs it can affect. The `changes` job decides, from the files the pull
+request changes, by the rules in `scripts/ci-scope.mjs`:
+
+| The pull request changes only                                         | Jobs that run                               |
+| --------------------------------------------------------------------- | ------------------------------------------- |
+| Root and package Markdown, licenses, issue templates, CODEOWNERS      | `quality`                                   |
+| Those, or `docs-site/`                                                | `quality`, `test` on `.nvmrc`'s Node, `e2e` |
+| Those, `fixtures/`, `tests/` or a package other than mermaid-lightbox | Everything but the lightbox jobs            |
+| Anything else, or a file the rules don't name                         | Everything (see below for the benchmarks)   |
+
+The lightbox benchmarks only print timings, so they run only when mermaid-lightbox's code
+changes, and its Markdown runs its other jobs too, which lint it. Pushes to `main` run everything else. The `ci` check, the one a merge requires, accepts a
+skipped job only when `changes` said to skip it. **A new package or top-level folder runs everything
+until the script names it**; name it only where the skipped jobs cannot read it. GitHub's Free plan
+runs 20 jobs at once, and a pull request that runs everything starts about that many with CodeQL's
+two, so count the jobs before you add one.
 
 Locally, Playwright reuses a server that is already on one of its ports. If another checkout of this
 repository may be running its own, set `E2E_PORT_BASE` (default `4401`) to move the ports, or the
@@ -114,6 +131,7 @@ In each package, unit tests sit beside the code as `*.test.ts`, and `tsc` compil
   header and sidebar, the search dialog with its arrow keys and line of keys, and the boxes under a
   page's title and the footer's line. Those run in Chromium. Four more projects run only
   `smoke.spec.ts`, in Firefox and WebKit, on satteri-shiki and satteri-ec.
+- `scripts/ci-scope.mjs`: decides which CI jobs a change needs, for `ci.yml`.
 - `scripts/release-notes.mjs`: takes a GitHub Release's notes from the changelog, for `release.yml`.
 - `scripts/packed-install.mjs`: the packed-install check. `scripts/packed-copy.mjs` packs and installs
   the copy it and `scripts/dev-check.mjs` use; `tests/e2e-dev/` and `playwright.dev.config.ts` are

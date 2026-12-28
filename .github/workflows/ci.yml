@@ -18,6 +18,44 @@ concurrency:
 # Actions are pinned to commit SHAs, with the version in a comment.
 
 jobs:
+  # Which of the jobs below this change needs: scripts/ci-scope.mjs has the rules and the reasons. A
+  # pull request skips the jobs it cannot affect; a push to main skips only the benchmarks. Not a
+  # `paths:` filter on the workflow: the required `ci` check would then never report.
+  changes:
+    name: changes
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      nodes: ${{ steps.scope.outputs.nodes }}
+      e2e: ${{ steps.scope.outputs.e2e }}
+      e2e-dev: ${{ steps.scope.outputs.e2e-dev }}
+      lightbox: ${{ steps.scope.outputs.lightbox }}
+      benchmarks: ${{ steps.scope.outputs.benchmarks }}
+    steps:
+      # A pull request is checked out as its merge into the base branch, and a push to main is one
+      # squashed commit, so the first parent is what to compare with.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+
+      # On the runner's own Node: the script imports only Node's built-ins. --no-renames lists a
+      # moved file under both its paths.
+      - name: Choose jobs
+        id: scope
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+        run: |
+          git diff --name-only --no-renames HEAD^1 HEAD > "$RUNNER_TEMP/changed.txt"
+          cat "$RUNNER_TEMP/changed.txt"
+          echo "::group::Jobs"
+          args=()
+          if [ "$EVENT_NAME" = push ]; then args+=(--main); fi
+          node scripts/ci-scope.mjs "${args[@]}" \
+            < "$RUNNER_TEMP/changed.txt" > "$RUNNER_TEMP/scope.txt"
+          tee -a "$GITHUB_OUTPUT" < "$RUNNER_TEMP/scope.txt"
+          echo "::endgroup::"
+
   # Checks that do not depend on the Node version, run once on .nvmrc's Node.
   quality:
     name: quality
@@ -100,16 +138,18 @@ jobs:
         run: pnpm test:packed
 
   # The build and the fixtures on the Node versions the package supports (engines: >=22.12.0).
-  # Pull requests run the oldest and the newest, 22 and 26; pushes to main add 24. The list
-  # changes with the event rather than skipping legs: the ci job fails on a skipped job.
+  # Pull requests run the oldest and the newest, 22 and 26, or only .nvmrc's when just the docs site
+  # changes; pushes to main add 24.
   test:
     name: test (node-${{ matrix.node-version }})
+    needs: changes
+    if: ${{ needs.changes.outputs.nodes != '[]' }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
-        node-version: ${{ fromJSON(github.event_name == 'pull_request' && '["22", "26"]' || '["22", "24", "26"]') }}
+        node-version: ${{ fromJSON(needs.changes.outputs.nodes) }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -138,6 +178,8 @@ jobs:
   # WebKit.
   e2e:
     name: e2e (playwright)
+    needs: changes
+    if: ${{ needs.changes.outputs.e2e == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -188,6 +230,8 @@ jobs:
   # alongside the e2e job's browser tests. It needs the package build, not the fixtures.
   e2e-dev:
     name: e2e (astro dev)
+    needs: changes
+    if: ${{ needs.changes.outputs.e2e-dev == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -209,6 +253,8 @@ jobs:
   # mermaid-lightbox's own checks. Its types and unit tests run in `quality`, with every package's.
   lightbox:
     name: lightbox (lint, size)
+    needs: changes
+    if: ${{ needs.changes.outputs.lightbox == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     defaults:
@@ -257,6 +303,8 @@ jobs:
   # the installed @playwright/test version; packages/mermaid-lightbox/test/ci.test.ts checks it.
   lightbox-browsers:
     name: lightbox browsers (${{ matrix.browser }}, mermaid ${{ matrix.mermaid }})
+    needs: changes
+    if: ${{ needs.changes.outputs.lightbox == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     container:
@@ -294,9 +342,11 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
 
-  # Timings, in the job's log. Not a gate: `ci` does not need it.
+  # Timings, in the job's log, for a change to mermaid-lightbox. Not a gate: `ci` does not need it.
   lightbox-benchmarks:
     name: lightbox benchmarks
+    needs: changes
+    if: ${{ needs.changes.outputs.benchmarks == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     container:
@@ -318,23 +368,37 @@ jobs:
       - name: Benchmarks
         run: pnpm bench
 
-  # The single required status check: fails unless every job above succeeded. A skipped or
-  # cancelled job fails it too.
+  # The single required status check: fails unless every job above succeeded, or was skipped because
+  # the `changes` job said to. A job skipped for any other reason, or cancelled, fails it.
   ci:
     name: ci
     # Keep always(): without it a failed need skips this job, and a skipped job reports no result.
     if: always()
-    needs: [quality, test, e2e, e2e-dev, lightbox, lightbox-browsers]
+    needs: [changes, quality, test, e2e, e2e-dev, lightbox, lightbox-browsers]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - name: Require all jobs to succeed
+      - name: Require every job this change needs to succeed
         env:
           NEEDS: ${{ toJSON(needs) }}
         run: |
           failed=0
           for job in $(jq -r 'keys[]' <<<"$NEEDS"); do
             result=$(jq -r --arg job "$job" '.[$job].result' <<<"$NEEDS")
+            # The changes output that says whether to run the job, and its value for "skip".
+            case "$job" in
+              test) output=nodes skip='[]' ;;
+              e2e | e2e-dev | lightbox) output=$job skip=false ;;
+              lightbox-browsers) output=lightbox skip=false ;;
+              *) output='' skip='' ;;
+            esac
+            if [ "$result" = skipped ] && [ -n "$output" ]; then
+              value=$(jq -r --arg output "$output" '.changes.outputs[$output]' <<<"$NEEDS")
+              if [ "$value" = "$skip" ]; then
+                echo "$job: not needed"
+                continue
+              fi
+            fi
             echo "$job: $result"
             if [ "$result" != success ]; then
               echo "::error::Required job $job did not succeed ($result)"
