@@ -129,3 +129,5 @@ function withAttributes(node: FigureNode, attributes: Record<string, string> = {
   const data = node.data as { hProperties: Record<string, unknown> };
   return { ...node, data: { ...data, hProperties: { ...data.hProperties, ...attributes } } };
 }
+
+// Sample change, to test which CI jobs run.
