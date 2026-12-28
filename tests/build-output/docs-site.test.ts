@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { pageScripts, parse, sourceOf } from './fixtures.js';
@@ -288,4 +288,62 @@ describe("the docs site's link previews and search tags", () => {
     expect(robots).toMatch(/^User-agent: \*$/m);
     expect(robots.split('\n')).toContain(`Sitemap: ${SITE}/sitemap-index.xml`);
   });
+});
+
+/** Each docs page's Markdown version (docs-site/src/pages/[...slug].md.ts). */
+describe('the docs pages as Markdown', () => {
+  const SITE = 'https://merfolk-astro.jasonworden.com';
+  const SOURCE = 'docs-site/src/content/docs';
+  const slugs = readdirSync(SOURCE)
+    .filter((file) => file.endsWith('.md'))
+    .map((file) => file.slice(0, -3))
+    .sort();
+  const markdown = (slug: string) => readFileSync(join(DIST, `${slug}.md`), 'utf8');
+
+  it('has one for every page but the home page and the 404 page', () => {
+    const built = readdirSync(DIST, { recursive: true, encoding: 'utf8' })
+      .filter((file) => file.endsWith('.md'))
+      .map((file) => file.slice(0, -3))
+      .sort();
+    expect(built).toEqual(slugs);
+    const notFound = parse(readFileSync(join(DIST, '404.html'), 'utf8'));
+    for (const doc of [docsPage(''), notFound]) {
+      expect(doc.querySelector('page-actions, link[type="text/markdown"]')).toBeNull();
+    }
+  });
+
+  it.each(slugs)('links /%s.md from the page, in its head and under its title', (slug) => {
+    const doc = docsPage(slug);
+    const alternate = doc.querySelector('link[rel="alternate"][type="text/markdown"]');
+    expect(alternate?.getAttribute('href')).toBe(`${SITE}/${slug}.md`);
+    expect(doc.querySelector('page-actions')?.getAttribute('data-href')).toBe(`/${slug}.md`);
+    expect(doc.querySelector('page-actions a')?.getAttribute('href')).toBe(`/${slug}.md`);
+  });
+
+  it('opens with the title and the description', () => {
+    expect(markdown('ai-tools')).toMatch(/^# Use with AI tools\n\n> The plain-text copies .+\n\n/);
+  });
+
+  it('keeps each diagram as its mermaid source', () => {
+    const fences = (text: string) => text.match(/^```mermaid\n[\s\S]*?^```$/gm);
+    const source = readFileSync(join(SOURCE, 'gallery.md'), 'utf8');
+    expect(fences(markdown('gallery'))).toHaveLength(GALLERY_ROUTES.length + 1);
+    expect(fences(markdown('gallery'))).toEqual(fences(source));
+  });
+
+  it.each(slugs)(
+    'makes the links to this site in /%s.md absolute, and each leads to a file',
+    (slug) => {
+      const text = markdown(slug)
+        .replace(/^[ \t]*(`{3,}).*\n[\s\S]*?^[ \t]*\1/gm, '')
+        // Code that shows a link is not one.
+        .replace(/`[^`\n]*\]\([^`\n]*`/g, '');
+      expect(text).not.toMatch(/\]\((?:\.|\/|#)/);
+      for (const [, address] of text.matchAll(/\]\((https:\/\/merfolk-astro\.[^)\s]*)/g)) {
+        const { pathname } = new URL(address!);
+        const file = pathname.endsWith('/') ? `${pathname}index.html` : pathname;
+        expect(existsSync(join(DIST, file)), address).toBe(true);
+      }
+    },
+  );
 });

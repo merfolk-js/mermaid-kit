@@ -86,14 +86,37 @@ const list = [
 
 <style>
   .site-footer {
+    --footer-pad: 1.5rem;
+
     display: grid;
     gap: 1rem;
     margin-top: 3rem;
-    padding-block: 1.5rem;
-    border-top: 1px solid var(--sl-color-hairline);
+    padding-block: var(--footer-pad);
+    border-top: 1px solid var(--page-line);
     color: var(--sl-color-gray-3);
     font-size: var(--sl-text-sm);
   }
+  /* Beside the sidebar, the line over the footer is the one under the page's title (merfolk.css): as
+     wide as the page's column, and fading out towards the sidebar. */
+  @media (min-width: 50rem) and (forced-colors: none) {
+    :global(:root[data-has-sidebar] .content-panel) {
+      position: relative;
+    }
+
+    :global(:root[data-has-sidebar]) .site-footer {
+      border-top: 0;
+    }
+
+    :global(:root[data-has-sidebar]) .site-footer::before {
+      content: '';
+      position: absolute;
+      inset-inline: 0;
+      height: 1px;
+      margin-top: calc(-1 * var(--footer-pad));
+      background: var(--fading-line);
+    }
+  }
+
   .row {
     display: flex;
     flex-wrap: wrap;
@@ -121,7 +144,7 @@ const list = [
   }
   .credits {
     padding-top: 1rem;
-    border-top: 1px solid var(--sl-color-hairline);
+    border-top: 1px solid var(--page-line);
   }
   p {
     margin: 0;

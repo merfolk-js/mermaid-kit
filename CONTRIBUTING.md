@@ -107,8 +107,9 @@ In each package, unit tests sit beside the code as `*.test.ts`, and `tsc` compil
   build of the Eleventy site that runs only `eleventy.spec.ts`, one for satteri-shiki's inject-off
   build that runs only `inject-off.spec.ts`, one for its own-look build (`palette: 'mermaid'` and
   `fences: 'marked'`) that runs only `own-look.spec.ts`, and one for the built docs site that runs
-  only `docs-a11y.spec.ts`: axe on three pages and the search dialog in both themes, and the site's
-  header, sidebar and search dialog. Those run in Chromium. Four more projects run only
+  only the `docs-*.spec.ts` specs: axe on three pages and the search dialog in both themes, the site's
+  header, sidebar and search dialog, and the boxes under a page's title and the footer's line. Those
+  run in Chromium. Four more projects run only
   `smoke.spec.ts`, in Firefox and WebKit, on satteri-shiki and satteri-ec.
 - `scripts/packed-install.mjs`: the packed-install check. `scripts/packed-copy.mjs` packs and installs
   the copy it and `scripts/dev-check.mjs` use; `tests/e2e-dev/` and `playwright.dev.config.ts` are
@@ -293,9 +294,16 @@ the pages the search dialog offers before a search, in `startPages`. The dialog'
 Pagefind's, so check it when Starlight is bumped. Search works in a built site only, not in
 `pnpm docs:dev`: run `pnpm docs:build`, then `pnpm --filter docs-site exec astro preview`.
 
+Each page but the home page has a Markdown version, at its address with `.md` in place of the last
+slash: `docs-site/src/pages/[...slug].md.ts` writes it from the page's source, through
+`docs-site/src/page-markdown.ts`, and `docs-site/public/_headers` names the page as its canonical
+address. `PageTitle.astro` adds "Copy page" and "View Markdown", which copy and open it. They stand on
+the bottom edge of the title's `.content-panel`, which keeps room for them with `--actions-height`.
+Beside the sidebar, the line there and the one over the footer are `--fading-line` in `merfolk.css`.
+
 Search and link-preview tags: `head` in `docs-site/astro.config.ts` links the icons and the share
 card, with the card's size and alt text. The home page sets its own `title` in its frontmatter, so it
 doesn't read "astro-mermaid-kit | astro-mermaid-kit", and its `description` is the search snippet and
 preview text. `docs-site/src/pages/robots.txt.ts` writes `robots.txt`, naming the sitemap, and
-`docs-site/src/route-data.ts` (Starlight route middleware) marks the 404 page `noindex, follow`
-and drops its canonical link. `tests/build-output/docs-site.test.ts` checks all of these.
+`docs-site/src/route-data.ts` (Starlight route middleware) links each page's Markdown
+version in its head, marks the 404 page `noindex, follow` and drops its canonical link. `tests/build-output/docs-site.test.ts` checks all of these.
