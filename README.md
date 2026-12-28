@@ -34,17 +34,17 @@ are not on npm yet.
 ## In this repository
 
 - `docs-site/`: the documentation site, a Starlight site built with the kit.
-
 - `packages/mermaid-lightbox/`: [the enlarged view](packages/mermaid-lightbox/README.md). The core
   ships a copy of it. It was published on its own up to 0.10.1.
 - `fixtures/`: eleven sites the tests build: seven Astro sites, for each Markdown processor,
   highlighter and setup, a VitePress site, an Eleventy site, and two with none of these.
 - `tests/`: build-output tests (Vitest) and browser tests (Playwright) that run on the fixtures.
-- `docs/`: the design and the implementation plan.
 
 astro-mermaid-kit is part of [merfolk-js](https://github.com/merfolk-js), created and maintained by
 [Jason Worden](https://github.com/jasonworden). Contributions are welcome: to work on it, see
-[CONTRIBUTING.md](CONTRIBUTING.md). Changes are listed in [CHANGELOG.md](CHANGELOG.md).
+[CONTRIBUTING.md](CONTRIBUTING.md). Changes are listed in
+[CHANGELOG.md](CHANGELOG.md) and in each version's
+[GitHub Release](https://github.com/merfolk-js/mermaid-kit/releases).
 
 If it saves you time, you can sponsor the work on [GitHub Sponsors](https://github.com/sponsors/jasonworden) or [Ko-fi](https://ko-fi.com/jasonworden).
 
