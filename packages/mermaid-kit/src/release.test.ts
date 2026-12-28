@@ -54,12 +54,42 @@ describe('the release workflow', () => {
 
   // GitHub skips a job without a status function when any job before it was skipped, as
   // `publish-core` is whenever the core has no new version.
-  it.each(['publish', 'tag', 'publish-starlight', 'tag-starlight'])(
+  it.each(['release-core', 'publish', 'release', 'publish-starlight', 'release-starlight'])(
     '%s runs when an earlier package had nothing to publish',
     (job) => {
       expect(/^ {4}if: [^]*?\}\}$/m.exec(jobs.get(job)!)?.[0]).toContain('!cancelled()');
     },
   );
+
+  // A package's first version is published by hand, so its publish job is skipped.
+  it.each([
+    ['release-core', 'build-core', 'publish-core'],
+    ['release', 'build', 'publish'],
+    ['release-starlight', 'build-starlight', 'publish-starlight'],
+  ])('%s runs once the version is on npm, whoever published it', (job, build, publish) => {
+    const code = jobs.get(job)!.replace(/\s+/g, ' ');
+    expect(code).toContain(`needs: [${build}, ${publish}]`);
+    expect(code).toContain(
+      `needs.${build}.result == 'success' && needs.${build}.outputs.release == 'true' ` +
+        `&& (needs.${publish}.result == 'success' || needs.${publish}.result == 'skipped') }}`,
+    );
+  });
+
+  it("marks only the kit's GitHub Release as the latest", () => {
+    expect(named(/^ {6}LATEST: /m).map((job) => [job, setting(job, 'LATEST')])).toEqual([
+      ['release-core', "'false'"],
+      ['release', "'true'"],
+      ['release-starlight', "'false'"],
+    ]);
+  });
+
+  it('writes to the repository only from the release jobs, which cannot publish', () => {
+    expect(named(/^ {6}contents: write/m)).toEqual([
+      'release-core',
+      'release',
+      'release-starlight',
+    ]);
+  });
 
   it('publishes to npm only from the jobs in the main-only environment', () => {
     // The trusted publisher on npmjs.com names the `npm` environment. A job with `id-token: write`

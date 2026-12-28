@@ -26,6 +26,9 @@ what users read.
 - **Changelog.** Add each change to the "Unreleased" section of `CHANGELOG.md`, which covers the
   core, the kit and the lightbox, or of `packages/starlight-mermaid/CHANGELOG.md` for the Starlight
   plugin.
+- **A version bump on `main` is a release.** `release.yml` publishes it to npm once `ci` passes, then
+  creates the tag and the GitHub Release. Bump a `version` only to release it, and never fix a failed
+  release with an npm token. See "Commits and releases" in CONTRIBUTING.md.
 - **The lightbox has its own notes.** `packages/mermaid-lightbox/` is not published: the core ships
   a copy of its build. It has its own checks. Read
   [its AGENTS.md](packages/mermaid-lightbox/AGENTS.md) before changing it.
