@@ -69,8 +69,8 @@ importers:
         specifier: workspace:*
         version: link:../packages/astro-mermaid-kit
       '@mermaid-lint/core':
-        specifier: ^0.84.1
-        version: 0.84.1
+        specifier: ^0.86.0
+        version: 0.86.0
       astro:
         specifier: 7.5.1
         version: 7.5.1(@astrojs/markdown-remark@7.4.0)(@types/node@26.6.12)(@typescript-eslint/types@8.77.0)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)
@@ -224,8 +224,8 @@ importers:
         specifier: workspace:*
         version: link:../../packages/starlight-mermaid
       '@mermaid-lint/core':
-        specifier: ^0.84.1
-        version: 0.84.1
+        specifier: ^0.86.0
+        version: 0.86.0
       astro:
         specifier: 7.5.1
         version: 7.5.1(@astrojs/markdown-remark@7.4.0)(@types/node@26.6.12)(@typescript-eslint/types@8.77.0)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)
@@ -249,8 +249,8 @@ importers:
         specifier: workspace:*
         version: link:../../packages/starlight-mermaid
       '@mermaid-lint/core':
-        specifier: ^0.84.1
-        version: 0.84.1
+        specifier: ^0.86.0
+        version: 0.86.0
       astro:
         specifier: 7.5.1
         version: 7.5.1(@astrojs/markdown-remark@7.4.0)(@types/node@26.6.12)(@typescript-eslint/types@8.77.0)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)
@@ -274,8 +274,8 @@ importers:
         specifier: workspace:*
         version: link:../../packages/astro-mermaid-kit
       '@mermaid-lint/core':
-        specifier: ^0.84.1
-        version: 0.84.1
+        specifier: ^0.86.0
+        version: 0.86.0
       astro:
         specifier: 7.5.1
         version: 7.5.1(@astrojs/markdown-remark@7.4.0)(@types/node@26.6.12)(@typescript-eslint/types@8.77.0)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)
@@ -295,8 +295,8 @@ importers:
         specifier: workspace:*
         version: link:../../packages/astro-mermaid-kit
       '@mermaid-lint/core':
-        specifier: ^0.84.1
-        version: 0.84.1
+        specifier: ^0.86.0
+        version: 0.86.0
       astro:
         specifier: 7.5.1
         version: 7.5.1(@astrojs/markdown-remark@7.4.0)(@types/node@26.6.12)(@typescript-eslint/types@8.77.0)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)
@@ -506,8 +506,8 @@ importers:
         specifier: ^10.0.1
         version: 10.0.1(eslint@10.17.0(jiti@2.7.0))
       '@mermaid-lint/cli':
-        specifier: ^0.84.1
-        version: 0.84.2
+        specifier: ^0.86.0
+        version: 0.86.0
       '@playwright/test':
         specifier: ^1.66.0
         version: 1.66.0
@@ -528,7 +528,7 @@ importers:
         version: 21.0.4
       knip:
         specifier: ^6.55.0
-        version: 6.58.0
+        version: 6.57.0(@clack/prompts@1.9.0)
       mermaid-11:
         specifier: npm:mermaid@^11.17.2
         version: mermaid@11.17.2
@@ -2184,8 +2184,8 @@ packages:
     peerDependencies:
       '@mermaid-js/core': 13.0.0
 
-  '@mermaid-lint/cli@0.84.2':
-    resolution: {integrity: sha512-ZxgDXqcrP8s9AVT9923wuNzOJB1mcZQLoDGp13OYmzBeMTwbwCMMPLTUGWyV67gaGzYVkO/mB5M49eUGPs97Qg==}
+  '@mermaid-lint/cli@0.86.0':
+    resolution: {integrity: sha512-ra2ad5SS+4A2EJqa4tjktErqMcX7zGsT7DB02EVKNb88pe2zaVRBi1CKVMxI4fddeBdHRprHa79bGc9VAp3VWg==}
     engines: {node: '>=22.12.0'}
     hasBin: true
 
@@ -2193,12 +2193,8 @@ packages:
     resolution: {integrity: sha512-IScIsNr2cuk1RosbwoDCw8jzSt5y44RL1GBvEg1vY1cTJZQ/vwBXP+a/pdr4XEsxEOakFmTvbEfi9U/ECf4UCg==}
     engines: {node: '>=22.12.0'}
 
-  '@mermaid-lint/core@0.84.1':
-    resolution: {integrity: sha512-yGpz1ATPti/CZXEabf1I59dyYaW3ZGwBcwrWRDNCgi6BlpmBCc29BRkX0WPRlSYQzpSLRQUWTR4WXBHw5JuQvA==}
-    engines: {node: '>=22.12.0'}
-
-  '@mermaid-lint/core@0.84.2':
-    resolution: {integrity: sha512-1iwkpNwEuK48Nu5PpxvuBKpZnH0LMFSfg0Wp5br+V0uEPoX3FE0F5AFQjc8IeiOI/CFqOTBzd3sdvq68POlLsw==}
+  '@mermaid-lint/core@0.86.0':
+    resolution: {integrity: sha512-zCEl2sjeFb4Ir+sdC2A0MOBnmLvVas29l1Nhd8i8GUKAzBiiaX4vFd0z9PwqTjJiXevoQbdq3e8X88CPosl3Fg==}
     engines: {node: '>=22.12.0'}
 
   '@mermanjs/web-analysis@0.12.4':
@@ -4210,8 +4206,8 @@ packages:
     resolution: {integrity: sha512-ih1mhUKO67ZUiadFzRnVmvt++G5h/Cvz2+NBUrxB9ll8z89J3sTnvxRWFXPNttCUE0+XYUnWm8zrBx2xJ89J5g==}
     engines: {node: '>= 6'}
 
-  formatly@0.14.0:
-    resolution: {integrity: sha512-u0TAvQ2eDBofHhrvHVmNkxDeOwk6vlrchZIqGD5ZSaos6d3jzvavgcfec9GAcOLucscCK5qBG/7DDHZ7g1q8ig==}
+  formatly@0.12.3:
+    resolution: {integrity: sha512-jGtjZLVw6OXvfwqxrxYBc+x+CxmOcMT/KjZagmkrYCQTEtQxJPablRqZPFSNq75drNsHsadjb1djIsE9KE705w==}
     engines: {node: ^20.12.0 || >=22}
     hasBin: true
 
@@ -4239,8 +4235,8 @@ packages:
     resolution: {integrity: sha512-sTSfBjoXBp89JvIKIefqw7U2CCebsc74kiY6awiGogKtoSGbgjYE/G/+l9sF3MWFPNc9IcoOC4ODfKHfxFmp0g==}
     engines: {node: '>= 0.4'}
 
-  get-tsconfig@4.14.8:
-    resolution: {integrity: sha512-aqQA2jGYL4N1yJe7hVWK/XqClvOfnRf5xfUU/cvML3TSVv57LBHrpJmFjnH/6WjNYY8K94nwD51VdtpSmIAfLg==}
+  get-tsconfig@4.14.7:
+    resolution: {integrity: sha512-uT5DTS9DxGH3MRSl+tqgUAeHHOG9eiJQQS6U3fWoP3W2o3qeo8EZTGXVy97+/0RGZTykasxCr2coaVs/vGsujA==}
 
   get-tsconfig@5.0.0-beta.7:
     resolution: {integrity: sha512-GJFyXMzBJ0PsoY25fwFlo/M8emO5n0w5U6GO3bCFD/5mwuxxOwptAacGM4seBPEe3A7pATofYDbdjB/xNtXTFw==}
@@ -4570,8 +4566,8 @@ packages:
     resolution: {integrity: sha512-dhG34DXATL5hSxJbIexCft8FChFXtmskoZYnoPWjXQuebWYCNkVeV3KkGegCK9CP1oswI/vQibS2GY7Em/sJJA==}
     engines: {node: '>= 8'}
 
-  knip@6.58.0:
-    resolution: {integrity: sha512-8nsR2coSp3AS4uFclRFVX5DOAS3Fi9SFhPUj3ztW2M+xKzfVP7xXqx9drWlcOFj9hLACQt6rhVtmcjCiiGIHpg==}
+  knip@6.57.0:
+    resolution: {integrity: sha512-F/cqjUy10RKqdWN241Qx4CGNmifNr+Evk7NKp9fO8dLfTOjVqjfkpzZdzMdvkObHD+wtc1kvjP/HXCT6WLzXog==}
     engines: {node: ^20.19.0 || >=22.12.0}
     hasBin: true
 
@@ -5137,9 +5133,14 @@ packages:
   parse-srcset@1.0.2:
     resolution: {integrity: sha512-/2qh0lav6CmI15FzA3i/2Bzk2zCgQhGMkvhOhKNcBVQ1ldgpbfiNTVslmooUmWJcADi1f1kIeynbDRVzNlfR6Q==}
 
-  parse-standard-args@0.6.0:
-    resolution: {integrity: sha512-2fFKoQGwUKj78wdv8hIR3xGXVMqDW6hwdLts7rZXn5dcpmFu1VAYAqDYOYutcDyRR6EFhFWk51UpZJ1PiO6U/A==}
+  parse-standard-args@0.3.0:
+    resolution: {integrity: sha512-SH663jox6V7vxSZgroZJw9DgvSbcNHWOnjHjgvsPyj0/+OIbFraNJyDQbA+ATaAUIi0OGAmV27bIGUgcAEM41g==}
     engines: {node: '>=18.7.0'}
+    peerDependencies:
+      '@clack/prompts': '>=0.11'
+    peerDependenciesMeta:
+      '@clack/prompts':
+        optional: true
 
   parse5-parser-stream@8.1.1:
     resolution: {integrity: sha512-hMcVbbUJcQmP8rURWUdYrT1flRiBiBVjq/RYGguJpDUgIXSqdYKlE0CxthmdMWoSlBAuL5bUBa73g0pttSy7Hw==}
@@ -5610,6 +5611,10 @@ packages:
 
   tinyexec@1.5.1:
     resolution: {integrity: sha512-ncVVchJeBcLMSNzA59tp8kx2Z6KYoQxMexzwWxBAA5NctPBN2iJxAlfRAgIGAnnTCevY3MPO0MA2aPE070LYfw==}
+    engines: {node: '>=18'}
+
+  tinyexec@1.6.0:
+    resolution: {integrity: sha512-0NVlXz0MHQ2c6UkCEgasj3w0M8hMj3KBF1Gy35yH0yJtOowfcoRj3pei9jZYJz5a4Z4MMLL/S7/5d2Tg0fX4Cw==}
     engines: {node: '>=18'}
 
   tinyglobby@0.2.17:
@@ -7588,9 +7593,9 @@ snapshots:
     dependencies:
       '@mermaid-js/core': 13.0.0
 
-  '@mermaid-lint/cli@0.84.2':
+  '@mermaid-lint/cli@0.86.0':
     dependencies:
-      '@mermaid-lint/core': 0.84.2
+      '@mermaid-lint/core': 0.86.0
       chalk: 5.6.2
       fast-glob: 3.3.3
 
@@ -7608,13 +7613,7 @@ snapshots:
       - supports-color
       - utf-8-validate
 
-  '@mermaid-lint/core@0.84.1':
-    dependencies:
-      lilconfig: 3.1.5
-      mermaid: 13.0.0
-      micromatch: 4.0.8
-
-  '@mermaid-lint/core@0.84.2':
+  '@mermaid-lint/core@0.86.0':
     dependencies:
       lilconfig: 3.1.5
       mermaid: 13.0.0
@@ -9676,13 +9675,15 @@ snapshots:
       hasown: 2.0.4
       mime-types: 2.1.35
 
-  formatly@0.14.0:
+  formatly@0.12.3(@clack/prompts@1.9.0):
     dependencies:
       fd-package-json: 2.0.0
       package-manager-detector: 1.10.0
-      parse-standard-args: 0.6.0
-      tinyexec: 1.5.1
+      parse-standard-args: 0.3.0(@clack/prompts@1.9.0)
+      tinyexec: 1.6.0
       zod: 4.6.7
+    transitivePeerDependencies:
+      - '@clack/prompts'
 
   formdata-node@4.4.1:
     dependencies:
@@ -9714,7 +9715,7 @@ snapshots:
       dunder-proto: 1.0.1
       es-object-atoms: 1.1.2
 
-  get-tsconfig@4.14.8:
+  get-tsconfig@4.14.7:
     dependencies:
       resolve-pkg-maps: 1.0.0
 
@@ -10204,10 +10205,10 @@ snapshots:
 
   klona@2.0.6: {}
 
-  knip@6.58.0:
+  knip@6.57.0(@clack/prompts@1.9.0):
     dependencies:
-      formatly: 0.14.0
-      get-tsconfig: 4.14.8
+      formatly: 0.12.3(@clack/prompts@1.9.0)
+      get-tsconfig: 4.14.7
       globster: 1.0.2
       jiti: 2.7.0
       oxc-parser: 0.162.0
@@ -10217,6 +10218,8 @@ snapshots:
       strip-json-comments: 5.0.3
       unbash: 6.0.6
       yaml: 2.9.1
+    transitivePeerDependencies:
+      - '@clack/prompts'
 
   layout-base@1.0.2: {}
 
@@ -11154,9 +11157,11 @@ snapshots:
 
   parse-srcset@1.0.2: {}
 
-  parse-standard-args@0.6.0:
+  parse-standard-args@0.3.0(@clack/prompts@1.9.0):
     dependencies:
       '@standard-schema/spec': 1.1.0
+    optionalDependencies:
+      '@clack/prompts': 1.9.0
 
   parse5-parser-stream@8.1.1:
     dependencies:
@@ -11793,6 +11798,8 @@ snapshots:
   tinyclip@1.0.3: {}
 
   tinyexec@1.5.1: {}
+
+  tinyexec@1.6.0: {}
 
   tinyglobby@0.2.17:
     dependencies:
