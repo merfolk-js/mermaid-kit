@@ -355,8 +355,8 @@ importers:
         specifier: '>=1.40.0'
         version: 1.66.0
       shiki:
-        specifier: ^4.6.1
-        version: 4.6.1
+        specifier: ^4.7.0
+        version: 4.7.0
     devDependencies:
       '@types/mdast':
         specifier: ^4.0.4
@@ -447,8 +447,8 @@ importers:
         specifier: '>=1.40.0'
         version: 1.66.0
       shiki:
-        specifier: ^4.6.1
-        version: 4.6.1
+        specifier: ^4.7.0
+        version: 4.7.0
     devDependencies:
       '@merfolk-js/mermaid-lightbox':
         specifier: workspace:*
@@ -528,7 +528,7 @@ importers:
         version: 21.0.4
       knip:
         specifier: ^6.55.0
-        version: 6.58.0
+        version: 6.57.0(@clack/prompts@1.9.0)
       mermaid-11:
         specifier: npm:mermaid@^11.17.2
         version: mermaid@11.17.2
@@ -2777,11 +2777,19 @@ packages:
     resolution: {integrity: sha512-uYEPnOiM5pR40dS6J1GpG3iL36M3VW884FTArGwI9rDqo9rYcEVyHhNHxiXVh/z0K3kcUC/m3cBVlQtzGCO/Ig==}
     engines: {node: '>=20'}
 
+  '@shikijs/core@4.7.0':
+    resolution: {integrity: sha512-LY5M40iN+rAtwBhXewR1b+GegZRdk1wz58uGd8vP1cWcP1IBrCLKA9VcbKIBquiC1lwll18crWKNZkz64ZkEUQ==}
+    engines: {node: '>=20'}
+
   '@shikijs/engine-javascript@2.5.0':
     resolution: {integrity: sha512-VjnOpnQf8WuCEZtNUdjjwGUbtAVKuZkVQ/5cHy/tojVVRIRtlWMYVjyWhxOmIq05AlSOv72z7hRNRGVBgQOl0w==}
 
   '@shikijs/engine-javascript@4.6.1':
     resolution: {integrity: sha512-d7Vncc6tOchNie/VwtPpGZwQkG3JObZssJW0Hx9/0aPYYxmYCHznV5nwr8UkYOIDqBcPgAluLQyVlvPnJCSpaQ==}
+    engines: {node: '>=20'}
+
+  '@shikijs/engine-javascript@4.7.0':
+    resolution: {integrity: sha512-FTtzvVU53h7uD1p+Tf4YUtFntBhUs0PstVkliFLwaJBahymgY/zNrFvM+myYLhWgfQjJC4qbRxqxX1AOY7gs9w==}
     engines: {node: '>=20'}
 
   '@shikijs/engine-oniguruma@2.5.0':
@@ -2791,6 +2799,10 @@ packages:
     resolution: {integrity: sha512-wunjYWBE9BPCWoGzS/kKFBJ9u0sX1a9nnxngZVXqvkF4/VwYwNmeBGxGKh329jNW6Y1U1B5mNyySedWVMPIPbA==}
     engines: {node: '>=20'}
 
+  '@shikijs/engine-oniguruma@4.7.0':
+    resolution: {integrity: sha512-OFd7gZPL9q4LNJSVnLV8KsXtY73yRr4uaEdVA0mrkT0ZYldeLddm/pZJ5vX+W9cSSvSokmzcrayMrKvvfacvpA==}
+    engines: {node: '>=20'}
+
   '@shikijs/langs@2.5.0':
     resolution: {integrity: sha512-Qfrrt5OsNH5R+5tJ/3uYBBZv3SuGmnRPejV9IlIbFH3HTGLDlkqgHymAlzklVmKBjAaVmkPkyikAV/sQ1wSL+w==}
 
@@ -2798,8 +2810,16 @@ packages:
     resolution: {integrity: sha512-i03/MF+GCF4BlafJuojpJEcq6oDXNSRJ3BECJbts/C+s/EZG7m/T76RVxzOZloiKgxLyEt4pmfOvXgl2fJno7Q==}
     engines: {node: '>=20'}
 
+  '@shikijs/langs@4.7.0':
+    resolution: {integrity: sha512-MS2xZT7AIt7rT2CWCPEcamTnEt/rhOWs/gXUG2ZGJaZ3zJ1pJ5WkCj9t3AahePrgqoWa3Zrz2ck3GQTaBddkXw==}
+    engines: {node: '>=20'}
+
   '@shikijs/primitive@4.6.1':
     resolution: {integrity: sha512-iOKuil68JfiDNmdbPojpOCv0tuznlJVy2vQJv5RBrREw7mpQIedcvzMLjk+kWoHzIor80Xqq2BEv30QFnhc4fQ==}
+    engines: {node: '>=20'}
+
+  '@shikijs/primitive@4.7.0':
+    resolution: {integrity: sha512-hB1iE4ewiu/2J7TPnXoFq0p2gShaFwmD8o66or4OqO5Z6Fl7L9815o6OJcyTRXom8Pz51a4VMEuVeBCkOpUyDg==}
     engines: {node: '>=20'}
 
   '@shikijs/themes@2.5.0':
@@ -2807,6 +2827,10 @@ packages:
 
   '@shikijs/themes@4.6.1':
     resolution: {integrity: sha512-o2HwYlLvvxmVug8UGrCTrMhgRhNSya393fgH5gZR2KKthhAUCmTHmUdME/qIGtSKlmWCtyoi8CCTjtpFEdTJJA==}
+    engines: {node: '>=20'}
+
+  '@shikijs/themes@4.7.0':
+    resolution: {integrity: sha512-p9h0dbowWetA6MU+hmGD6MaP+cXxdeVYC6W/jXoyir6DNcd4kVg0RGiA0+fEcNeqpQMONCs0UoKhvuYCldZ4mA==}
     engines: {node: '>=20'}
 
   '@shikijs/transformers@2.5.0':
@@ -2817,6 +2841,10 @@ packages:
 
   '@shikijs/types@4.6.1':
     resolution: {integrity: sha512-0YTw9HSOBrPd+z8JzPr/z5HUWd8MqDDnud3zPtovcjtn+qxdEr03eWNRIN63PFDPZHfWeDEsi1J8r15LuENaPA==}
+    engines: {node: '>=20'}
+
+  '@shikijs/types@4.7.0':
+    resolution: {integrity: sha512-h5pChQb6WeJnEC6GmHArQdMTO95AO15pvBwz98Aafru6wcuik3AEC65VyIdImVEO628ctOyMQFdBkL+eHsicOg==}
     engines: {node: '>=20'}
 
   '@shikijs/vscode-textmate@10.1.0':
@@ -4210,8 +4238,8 @@ packages:
     resolution: {integrity: sha512-ih1mhUKO67ZUiadFzRnVmvt++G5h/Cvz2+NBUrxB9ll8z89J3sTnvxRWFXPNttCUE0+XYUnWm8zrBx2xJ89J5g==}
     engines: {node: '>= 6'}
 
-  formatly@0.14.0:
-    resolution: {integrity: sha512-u0TAvQ2eDBofHhrvHVmNkxDeOwk6vlrchZIqGD5ZSaos6d3jzvavgcfec9GAcOLucscCK5qBG/7DDHZ7g1q8ig==}
+  formatly@0.12.3:
+    resolution: {integrity: sha512-jGtjZLVw6OXvfwqxrxYBc+x+CxmOcMT/KjZagmkrYCQTEtQxJPablRqZPFSNq75drNsHsadjb1djIsE9KE705w==}
     engines: {node: ^20.12.0 || >=22}
     hasBin: true
 
@@ -4239,8 +4267,8 @@ packages:
     resolution: {integrity: sha512-sTSfBjoXBp89JvIKIefqw7U2CCebsc74kiY6awiGogKtoSGbgjYE/G/+l9sF3MWFPNc9IcoOC4ODfKHfxFmp0g==}
     engines: {node: '>= 0.4'}
 
-  get-tsconfig@4.14.8:
-    resolution: {integrity: sha512-aqQA2jGYL4N1yJe7hVWK/XqClvOfnRf5xfUU/cvML3TSVv57LBHrpJmFjnH/6WjNYY8K94nwD51VdtpSmIAfLg==}
+  get-tsconfig@4.14.7:
+    resolution: {integrity: sha512-uT5DTS9DxGH3MRSl+tqgUAeHHOG9eiJQQS6U3fWoP3W2o3qeo8EZTGXVy97+/0RGZTykasxCr2coaVs/vGsujA==}
 
   get-tsconfig@5.0.0-beta.7:
     resolution: {integrity: sha512-GJFyXMzBJ0PsoY25fwFlo/M8emO5n0w5U6GO3bCFD/5mwuxxOwptAacGM4seBPEe3A7pATofYDbdjB/xNtXTFw==}
@@ -4570,8 +4598,8 @@ packages:
     resolution: {integrity: sha512-dhG34DXATL5hSxJbIexCft8FChFXtmskoZYnoPWjXQuebWYCNkVeV3KkGegCK9CP1oswI/vQibS2GY7Em/sJJA==}
     engines: {node: '>= 8'}
 
-  knip@6.58.0:
-    resolution: {integrity: sha512-8nsR2coSp3AS4uFclRFVX5DOAS3Fi9SFhPUj3ztW2M+xKzfVP7xXqx9drWlcOFj9hLACQt6rhVtmcjCiiGIHpg==}
+  knip@6.57.0:
+    resolution: {integrity: sha512-F/cqjUy10RKqdWN241Qx4CGNmifNr+Evk7NKp9fO8dLfTOjVqjfkpzZdzMdvkObHD+wtc1kvjP/HXCT6WLzXog==}
     engines: {node: ^20.19.0 || >=22.12.0}
     hasBin: true
 
@@ -5137,9 +5165,14 @@ packages:
   parse-srcset@1.0.2:
     resolution: {integrity: sha512-/2qh0lav6CmI15FzA3i/2Bzk2zCgQhGMkvhOhKNcBVQ1ldgpbfiNTVslmooUmWJcADi1f1kIeynbDRVzNlfR6Q==}
 
-  parse-standard-args@0.6.0:
-    resolution: {integrity: sha512-2fFKoQGwUKj78wdv8hIR3xGXVMqDW6hwdLts7rZXn5dcpmFu1VAYAqDYOYutcDyRR6EFhFWk51UpZJ1PiO6U/A==}
+  parse-standard-args@0.3.0:
+    resolution: {integrity: sha512-SH663jox6V7vxSZgroZJw9DgvSbcNHWOnjHjgvsPyj0/+OIbFraNJyDQbA+ATaAUIi0OGAmV27bIGUgcAEM41g==}
     engines: {node: '>=18.7.0'}
+    peerDependencies:
+      '@clack/prompts': '>=0.11'
+    peerDependenciesMeta:
+      '@clack/prompts':
+        optional: true
 
   parse5-parser-stream@8.1.1:
     resolution: {integrity: sha512-hMcVbbUJcQmP8rURWUdYrT1flRiBiBVjq/RYGguJpDUgIXSqdYKlE0CxthmdMWoSlBAuL5bUBa73g0pttSy7Hw==}
@@ -5489,6 +5522,10 @@ packages:
     resolution: {integrity: sha512-5DTMpgkOtBExDcBueXJZ/KcJ9CJtmrlg43cRn/5NMpAHqVfArgwFWatKpG4aJw48t3lv+/8edZ/i/ieYpzaIRA==}
     engines: {node: '>=20'}
 
+  shiki@4.7.0:
+    resolution: {integrity: sha512-qdBKhmB4e61aXnz7u+FG/JwE4qOhv6O+ebisrIxCyu0eCaH3yZGmm20lgUltIOeY+JKUPNXNs5vic2kyLwfexA==}
+    engines: {node: '>=20'}
+
   siginfo@2.0.0:
     resolution: {integrity: sha512-ybx0WO1/8bSBLEWXZvEd7gMW3Sn3JFlW3TvX1nREbDLRNQNaeNN8WK0meBwPdAaOI7TtRRRJn/Es1zhrrCHu7g==}
 
@@ -5610,6 +5647,10 @@ packages:
 
   tinyexec@1.5.1:
     resolution: {integrity: sha512-ncVVchJeBcLMSNzA59tp8kx2Z6KYoQxMexzwWxBAA5NctPBN2iJxAlfRAgIGAnnTCevY3MPO0MA2aPE070LYfw==}
+    engines: {node: '>=18'}
+
+  tinyexec@1.6.0:
+    resolution: {integrity: sha512-0NVlXz0MHQ2c6UkCEgasj3w0M8hMj3KBF1Gy35yH0yJtOowfcoRj3pei9jZYJz5a4Z4MMLL/S7/5d2Tg0fX4Cw==}
     engines: {node: '>=18'}
 
   tinyglobby@0.2.17:
@@ -6470,7 +6511,7 @@ snapshots:
       '@types/mdast': 4.0.4
       picomatch: 4.0.7
       retext-smartypants: 6.2.0
-      shiki: 4.6.1
+      shiki: 4.7.0
       smol-toml: 1.9.1
       unified: 11.0.5
       yaml: 2.9.1
@@ -6481,7 +6522,7 @@ snapshots:
       '@types/mdast': 4.0.4
       picomatch: 4.0.7
       retext-smartypants: 6.2.0
-      shiki: 4.6.1
+      shiki: 4.7.0
       smol-toml: 1.9.1
       unified: 11.0.5
       yaml: 2.9.1
@@ -7092,7 +7133,7 @@ snapshots:
   '@expressive-code/plugin-shiki@0.44.4':
     dependencies:
       '@expressive-code/core': 0.44.4
-      shiki: 4.6.1
+      shiki: 4.7.0
 
   '@expressive-code/plugin-text-markers@0.44.4':
     dependencies:
@@ -7969,6 +8010,14 @@ snapshots:
       '@types/hast': 3.0.5
       hast-util-to-html: 9.0.7
 
+  '@shikijs/core@4.7.0':
+    dependencies:
+      '@shikijs/primitive': 4.7.0
+      '@shikijs/types': 4.7.0
+      '@shikijs/vscode-textmate': 10.1.0
+      '@types/hast': 3.0.5
+      hast-util-to-html: 9.0.7
+
   '@shikijs/engine-javascript@2.5.0':
     dependencies:
       '@shikijs/types': 2.5.0
@@ -7978,6 +8027,12 @@ snapshots:
   '@shikijs/engine-javascript@4.6.1':
     dependencies:
       '@shikijs/types': 4.6.1
+      '@shikijs/vscode-textmate': 10.1.0
+      oniguruma-to-es: 4.3.6
+
+  '@shikijs/engine-javascript@4.7.0':
+    dependencies:
+      '@shikijs/types': 4.7.0
       '@shikijs/vscode-textmate': 10.1.0
       oniguruma-to-es: 4.3.6
 
@@ -7991,6 +8046,11 @@ snapshots:
       '@shikijs/types': 4.6.1
       '@shikijs/vscode-textmate': 10.1.0
 
+  '@shikijs/engine-oniguruma@4.7.0':
+    dependencies:
+      '@shikijs/types': 4.7.0
+      '@shikijs/vscode-textmate': 10.1.0
+
   '@shikijs/langs@2.5.0':
     dependencies:
       '@shikijs/types': 2.5.0
@@ -7999,9 +8059,19 @@ snapshots:
     dependencies:
       '@shikijs/types': 4.6.1
 
+  '@shikijs/langs@4.7.0':
+    dependencies:
+      '@shikijs/types': 4.7.0
+
   '@shikijs/primitive@4.6.1':
     dependencies:
       '@shikijs/types': 4.6.1
+      '@shikijs/vscode-textmate': 10.1.0
+      '@types/hast': 3.0.5
+
+  '@shikijs/primitive@4.7.0':
+    dependencies:
+      '@shikijs/types': 4.7.0
       '@shikijs/vscode-textmate': 10.1.0
       '@types/hast': 3.0.5
 
@@ -8012,6 +8082,10 @@ snapshots:
   '@shikijs/themes@4.6.1':
     dependencies:
       '@shikijs/types': 4.6.1
+
+  '@shikijs/themes@4.7.0':
+    dependencies:
+      '@shikijs/types': 4.7.0
 
   '@shikijs/transformers@2.5.0':
     dependencies:
@@ -8024,6 +8098,11 @@ snapshots:
       '@types/hast': 3.0.5
 
   '@shikijs/types@4.6.1':
+    dependencies:
+      '@shikijs/vscode-textmate': 10.1.0
+      '@types/hast': 3.0.5
+
+  '@shikijs/types@4.7.0':
     dependencies:
       '@shikijs/vscode-textmate': 10.1.0
       '@types/hast': 3.0.5
@@ -9676,13 +9755,15 @@ snapshots:
       hasown: 2.0.4
       mime-types: 2.1.35
 
-  formatly@0.14.0:
+  formatly@0.12.3(@clack/prompts@1.9.0):
     dependencies:
       fd-package-json: 2.0.0
       package-manager-detector: 1.10.0
-      parse-standard-args: 0.6.0
-      tinyexec: 1.5.1
+      parse-standard-args: 0.3.0(@clack/prompts@1.9.0)
+      tinyexec: 1.6.0
       zod: 4.6.7
+    transitivePeerDependencies:
+      - '@clack/prompts'
 
   formdata-node@4.4.1:
     dependencies:
@@ -9714,7 +9795,7 @@ snapshots:
       dunder-proto: 1.0.1
       es-object-atoms: 1.1.2
 
-  get-tsconfig@4.14.8:
+  get-tsconfig@4.14.7:
     dependencies:
       resolve-pkg-maps: 1.0.0
 
@@ -10204,10 +10285,10 @@ snapshots:
 
   klona@2.0.6: {}
 
-  knip@6.58.0:
+  knip@6.57.0(@clack/prompts@1.9.0):
     dependencies:
-      formatly: 0.14.0
-      get-tsconfig: 4.14.8
+      formatly: 0.12.3(@clack/prompts@1.9.0)
+      get-tsconfig: 4.14.7
       globster: 1.0.2
       jiti: 2.7.0
       oxc-parser: 0.162.0
@@ -10217,6 +10298,8 @@ snapshots:
       strip-json-comments: 5.0.3
       unbash: 6.0.6
       yaml: 2.9.1
+    transitivePeerDependencies:
+      - '@clack/prompts'
 
   layout-base@1.0.2: {}
 
@@ -11154,9 +11237,11 @@ snapshots:
 
   parse-srcset@1.0.2: {}
 
-  parse-standard-args@0.6.0:
+  parse-standard-args@0.3.0(@clack/prompts@1.9.0):
     dependencies:
       '@standard-schema/spec': 1.1.0
+    optionalDependencies:
+      '@clack/prompts': 1.9.0
 
   parse5-parser-stream@8.1.1:
     dependencies:
@@ -11684,6 +11769,17 @@ snapshots:
       '@shikijs/vscode-textmate': 10.1.0
       '@types/hast': 3.0.5
 
+  shiki@4.7.0:
+    dependencies:
+      '@shikijs/core': 4.7.0
+      '@shikijs/engine-javascript': 4.7.0
+      '@shikijs/engine-oniguruma': 4.7.0
+      '@shikijs/langs': 4.7.0
+      '@shikijs/themes': 4.7.0
+      '@shikijs/types': 4.7.0
+      '@shikijs/vscode-textmate': 10.1.0
+      '@types/hast': 3.0.5
+
   siginfo@2.0.0: {}
 
   sisteransi@2.0.1: {}
@@ -11793,6 +11889,8 @@ snapshots:
   tinyclip@1.0.3: {}
 
   tinyexec@1.5.1: {}
+
+  tinyexec@1.6.0: {}
 
   tinyglobby@0.2.17:
     dependencies:

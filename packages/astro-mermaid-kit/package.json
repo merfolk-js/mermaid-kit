@@ -148,6 +148,6 @@
   },
   "dependencies": {
     "@merfolk-js/mermaid-kit": "workspace:*",
-    "shiki": "^4.6.1"
+    "shiki": "^4.7.0"
   }
 }

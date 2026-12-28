@@ -151,6 +151,6 @@
     "hast-util-to-html": "^9.0.7",
     "hastscript": "^9.0.3",
     "micromark-util-sanitize-uri": "^2.0.1",
-    "shiki": "^4.6.1"
+    "shiki": "^4.7.0"
   }
 }
