@@ -99,7 +99,8 @@ export default defineConfig({
         './src/styles/sidebar.css',
         './src/styles/search.css',
       ],
-      // Keeps the 404 page out of search results (src/route-data.ts).
+      // Links each page's Markdown version in its head, and keeps the 404 page out of search results
+      // (src/route-data.ts).
       routeMiddleware: './src/route-data.ts',
       // From starlight-mermaid-starter and mermaidlint.com's docs: an `llms.txt` button before the
       // social links, a "Built with" line in the footer, a phone menu on the pages that have no
@@ -107,6 +108,8 @@ export default defineConfig({
       // switch, and pages to start from in the search dialog.
       components: {
         SocialIcons: './src/components/SocialIcons.astro',
+        // "Copy page" and "View Markdown" on the line under each docs page's title.
+        PageTitle: './src/components/PageTitle.astro',
         Footer: './src/components/Footer.astro',
         Header: './src/components/Header.astro',
         // One sun/moon button in place of Starlight's Dark / Light / Auto menu.

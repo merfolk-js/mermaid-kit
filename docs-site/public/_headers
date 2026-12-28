@@ -1,0 +1,3 @@
+# Each page's Markdown version names its page as the canonical one, so search results lead there.
+/*.md
+  Link: <https://merfolk-astro.jasonworden.com/:splat/>; rel="canonical"

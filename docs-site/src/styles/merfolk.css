@@ -21,6 +21,12 @@
   /* Under the pointer in the header and the sidebar. Not gray-6, as in starlight-mermaid-starter:
      here that is the header's own colour, and the dark sidebar's, so it would not show. */
   --hover-tint: color-mix(in srgb, var(--sl-color-gray-6), var(--sl-color-gray-5) 50%);
+  /* The lines on the page itself, in both themes: under its title, over the footer and beside "On
+     this page". Starlight's hairline is gray-6, too faint to see on white. */
+  --page-line: color-mix(in srgb, var(--sl-color-gray-6), var(--sl-color-gray-5) 50%);
+  /* The same line beside the sidebar: a background that fades out towards it. */
+  --fading-line: linear-gradient(to right, transparent, var(--page-line) 50%) top / 100% 1px
+    no-repeat;
 }
 
 :root[data-theme='light'],
@@ -42,6 +48,21 @@ h1#_top,
   /* eslint-disable-next-line css/use-baseline -- Limited availability; a browser without ui-rounded skips to system-ui. */
   font-family: 'Fredoka', ui-rounded, system-ui, sans-serif;
   font-weight: 600;
+}
+
+/* The line under a page's title. Beside the sidebar it fades out towards it, and so does the
+   footer's (Footer.astro). A high-contrast mode drops backgrounds, so there it stays a border. */
+.content-panel + .content-panel {
+  border-top-color: var(--page-line);
+}
+.right-sidebar {
+  border-inline-start-color: var(--page-line);
+}
+@media (min-width: 50rem) and (forced-colors: none) {
+  :root[data-has-sidebar] .content-panel + .content-panel {
+    border-top: 0;
+    background: var(--fading-line);
+  }
 }
 
 /* Starlight centers the text only from 72rem up. Below that, once the text is at its full width, all

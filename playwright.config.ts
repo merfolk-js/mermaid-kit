@@ -44,9 +44,9 @@ const LIGHT_SPECS = [SMOKE_SPEC, 'render.spec.ts'];
  * suites check that its pages have the same markup, so this checks that the runtime reaches them.
  */
 const PLUGIN_FIXTURES = ['starlight-plugin-satteri', 'starlight-plugin-unified'];
-/** The built docs site, after the fixtures, and the one spec that runs against it. */
+/** The built docs site, after the fixtures, and the specs that run against it. */
 const DOCS_PORT = port(FIXTURES.length + 1);
-const DOCS_SPEC = 'docs-a11y.spec.ts';
+const DOCS_SPEC = 'docs-*.spec.ts';
 /** The sites without Astro, and the one spec that runs against them. */
 const plainPort = (index: number) => port(FIXTURES.length + 2 + index);
 const PLAIN_SPEC = 'plain.spec.ts';
@@ -180,8 +180,8 @@ export default defineConfig<FixtureOptions>({
       },
     },
     {
-      // axe on the docs site, and its header, sidebar and search dialog, in Chromium. Its spec uses
-      // no fixture.
+      // axe on the docs site, and its header, sidebar, search dialog and page actions, in Chromium.
+      // Its specs use no fixture.
       name: 'docs-site',
       testMatch: DOCS_SPEC,
       use: { ...devices['Desktop Chrome'], baseURL: `http://localhost:${DOCS_PORT}` },
