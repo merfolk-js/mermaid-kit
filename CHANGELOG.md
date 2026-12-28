@@ -82,7 +82,7 @@ release may change options or markup.
   Safari 17.5 or later, as of this release. The stylesheet no longer has vendor prefixes, or its
   fallback for a browser without `:has()`.
 - The kit ships the lightbox itself and no longer installs `@merfolk-js/mermaid-lightbox`. That
-  package's last version is 0.10.1. A site that imports from it has to list it in its own
+  package's last version is 0.11.0. A site that imports from it has to list it in its own
   `package.json`, or import from `@merfolk-js/astro-mermaid-kit/lightbox`. Its zoom and source panel
   add-ons are only in that package. The lightbox's code is now in this repository, in
   `packages/mermaid-lightbox/`: report its problems here.

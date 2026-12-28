@@ -35,7 +35,7 @@ are not on npm yet.
 
 - `docs-site/`: the documentation site, a Starlight site built with the kit.
 - `packages/mermaid-lightbox/`: [the enlarged view](packages/mermaid-lightbox/README.md). The core
-  ships a copy of it. It was published on its own up to 0.10.1.
+  ships a copy of it. It was published on its own up to 0.11.0.
 - `fixtures/`: eleven sites the tests build: seven Astro sites, for each Markdown processor,
   highlighter and setup, a VitePress site, an Eleventy site, and two with none of these.
 - `tests/`: build-output tests (Vitest) and browser tests (Playwright) that run on the fixtures.
