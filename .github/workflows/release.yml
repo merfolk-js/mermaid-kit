@@ -2,17 +2,20 @@ name: release
 
 # Publishes each package whose version on main is not on npm yet: the core, then the Astro kit, which
 # depends on it, then the Starlight plugin, which depends on that. Bump `version` in a package's
-# package.json to release it. Off until the
-# repository variable NPM_RELEASE_ENABLED is set to `true`; set it only once the npm trusted
-# publisher exists. A package with `"private": true` is never published. Runs only after the ci
+# package.json to release it. Runs only while the
+# repository variable NPM_RELEASE_ENABLED is `true`. Each package needs a trusted publisher of its own
+# on npmjs.com: see "Trusted publishers" in CONTRIBUTING.md. A package with `"private": true` is never published. Runs only after the ci
 # workflow passed on a push to main, and publishes the commit ci tested. Never runs on pull requests.
 #
 # Three jobs per package, so the one that can publish runs no code from the repository or its
 # dependencies:
-# - build: checks npm, then installs, builds and packs the tarball. Read-only.
+# - build: checks npm and GitHub, then installs, builds and packs the tarball. Read-only.
 # - publish: the only job with `id-token: write`. No checkout, install or build: it downloads the
 #   tarball and hands it to `npm publish --ignore-scripts`.
-# - tag: tags the tested commit. Has `contents: write` but no `id-token`.
+# - release: tags the tested commit and creates the GitHub Release. Has `contents: write` but no
+#   `id-token`, and runs no code from the repository either.
+# A version that is on npm without its tag or GitHub Release gets them on the next run, so the first
+# version of a package, published by hand, needs neither made by hand.
 # Tests and the packed-install check run in ci.yml, without either permission.
 #
 # No package's jobs need anything of a later one's, so a plugin release that fails leaves the core and
@@ -56,6 +59,9 @@ jobs:
       ARTIFACT: npm-package-mermaid-kit
     outputs: &build-outputs
       publish: ${{ steps.state.outputs.publish }}
+      release: ${{ steps.github.outputs.release }}
+      title: ${{ steps.github.outputs.title }}
+      notes: ${{ steps.github.outputs.notes }}
       version: ${{ steps.state.outputs.version }}
       tag: ${{ steps.state.outputs.tag }}
       node-version: ${{ steps.state.outputs.node-version }}
@@ -91,6 +97,7 @@ jobs:
           } >> "${GITHUB_OUTPUT}"
           if [[ "$(jq -r '.private // false' "${PACKAGE_DIR}/package.json")" != "false" ]]; then
             echo "${name} is private; nothing to do."
+            echo "private=true" >> "${GITHUB_OUTPUT}"
             echo "publish=false" >> "${GITHUB_OUTPUT}"
             exit 0
           fi
@@ -100,7 +107,7 @@ jobs:
           errors="$(mktemp)"
           if published="$(npm view "${name}@${version}" version --registry="${NPM_REGISTRY}" 2>"${errors}")"; then
             if [[ -n "${published}" ]]; then
-              echo "${name}@${version} is already on npm; nothing to do."
+              echo "${name}@${version} is already on npm; nothing to publish."
               echo "publish=false" >> "${GITHUB_OUTPUT}"
               exit 0
             fi
@@ -111,6 +118,37 @@ jobs:
           fi
           echo "${name}@${version} is not on npm; publishing."
           echo "publish=true" >> "${GITHUB_OUTPUT}"
+
+      # Before anything is published, so a version without a changelog entry stops here. The notes go to
+      # the release job as an output, so that job needs no checkout.
+      - name: Inspect the GitHub Release
+        id: github
+        if: steps.state.outputs.private != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NAME: ${{ steps.state.outputs.name }}
+          VERSION: ${{ steps.state.outputs.version }}
+          TAG: ${{ steps.state.outputs.tag }}
+        run: |
+          # As above, only a 404 means there is none.
+          errors="$(mktemp)"
+          if gh api "repos/${GITHUB_REPOSITORY}/releases/tags/${TAG}" >/dev/null 2>"${errors}"; then
+            echo "${TAG} already has a GitHub Release."
+            echo "release=false" >> "${GITHUB_OUTPUT}"
+            exit 0
+          elif ! grep -q 'HTTP 404' "${errors}"; then
+            cat "${errors}" >&2
+            exit 1
+          fi
+          notes="$(node scripts/release-notes.mjs "${PACKAGE_DIR}")"
+          delimiter="notes-$(openssl rand -hex 16)"
+          {
+            echo "release=true"
+            echo "title=${NAME#@merfolk-js/} ${VERSION}"
+            echo "notes<<${delimiter}"
+            echo "${notes}"
+            echo "${delimiter}"
+          } >> "${GITHUB_OUTPUT}"
 
       # `pnpm pack` writes a version in place of `workspace:`. If npm does not have it, nobody could
       # install the release, so stop before building it. Tries for two minutes: npm can take a
@@ -214,7 +252,10 @@ jobs:
           name: ${{ env.ARTIFACT }}
           path: ${{ runner.temp }}/npm-package/${{ steps.pack.outputs.tarball }}
           if-no-files-found: error
-          retention-days: 1
+          # How long "Re-run failed jobs" can still publish it, such as after a trusted publisher is
+          # put right. After that, "Re-run all jobs" builds it again.
+          retention-days: 7
+          overwrite: true
 
   publish-core:
     needs: build-core
@@ -264,8 +305,8 @@ jobs:
         run: echo "${SHA256}  ${TARBALL_DIR}/${TARBALL}" | sha256sum --check --strict
 
       # No token: npm trusted publishing trades this job's OIDC token for a short-lived publish
-      # credential, and adds provenance. It needs a trusted publisher on npmjs.com naming this
-      # repository and release.yml. --ignore-scripts: run none of the package's lifecycle scripts.
+      # credential, and adds provenance. It needs a trusted publisher on npmjs.com, on this
+      # package, naming this repository, release.yml and the npm environment. --ignore-scripts: run none of the package's lifecycle scripts.
       - name: Publish to npm
         env:
           TARBALL_DIR: ${{ runner.temp }}/npm-package
@@ -274,24 +315,38 @@ jobs:
           if [[ "${RUNNER_DEBUG:-}" == "1" ]]; then
             export NPM_CONFIG_LOGLEVEL=verbose
           fi
+          # A publish can reach npm and still fail here. Then a re-run has nothing left to do.
+          spec="$(tar -xzOf "${TARBALL_DIR}/${TARBALL}" package/package.json | jq -r '.name + "@" + .version')"
+          if [[ -n "$(npm view "${spec}" version --prefer-online 2>/dev/null)" ]]; then
+            echo "${spec} is already on npm."
+            exit 0
+          fi
           if ! npm publish "${TARBALL_DIR}/${TARBALL}" --access public --ignore-scripts; then
-            echo "::error::npm publish failed. E404 or ENEEDAUTH usually means the trusted publisher on npmjs.com has expired or does not match this repository and release.yml. Re-run the failed jobs with debug logging on to publish with NPM_CONFIG_LOGLEVEL=verbose."
+            echo "::error::npm publish failed. E404 or ENEEDAUTH usually means ${spec%@*} has no trusted publisher on npmjs.com, or one that has expired or does not match: see Trusted publishers in CONTRIBUTING.md. Put it right, then re-run the failed jobs; turn debug logging on to see npm's verbose log."
             exit 1
           fi
 
   # Separate from publish so the job with `id-token: write` holds no write access to the
-  # repository. Tags the commit ci tested, through the API, so it needs no checkout. If only this
-  # job fails, "Re-run failed jobs" runs it again without publishing.
-  tag-core:
+  # repository. Tags the commit ci tested, through the API, so it needs no checkout. Skips what is
+  # already there, so if only this job fails, "Re-run failed jobs" finishes it without publishing.
+  release-core:
     needs: [build-core, publish-core]
-    if: ${{ needs.build-core.outputs.publish == 'true' }}
+    if: >-
+      ${{ !cancelled()
+      && needs.build-core.result == 'success'
+      && needs.build-core.outputs.release == 'true'
+      && (needs.publish-core.result == 'success' || needs.publish-core.result == 'skipped') }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
-      contents: write # create the release tag
+      contents: write # create the tag and the GitHub Release
     env:
       TAG: ${{ needs.build-core.outputs.tag }}
-    steps: &tag-steps
+      TITLE: ${{ needs.build-core.outputs.title }}
+      NOTES: ${{ needs.build-core.outputs.notes }}
+      # The repository's "Latest" release is always the kit's.
+      LATEST: 'false'
+    steps: &release-steps
       - name: Tag the release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -301,6 +356,17 @@ jobs:
             echo "${TAG} already exists."
           else
             gh api "repos/${GITHUB_REPOSITORY}/git/refs" -f ref="refs/tags/${TAG}" -f sha="${HEAD_SHA}"
+          fi
+
+      - name: Create the GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          if gh release view "${TAG}" >/dev/null 2>&1; then
+            echo "${TAG} already has a GitHub Release."
+          else
+            gh release create "${TAG}" --verify-tag --title "${TITLE}" --notes "${NOTES}" --latest="${LATEST}"
           fi
 
   # The Astro kit, after the core: when both are released together, the kit's dependency on the core is
@@ -344,16 +410,23 @@ jobs:
       SHA256: ${{ needs.build.outputs.sha256 }}
     steps: *publish-steps
 
-  tag:
+  release:
     needs: [build, publish]
-    if: ${{ !cancelled() && needs.publish.result == 'success' }}
+    if: >-
+      ${{ !cancelled()
+      && needs.build.result == 'success'
+      && needs.build.outputs.release == 'true'
+      && (needs.publish.result == 'success' || needs.publish.result == 'skipped') }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
-      contents: write # create the release tag
+      contents: write # create the tag and the GitHub Release
     env:
       TAG: ${{ needs.build.outputs.tag }}
-    steps: *tag-steps
+      TITLE: ${{ needs.build.outputs.title }}
+      NOTES: ${{ needs.build.outputs.notes }}
+      LATEST: 'true'
+    steps: *release-steps
 
   # The Starlight plugin, after the kit, in the same way.
   build-starlight:
@@ -393,13 +466,20 @@ jobs:
       SHA256: ${{ needs.build-starlight.outputs.sha256 }}
     steps: *publish-steps
 
-  tag-starlight:
+  release-starlight:
     needs: [build-starlight, publish-starlight]
-    if: ${{ !cancelled() && needs.publish-starlight.result == 'success' }}
+    if: >-
+      ${{ !cancelled()
+      && needs.build-starlight.result == 'success'
+      && needs.build-starlight.outputs.release == 'true'
+      && (needs.publish-starlight.result == 'success' || needs.publish-starlight.result == 'skipped') }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
-      contents: write # create the release tag
+      contents: write # create the tag and the GitHub Release
     env:
       TAG: ${{ needs.build-starlight.outputs.tag }}
-    steps: *tag-steps
+      TITLE: ${{ needs.build-starlight.outputs.title }}
+      NOTES: ${{ needs.build-starlight.outputs.notes }}
+      LATEST: 'false'
+    steps: *release-steps

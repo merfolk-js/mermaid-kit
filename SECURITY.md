@@ -2,8 +2,8 @@
 
 ## Supported versions
 
-Only the latest release of `@merfolk-js/astro-mermaid-kit` and the `main` branch receive security
-fixes.
+Only the latest release of each package and the `main` branch receive security fixes:
+`@merfolk-js/mermaid-kit`, `@merfolk-js/astro-mermaid-kit` and `@merfolk-js/starlight-mermaid`.
 
 ## Reporting a vulnerability
 
