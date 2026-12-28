@@ -10,3 +10,5 @@ export { cloneForLightbox, copyWithUniqueIds } from './clone';
 export { diagramLabel } from './labels';
 export { MAX_SCALE, MIN_SCALE, lightboxScale, naturalSize } from './scale';
 export type { ScaleLimits, Size } from './scale';
+
+// Sample change, to test which CI jobs run.
