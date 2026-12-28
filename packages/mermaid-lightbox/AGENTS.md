@@ -32,7 +32,7 @@ Run these in `packages/mermaid-lightbox/`.
   before and after numbers in the PR description.
 
 Prettier and the workflow lints run from the repository root (`pnpm format:check`,
-`pnpm lint:workflows`). In CI, the `lightbox` job runs the lints and the size budgets, `lightbox browsers` runs the browser tests, one job per browser and Mermaid major, and the
+`pnpm lint:workflows`). In CI, on a pull request that can affect this package, the `lightbox` job runs the lints and the size budgets, `lightbox browsers` runs the browser tests, one job per browser and Mermaid major, and the
 `quality` job runs this package's types and unit tests with every other package's.
 
 To ignore a false positive, do it as narrowly as possible and say why beside it: a word in
