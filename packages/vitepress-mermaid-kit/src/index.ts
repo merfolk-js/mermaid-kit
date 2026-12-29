@@ -43,8 +43,9 @@ export function withMermaidKit<T extends UserConfig>(
     ...(fences === undefined ? {} : { fences }),
   };
 
-  // VitePress merges an `extends` config under this one, and the `markdown.config` set below would
-  // replace the one in there. A site that sets its own expects that; one that does not would lose it.
+  // VitePress merges an `extends` config under this one. In VitePress 1 the `markdown.config` set
+  // below replaces the one in there. A site that sets its own expects that; one that does not would
+  // lose it. VitePress 2 runs both, the one in there first.
   let inherited: MarkdownSetup;
   const { extends: base } = config;
   const own = config.markdown?.config;
@@ -64,9 +65,14 @@ export function withMermaidKit<T extends UserConfig>(
       // site's languages come last, so one of its own named `mermaid` wins.
       languages: [mermaidGrammar, mermaidInMarkdown, ...(config.markdown?.languages ?? [])],
       config(md) {
-        (own ?? inherited)?.(md);
+        // VitePress 2's renderer is asynchronous. VitePress 1's is not.
+        const isVitePress2 = 'renderAsync' in md;
+        const site: unknown = (own ?? (isVitePress2 ? undefined : inherited))?.(md);
         // Last: a fence rule the site adds may replace the one before it instead of wrapping it.
-        md.use(markdownItMermaid, figure);
+        const addKit = () => void md.use(markdownItMermaid, figure);
+        // The site's may be asynchronous in VitePress 2, which waits for it. VitePress 1 would start
+        // without the kit.
+        return isVitePress2 && site instanceof Promise ? site.then(addKit) : addKit();
       },
     },
     vite: {

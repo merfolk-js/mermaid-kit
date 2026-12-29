@@ -18,7 +18,8 @@ The package is not on npm yet. The install command below works from its first re
 pnpm add -D @merfolk-js/vitepress-mermaid-kit mermaid
 ```
 
-You need VitePress 1.6 or later (1.x), Mermaid 13 and Node 22.12 or later.
+You need VitePress 1.6 or later, Mermaid 13 and Node 22.12 or later. VitePress 2 is still an alpha: the
+package works on it, and is tested with 2.0.0-alpha.21. A later alpha can break it.
 
 ## Set up
 
@@ -103,7 +104,8 @@ language leaves it a code block: see [Per-diagram settings](../options/#per-diag
 ## With the rest of your config
 
 - Your own `markdown.config` still runs, before the kit's plugin is added. So does one from a config
-  you `extends`.
+  you `extends`: in VitePress 2 always, and in VitePress 1 when you don't have your own, as without the
+  kit.
 - The kit registers its Mermaid grammar with VitePress's highlighter, so a Mermaid code block has
   colours. A language named `mermaid` in your own `markdown.languages` replaces it.
 - To show a diagram's source without drawing it, use the language `mmd` on the fence.

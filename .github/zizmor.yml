@@ -6,3 +6,4 @@ rules:
     ignore:
       - ci.yml
       - lightbox-demo.yml
+      - vitepress.yml

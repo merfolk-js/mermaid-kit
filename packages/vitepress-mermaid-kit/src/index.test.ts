@@ -1,6 +1,7 @@
 import { createMarkdownRenderer, disposeMdItInstance, mergeConfig } from 'vitepress';
 import type { MarkdownRenderer, Plugin, UserConfig } from 'vitepress';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import manifest from 'vitepress/package.json' with { type: 'json' };
 import { withMermaidKit } from './index.js';
 import type { VitePressKitOptions } from './index.js';
 
@@ -10,8 +11,16 @@ const FLOWCHART = '```mermaid\nflowchart LR\n  A --> B\n```\n';
 const renderer = (config: UserConfig): Promise<MarkdownRenderer> =>
   createMarkdownRenderer(import.meta.dirname, config.markdown);
 
+const isVitePress2 = manifest.version.startsWith('2.');
+
+/** What VitePress makes of a page. VitePress 2's renderer is asynchronous. */
+const toHtml = async (md: MarkdownRenderer, markdown: string): Promise<string> =>
+  'renderAsync' in md
+    ? (md.renderAsync as (markdown: string) => Promise<string>)(markdown)
+    : md.render(markdown);
+
 const render = async (markdown: string, options?: VitePressKitOptions): Promise<string> =>
-  (await renderer(withMermaidKit({}, options))).render(markdown);
+  toHtml(await renderer(withMermaidKit({}, options)), markdown);
 
 // VitePress keeps one renderer for the process.
 afterEach(() => disposeMdItInstance());
@@ -29,7 +38,7 @@ describe("withMermaidKit, in VitePress's Markdown renderer", () => {
   it("highlights the source view with VitePress's highlighter", async () => {
     const html = await render(FLOWCHART);
     const view = html.slice(html.indexOf('class="mermaid-source"'));
-    expect(view).toMatch(/<pre class="shiki [^"]*vp-code"/);
+    expect(view).toMatch(/<pre class="shiki /);
     // The keyword has a colour of its own: Shiki's own Mermaid grammar colours only a fence inside
     // Markdown.
     expect(view).toMatch(/<span style="--shiki-light:[^"]*">flowchart<\/span>/);
@@ -37,7 +46,7 @@ describe("withMermaidKit, in VitePress's Markdown renderer", () => {
 
   it('leaves every other fence to VitePress', async () => {
     const html = await render('```js\nconst a = 1;\n```\n');
-    expect(html).toMatch(/^<div class="language-js vp-adaptive-theme"><button/);
+    expect(html).toMatch(/^<div class="language-js(?: vp-adaptive-theme)?"(?: dir="ltr")?><button/);
     expect(html).not.toContain('mermaid');
   });
 
@@ -55,7 +64,9 @@ describe("withMermaidKit, in VitePress's Markdown renderer", () => {
 
   it('leaves a fence with code to VitePress, without the word', async () => {
     const html = await render(FLOWCHART.replace('mermaid', 'mermaid code'));
-    expect(html).toMatch(/^<div class="language-mermaid vp-adaptive-theme"><button/);
+    expect(html).toMatch(
+      /^<div class="language-mermaid(?: vp-adaptive-theme)?"(?: dir="ltr")?><button/,
+    );
     expect(html).toContain('<span class="lang">mermaid</span>');
     expect(html).not.toContain('mermaid-figure');
   });
@@ -65,7 +76,9 @@ describe("withMermaidKit, in VitePress's Markdown renderer", () => {
       fences: 'marked',
     });
     expect(html.match(/<div class="mermaid-figure"/g)).toHaveLength(1);
-    expect(html).toMatch(/^<div class="language-mermaid vp-adaptive-theme"><button/);
+    expect(html).toMatch(
+      /^<div class="language-mermaid(?: vp-adaptive-theme)?"(?: dir="ltr")?><button/,
+    );
   });
 
   it('throws on a fences option that is not a mode, when VitePress makes its renderer', async () => {
@@ -106,7 +119,9 @@ describe("withMermaidKit, on the site's config", () => {
     const patterns = [{ match: 'LR', name: 'keyword' }];
     const mermaid = { name: 'mermaid', scopeName: 'source.own', patterns, repository: {} };
     const md = await renderer(withMermaidKit({ markdown: { languages: [mermaid] } }));
-    expect(md.render(FLOWCHART)).toMatch(/">flowchart <\/span><span style="[^"]*">LR<\/span>/);
+    expect(await toHtml(md, FLOWCHART)).toMatch(
+      /">flowchart <\/span><span style="[^"]*">LR<\/span>/,
+    );
   });
 
   it("runs the site's own markdown.config first, so its fence rule cannot replace the kit's", async () => {
@@ -115,8 +130,30 @@ describe("withMermaidKit, on the site's config", () => {
     });
     const md = await renderer(withMermaidKit({ markdown: { config: own } }));
     expect(own).toHaveBeenCalledTimes(1);
-    expect(md.render('```js\n```\n')).toBe('<p>own fence</p>\n');
-    expect(md.render(FLOWCHART)).toContain('mermaid-figure');
+    expect(await toHtml(md, '```js\n```\n')).toBe('<p>own fence</p>\n');
+    expect(await toHtml(md, FLOWCHART)).toContain('mermaid-figure');
+  });
+
+  // VitePress 1 does not wait for one, so the kit's plugin cannot either.
+  it.runIf(isVitePress2)('waits for a markdown.config that is asynchronous', async () => {
+    const own = async (md: MarkdownRenderer) => {
+      await new Promise((resolve) => setTimeout(resolve, 10));
+      md.renderer.rules.fence = () => '<p>own fence</p>\n';
+    };
+    const md = await renderer(withMermaidKit({ markdown: { config: own } }));
+    expect(await toHtml(md, '```js\n```\n')).toBe('<p>own fence</p>\n');
+    expect(await toHtml(md, FLOWCHART)).toContain('mermaid-figure');
+  });
+
+  it("runs both the site's own markdown.config and an inherited one only where VitePress does", async () => {
+    const calls: string[] = [];
+    const setup = (name: string): UserConfig => ({
+      markdown: { config: () => void calls.push(name) },
+    });
+    const config = withMermaidKit<UserConfig>({ extends: setup('inherited'), ...setup('own') });
+    const base = await (config.extends as () => Promise<UserConfig>)();
+    await renderer(mergeConfig(base, config));
+    expect(calls).toEqual(isVitePress2 ? ['inherited', 'own'] : ['own']);
   });
 
   it('keeps a markdown.config the site inherits through `extends`', async () => {
@@ -127,7 +164,7 @@ describe("withMermaidKit, on the site's config", () => {
     const base = await (config.extends as () => Promise<UserConfig>)();
     const md = await renderer(mergeConfig(mergeConfig(grandparent, base), config));
     expect(inherited).toHaveBeenCalledExactlyOnceWith(md);
-    expect(md.render(FLOWCHART)).toContain('mermaid-figure');
+    expect(await toHtml(md, FLOWCHART)).toContain('mermaid-figure');
   });
 
   it('fails when the config loads on an option the kit cannot use', () => {

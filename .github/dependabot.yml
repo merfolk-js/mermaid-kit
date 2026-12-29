@@ -9,6 +9,10 @@ updates:
     # pulled first.
     cooldown:
       default-days: 7
+    ignore:
+      # It would put one version in both VitePress fixtures, and drop the tests on the other.
+      # `pnpm vitepress:update` moves each to the newest of its own major.
+      - dependency-name: vitepress
     groups:
       # A group without `applies-to` takes only version updates, so without this one each vulnerable
       # package would get a pull request, and a CI run, of its own.

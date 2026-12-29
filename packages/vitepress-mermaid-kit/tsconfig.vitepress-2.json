@@ -1,0 +1,7 @@
+{
+  // The types again, with VitePress 2 in place of VitePress 1.
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "paths": { "vitepress": ["./node_modules/vitepress-2"] }
+  }
+}

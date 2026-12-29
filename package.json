@@ -10,7 +10,7 @@
   "scripts": {
     "build": "pnpm --filter \"./packages/*\" build",
     "test": "pnpm --filter \"./packages/*\" test && pnpm test:scripts",
-    "test:scripts": "node --test scripts/ci-scope.test.mjs scripts/release-notes.test.mjs",
+    "test:scripts": "node --test scripts/ci-scope.test.mjs scripts/release-notes.test.mjs scripts/update-vitepress.test.mjs",
     "typecheck": "pnpm --filter \"@merfolk-js/mermaid-kit...\" build && pnpm --filter \"./packages/*\" typecheck",
     "build:fixtures": "pnpm clean:fixtures && pnpm --filter \"./fixtures/*\" build && pnpm --filter fixture-satteri-shiki --filter fixture-eleventy build:inject-off && pnpm --filter fixture-satteri-shiki build:own-look && pnpm docs:build",
     "clean:fixtures": "pnpm --filter \"./fixtures/*\" exec node -e \"for (const d of ['dist', 'dist-inject-off', 'dist-own-look']) fs.rmSync(d, { recursive: true, force: true })\"",
@@ -24,7 +24,8 @@
     "format:check": "prettier . --check",
     "lint:baseline": "eslint --config eslint.config.mjs packages",
     "lint:workflows": "actionlint && zizmor --offline .github",
-    "test:dev": "node scripts/dev-check.mjs"
+    "test:dev": "node scripts/dev-check.mjs",
+    "vitepress:update": "node scripts/update-vitepress.mjs"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",

@@ -10,6 +10,6 @@
   "dependencies": {
     "@merfolk-js/vitepress-mermaid-kit": "workspace:*",
     "mermaid": "^13.0.0",
-    "vitepress": "^1.6.4"
+    "vitepress": "1.6.4"
   }
 }

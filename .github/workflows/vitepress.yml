@@ -1,0 +1,88 @@
+name: vitepress
+
+# Runs the VitePress package's checks on the newest VitePress 1 and the newest VitePress 2, each
+# week. ci.yml tests the versions this repository pins, and a site can install a newer one before the
+# pins move. When this fails, a new VitePress broke the package: GitHub emails whoever last changed
+# the schedule. See "VitePress 1 and 2" in CONTRIBUTING.md.
+on:
+  schedule:
+    - cron: '41 14 * * 1'
+  workflow_dispatch:
+
+# It only checks out the repository and runs builds and tests.
+permissions:
+  contents: read
+
+concurrency:
+  group: vitepress
+  cancel-in-progress: true
+
+# Actions are pinned to commit SHAs, with the version in a comment.
+
+jobs:
+  newest:
+    name: newest VitePress 1 and 2
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: ./.github/actions/setup
+
+      - name: Move to the newest versions, and build
+        id: build
+        run: |
+          pnpm vitepress:update
+          pnpm install --no-frozen-lockfile
+          git diff --stat
+          pnpm build
+
+      # One step per check, each run even if an earlier one failed, so one run reports every failure.
+      - name: Typecheck
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: pnpm --filter @merfolk-js/vitepress-mermaid-kit typecheck
+
+      - name: Unit tests
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: pnpm --filter @merfolk-js/vitepress-mermaid-kit test && pnpm test:scripts
+
+      - name: Packed install
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: pnpm test:packed
+
+      - name: Install Chromium
+        id: chromium
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: pnpm exec playwright install --with-deps --only-shell chromium
+
+      # Every fixture, because Playwright's config starts a server for each. No spec here checks feed
+      # images, so the build skips them.
+      - name: Build fixtures
+        id: fixtures
+        if: ${{ !cancelled() && steps.chromium.outcome == 'success' }}
+        env:
+          MERMAID_KIT_NO_PLAYWRIGHT: '1'
+        run: pnpm build:fixtures
+
+      - name: Build-output tests
+        if: ${{ !cancelled() && steps.fixtures.outcome == 'success' }}
+        run: pnpm test:build-output tests/build-output/vitepress.test.ts
+
+      - name: Browser tests
+        if: ${{ !cancelled() && steps.fixtures.outcome == 'success' }}
+        run: pnpm exec playwright test --project=vitepress --project=vitepress-2
+
+      - name: Dev-server tests
+        if: ${{ !cancelled() && steps.chromium.outcome == 'success' }}
+        run: pnpm test:dev
+
+      - name: Upload traces
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: playwright-traces
+          path: test-results/
+          if-no-files-found: ignore
+          retention-days: 7

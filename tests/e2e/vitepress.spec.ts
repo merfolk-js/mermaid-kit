@@ -1,7 +1,8 @@
 import { neutral } from '@merfolk-js/astro-mermaid-kit/palettes';
+import type { Page } from '@playwright/test';
 import { collectErrors, expect, expectDiagramsRendered, rgb, test } from './helpers.js';
 
-// The VitePress site (`VITEPRESS` in ../build-output/fixtures.ts).
+// The VitePress sites (`VITEPRESS_SITES` in ../build-output/fixtures.ts).
 
 // Vue logs a hydration mismatch as a console error, so this checks for that too.
 for (const route of ['flowchart', 'mustache', 'mindmap', 'elk', 'written-caption']) {
@@ -116,6 +117,29 @@ test('Enlarge opens the lightbox, and the source button shows the highlighted so
   await page.locator('.mermaid-source-toggle').click();
   await expect(source).toBeVisible();
   await expect(source).toContainText('B -->|Yes| C[Ship]');
-  // github-light's keyword colour, from VitePress's own highlighter and stylesheet.
-  await expect(source.getByText('flowchart', { exact: true })).toHaveCSS('color', rgb('#d73a49'));
+  // The keyword's colour in github-light, from VitePress's own highlighter and stylesheet. VitePress 2
+  // darkens it a little.
+  const keyword = source.getByText('flowchart', { exact: true });
+  const shade = (name: string) =>
+    keyword.evaluate((span, property) => span.style.getPropertyValue(property), name);
+  expect(await shade('--shiki-light')).toMatch(/^#(d73a49|c62739)$/i);
+  await expect(keyword).toHaveCSS('color', rgb(await shade('--shiki-light')));
+  const block = source.locator('pre');
+  await expect(block).toHaveCSS('background-color', await codeBackground(page));
+
+  // Then github-dark's.
+  await page.locator('.VPSwitchAppearance').filter({ visible: true }).click();
+  await expect(keyword).toHaveCSS('color', rgb(await shade('--shiki-dark')));
+  await expect(block).toHaveCSS('background-color', await codeBackground(page));
 });
+
+/** The background VitePress gives a code block, as computed. */
+const codeBackground = (page: Page): Promise<string> =>
+  page.evaluate(() => {
+    const block = document.createElement('div');
+    block.className = 'language-js';
+    document.querySelector('.vp-doc > div')!.append(block);
+    const { backgroundColor } = getComputedStyle(block);
+    block.remove();
+    return backgroundColor;
+  });
