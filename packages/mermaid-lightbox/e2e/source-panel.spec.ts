@@ -26,9 +26,8 @@ const PHONE = { width: 390, height: 844 };
 
 const toggle = (page: Page) => page.locator(TOGGLE);
 const panel = (page: Page) => page.getByRole('region', { name: 'Mermaid source' });
-const code = (page: Page) => page.locator(`${PANEL} code`);
-const copyButton = (page: Page) => page.locator('.mermaid-lightbox-source-copy');
-const status = (page: Page) => page.locator('.mermaid-lightbox-source-status');
+const BODY = '.mermaid-lightbox-source-body';
+const code = (page: Page) => page.locator(`${BODY} pre`);
 
 /** An element's box by the layout, unrounded, with its edges and middle. */
 const box = (page: Page, selector: string) =>
@@ -98,11 +97,24 @@ test('focus starts on the close button, and the button is beside it', async ({ p
   const [button, close] = [await box(page, TOGGLE), await box(page, CLOSE)];
   expect(button.top).toBe(close.top);
   expect([button.width, button.height]).toEqual([close.width, close.height]);
-  expect(close.left - button.right).toBeCloseTo(6, 0);
+  expect(close.left - button.right).toBeCloseTo(8, 0);
   await expect(toggle(page)).toHaveCSS(
     'background-color',
     await page.locator(CLOSE).evaluate((el) => getComputedStyle(el).backgroundColor),
   );
+});
+
+test("the button's colors change places while the source shows", async ({ page }) => {
+  await openEnlarged(page);
+  const color = await page
+    .locator('.mermaid-lightbox-panel')
+    .evaluate((el) => getComputedStyle(el).color);
+  await expect(toggle(page)).not.toHaveCSS('background-color', color);
+  await toggle(page).click();
+  await expect(toggle(page)).toHaveCSS('background-color', color);
+  await expect(toggle(page)).not.toHaveCSS('color', color);
+  await toggle(page).click();
+  await expect(toggle(page)).not.toHaveCSS('background-color', color);
 });
 
 for (const zoom of [false, true]) {
@@ -115,16 +127,17 @@ for (const zoom of [false, true]) {
     await expect(code(page)).toHaveText(FLOWCHART, { useInnerText: true });
 
     const [content, source] = [await copyBox(page), await box(page, PANEL)];
-    expect(content.right).toBeLessThanOrEqual(source.left);
-    expect(content.width).toBeLessThan(before.width);
-    expect(source.width).toBe(352);
+    expect(content.left).toBeGreaterThanOrEqual(source.right);
+    expect(content.width).toBeLessThanOrEqual(before.width);
+    expect(source.width).toBe(416);
     const outer = await box(page, '.mermaid-lightbox-panel');
-    expect(outer.right - source.right).toBeCloseTo(16, 0);
-    expect(outer.bottom - source.bottom).toBeCloseTo(16, 0);
-    // Under the buttons, which stay in the corner.
+    // As tall as the dialog, and clear of the buttons, which stay in the other corner.
+    for (const edge of ['left', 'top', 'bottom'] as const) {
+      expect(source[edge]).toBeCloseTo(outer[edge], 0);
+    }
     const after = await box(page, CLOSE);
     expect(outer.right - after.right).toBeCloseTo(8, 0);
-    expect(source.top).toBeGreaterThanOrEqual(after.bottom);
+    expect((await box(page, TOGGLE)).left).toBeGreaterThan(source.right);
     if (zoom) expect(after).toEqual(close);
   });
 }
@@ -133,7 +146,7 @@ test('the source has room beside a diagram much smaller than the screen', async 
   await openEnlarged(page, { source: 'flowchart LR\n  A' });
   await toggle(page).click();
   const [content, source] = [await copyBox(page), await box(page, PANEL)];
-  expect(content.right).toBeLessThanOrEqual(source.left);
+  expect(content.left).toBeGreaterThanOrEqual(source.right);
   expect(source.height).toBeGreaterThan(500);
 });
 
@@ -146,23 +159,25 @@ test('the zoom buttons centre under the content, and still zoom', async ({ page 
   await page.getByRole('button', { name: 'Zoom in' }).click();
   await expect.poll(async () => (await copyBox(page)).width / before.width).toBeCloseTo(1.25, 2);
   // Zoomed past the view, it is still not under the source.
-  expect((await box(page, INNER)).right).toBeLessThanOrEqual((await box(page, PANEL)).left);
+  expect((await box(page, INNER)).left).toBeGreaterThanOrEqual((await box(page, PANEL)).right);
 });
 
 test('on a phone the source covers the content and the zoom buttons', async ({ page }) => {
   await page.setViewportSize(PHONE);
   await openEnlarged(page, { zoom: true });
-  const [content, view] = [await copyBox(page), await box(page, INNER)];
+  const [content, outer] = [await copyBox(page), await box(page, '.mermaid-lightbox-panel')];
   await expect(page.locator(PILL)).toBeVisible();
   await toggle(page).click();
   await expect(panel(page)).toBeVisible();
   await expect(page.locator(PILL)).toBeHidden();
   await expect(page.locator(INNER)).toBeHidden();
   const source = await box(page, PANEL);
-  expect(source.left).toBeLessThanOrEqual(view.left);
-  expect(source.right).toBeGreaterThanOrEqual(view.right);
-  expect(source.top).toBeLessThanOrEqual(view.top);
-  expect(source.bottom).toBeGreaterThanOrEqual(view.bottom);
+  expect([source.left, source.right, source.bottom]).toEqual([
+    outer.left,
+    outer.right,
+    outer.bottom,
+  ]);
+  expect(source.top - (await box(page, CLOSE)).bottom).toBeCloseTo(8, 0);
   // Underneath it stays as it was.
   expect(await copyBox(page)).toEqual(content);
   await toggle(page).click();
@@ -198,11 +213,11 @@ test('zoom does nothing to a diagram that the source covers', async ({ page }) =
 
   await toggle(page).click();
   await expect(panel(page)).toBeVisible();
-  for (const focused of [toggle(page), page.locator(CLOSE), copyButton(page)]) {
+  for (const focused of [toggle(page), page.locator(CLOSE)]) {
     await focused.focus();
     for (const key of ['+', '+', 'ArrowRight']) await page.keyboard.press(key);
   }
-  await pinch(`${PANEL} > pre`);
+  await pinch(BODY);
   await pinch(CLOSE);
   // Enter still presses the focused button.
   await toggle(page).focus();
@@ -226,7 +241,7 @@ test('a plain wheel scrolls source that covers the diagram', async ({ page }) =>
   const comments = Array.from({ length: 80 }, (_, i) => `%% Line ${i}`).join('\n  ');
   await openEnlarged(page, { zoom: true, source: `${FLOWCHART}\n  ${comments}` });
   await toggle(page).click();
-  const pre = page.locator(`${PANEL} > pre`);
+  const pre = page.locator(BODY);
   await pre.hover();
   await page.mouse.wheel(0, 200);
   await expect.poll(() => pre.evaluate((el) => el.scrollTop)).toBeGreaterThan(0);
@@ -249,29 +264,70 @@ test("shows the text of the page's own source block when Mermaid ran first", asy
   await expect(code(page)).toHaveText(FLOWCHART, { useInnerText: true });
 });
 
-test("Copy keeps its shape under a page's rule for every button", async ({ page }) => {
-  const measure = async () => {
-    const { width, height } = await box(page, '.mermaid-lightbox-source-copy');
-    return { width, height };
-  };
-  await page.setViewportSize(PHONE);
-  await openEnlarged(page);
-  await toggle(page).click();
-  const before = await measure();
-  expect(before.height).toBeGreaterThanOrEqual(32);
+test("shows the page's own highlighting, filling the box with its background", async ({ page }) => {
+  await addDiagrams(
+    page,
+    [FLOWCHART],
+    '<pre class="mermaid"></pre><div class="mermaid-source" hidden><div class="hl"><button>Copy</button><pre style="background-color:rgb(1, 2, 3)"></pre></div></div>',
+  );
+  await page.locator('.mermaid-source pre').evaluate((pre, text) => {
+    pre.innerHTML = '<code><b></b></code>';
+    pre.querySelector('b')!.textContent = text;
+  }, FLOWCHART);
+  // As a highlighter's styles do, by what is around the code.
+  // And it gives the code a frame, which wins over source.css where a page loads that in a layer.
   await page.addStyleTag({
     content:
-      'button { width: 100%; height: 5rem; margin: 1rem; padding: 2rem; box-sizing: content-box; line-height: 3; box-shadow: 0 0 9px red; }',
+      '.hl pre b { color: rgb(200, 0, 0); } dialog.mermaid-lightbox section div .hl pre { margin: 9px; padding: 0; border: 5px solid; border-radius: 9px; overflow: auto; }',
   });
-  expect(await measure()).toEqual(before);
-  await expect(copyButton(page)).toHaveCSS('box-shadow', 'none');
+  await enhanceWithSource(page);
+  await page.locator('.mermaid-enlarge').click();
+  await toggle(page).click();
+  await expect(page.locator(`${BODY} b`)).toHaveCSS('color', 'rgb(200, 0, 0)');
+  await expect(page.locator(`${BODY} button`)).toHaveCount(0);
+  await expect(code(page)).toHaveCSS('background-color', 'rgb(1, 2, 3)');
+  const [pre, body] = [await box(page, `${BODY} pre`), await box(page, BODY)];
+  expect(pre.width).toBeCloseTo(body.width, 0);
+  expect(pre.height).toBeCloseTo(body.height, 0);
+  await expect(code(page)).toHaveCSS('border-top-width', '0px');
+  await expect(code(page)).toHaveCSS('padding-left', '14px');
+});
+
+test("the page's custom properties style the box", async ({ page }) => {
+  await page.addStyleTag({
+    content: `:root {
+      --mermaid-lightbox-source-bg: rgb(1, 1, 1);
+      --mermaid-lightbox-source-text: rgb(2, 2, 2);
+      --mermaid-lightbox-source-border: rgb(3, 3, 3);
+      --mermaid-lightbox-source-border-width: 3px;
+      --mermaid-lightbox-source-font: 20px/2 serif;
+      --mermaid-lightbox-source-padding: 7px;
+      --mermaid-lightbox-source-width: 400px;
+    }`,
+  });
+  await openEnlarged(page, { zoom: true });
+  const close = await box(page, CLOSE);
+  await toggle(page).click();
+  const css = {
+    'background-color': 'rgb(1, 1, 1)',
+    'border-right-color': 'rgb(3, 3, 3)',
+    'border-right-width': '3px',
+    width: '400px',
+  };
+  for (const [name, value] of Object.entries(css)) await expect(panel(page)).toHaveCSS(name, value);
+  await expect(code(page)).toHaveCSS('color', 'rgb(2, 2, 2)');
+  await expect(code(page)).toHaveCSS('font-size', '20px');
+  await expect(code(page)).toHaveCSS('padding-top', '7px');
+  // The rest makes room for the width it has.
+  expect((await copyBox(page)).left).toBeGreaterThanOrEqual((await box(page, PANEL)).right);
+  expect(await box(page, CLOSE)).toEqual(close);
 });
 
 test('a resize while it is open changes the layout at 56rem', async ({ page }) => {
   // Free to shrink, so that only the width of the panel decides.
   await openEnlarged(page, { zoom: true, minScale: 0.1 });
   await toggle(page).click();
-  const beside = async () => (await box(page, INNER)).right <= (await box(page, PANEL)).left;
+  const beside = async () => (await box(page, INNER)).left >= (await box(page, PANEL)).right;
   expect(await beside()).toBe(true);
   // The dialog's padding is 24px a side, and 56rem is 896px.
   await page.setViewportSize({ width: 943, height: 720 });
@@ -285,35 +341,43 @@ test('a resize while it is open changes the layout at 56rem', async ({ page }) =
   await expect.poll(async () => (await copyBox(page)).width).toBeLessThan(covered);
 });
 
-test('the source covers a diagram that would be cut off beside it', async ({ page }) => {
-  // At one size only, so that its width is known.
-  await openEnlarged(page, { minScale: 1, maxScale: 1 });
-  const natural = Math.ceil((await copyBox(page)).width);
-  const clipped = () => page.locator(INNER).evaluate((el) => el.scrollWidth > el.clientWidth + 1);
-  // The dialog's padding and the panel's take 80px. Whole on its own here, and too
-  // wide for what the source would leave, which is 400px less.
-  await page.setViewportSize({ width: Math.max(944, natural + 80 + 200), height: 720 });
-  expect(await clipped()).toBe(false);
+for (const zoom of [false, true]) {
+  test(`a wide diagram shrinks to fit beside its source, zoom ${zoom}`, async ({ page }) => {
+    await openEnlarged(page, { zoom, minScale: 1, maxScale: 1 });
+    const before = await copyBox(page);
+    const clipped = () => page.locator(INNER).evaluate((el) => el.scrollWidth > el.clientWidth + 1);
+    // The dialog's padding and the panel's take 80px. Whole on its own here, and too
+    // wide at its smallest scale for what the source leaves, which is 400px less.
+    await page.setViewportSize({
+      width: Math.max(944, Math.ceil(before.width) + 280),
+      height: 720,
+    });
+    expect(await clipped()).toBe(false);
+    await toggle(page).click();
+    await expect(dialog(page)).toHaveClass(/mermaid-lightbox-source-beside/);
+    expect(await clipped()).toBe(false);
+    expect((await copyBox(page)).width).toBeLessThan(before.width);
+    // And back to the size it had.
+    await toggle(page).click();
+    await expect.poll(async () => (await copyBox(page)).width).toBeCloseTo(before.width, 0);
+  });
+}
+
+test('a diagram far too wide stays beside its source, and scrolls', async ({ page }) => {
+  await openEnlarged(page, { source: WIDE_FLOWCHART, minScale: 2 });
   await toggle(page).click();
-  await expect(dialog(page)).toHaveClass(/mermaid-lightbox-source-open/);
-  await expect(dialog(page)).not.toHaveClass(/mermaid-lightbox-source-beside/);
-  expect(await clipped()).toBe(false);
-  // With room for both it goes beside, and the diagram is whole there too.
-  await page.setViewportSize({ width: natural + 80 + 440, height: 720 });
   await expect(dialog(page)).toHaveClass(/mermaid-lightbox-source-beside/);
-  expect(await clipped()).toBe(false);
-  // And back over it when the room goes.
-  await page.setViewportSize({ width: Math.max(944, natural + 80 + 200), height: 720 });
-  await expect(dialog(page)).not.toHaveClass(/mermaid-lightbox-source-beside/);
+  expect(await page.locator(INNER).evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(true);
+  expect((await box(page, INNER)).left).toBeGreaterThanOrEqual((await box(page, PANEL)).right);
 });
 
-test('Tab goes from the buttons to Copy and the source', async ({ page }) => {
+test('Tab goes from the buttons to the source', async ({ page }) => {
   await openEnlarged(page);
   await toggle(page).focus();
   await page.keyboard.press('Enter');
   await expect(panel(page)).toBeVisible();
-  const pre = page.locator(`${PANEL} > pre`);
-  for (const next of [page.locator(CLOSE), copyButton(page), pre]) {
+  const pre = page.locator(BODY);
+  for (const next of [page.locator(CLOSE), pre]) {
     await page.keyboard.press('Tab');
     await expect(next).toBeFocused();
   }
@@ -327,7 +391,7 @@ test('keys pressed in the source scroll it, and leave a zoomed diagram alone', a
   await openEnlarged(page, { zoom: true, source: `${WIDE_FLOWCHART}\n  ${comments}` });
   await page.getByRole('button', { name: 'Zoom in' }).click();
   await toggle(page).click();
-  const pre = page.locator(`${PANEL} > pre`);
+  const pre = page.locator(BODY);
   await pre.focus();
   const content = await copyBox(page);
   // Pressed until it scrolls, as WebKit ignores the first press after the focus moves.
@@ -346,55 +410,33 @@ test('keys pressed in the source scroll it, and leave a zoomed diagram alone', a
   expect(await copyBox(page)).toEqual(content);
 });
 
-test('Copy puts the source on the clipboard', async ({ page, context, browserName }) => {
-  test.skip(browserName !== 'chromium', 'only Chromium lets a test read the clipboard');
-  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
-  await openEnlarged(page);
-  await toggle(page).click();
-  await copyButton(page).click();
-  // Together, as both say it for only a moment.
-  await expect
-    .poll(() =>
-      page
-        .locator(PANEL)
-        .evaluate((el) =>
-          ['copy', 'status'].map(
-            (part) => el.querySelector(`.mermaid-lightbox-source-${part}`)!.textContent,
-          ),
-        ),
-    )
-    .toEqual(['Copied', 'Copied']);
-  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(FLOWCHART);
-  await expect(copyButton(page)).toHaveText('Copy');
-});
-
-test('Copy selects the source when the browser refuses to copy', async ({ page }) => {
-  await openEnlarged(page, { zoom: true });
-  await page.evaluate(() => {
-    navigator.clipboard.writeText = () => Promise.reject(new DOMException('', 'NotAllowedError'));
+for (const [edge, x] of [
+  ['over', WIDE.width - 5],
+  ['back past', 5],
+] as const) {
+  test(`a selection dragged ${edge} the dialog's edge is kept, and the dialog stays open`, async ({
+    page,
+    browserName,
+  }) => {
+    await openEnlarged(page, { zoom: true });
+    await toggle(page).click();
+    const start = await box(page, `${BODY} pre`);
+    await page.mouse.move(start.left + 20, start.top + 20);
+    await page.mouse.down();
+    // In steps, as a hand moves it: each one inside the source moves the selection's end.
+    await page.mouse.move(start.left + 60, start.top + 60, { steps: 5 });
+    await page.mouse.move(x, start.top + 65, { steps: 20 });
+    await page.mouse.up();
+    const selected = await page.evaluate(() => getSelection()!.toString());
+    // Firefox looks past the source, which is out of the layout, and ends this one at its start.
+    if (browserName === 'firefox' && x === 5) expect(selected).not.toBe('');
+    else expect(selected).toContain('Cache?');
+    await expect(dialog(page)).toBeVisible();
+    // A click there still closes it.
+    await page.mouse.click(x, 300);
+    await expect(dialog(page)).toBeHidden();
   });
-  await toggle(page).click();
-  await copyButton(page).click();
-  await expect(status(page)).toHaveText(/^Press (Ctrl\+C|⌘C) to copy$/);
-  await expect(status(page)).toHaveCSS('clip-path', 'none');
-  expect(await page.evaluate(() => getSelection()!.toString())).toBe(FLOWCHART);
-});
-
-test('selecting the source out past the panel does not close the dialog', async ({ page }) => {
-  await openEnlarged(page, { zoom: true });
-  await toggle(page).click();
-  const start = await box(page, `${PANEL} code`);
-  await page.mouse.move(start.left + 5, start.top + 5);
-  await page.mouse.down();
-  await page.mouse.move(start.left + 60, start.top + 40);
-  await page.mouse.move(WIDE.width - 5, start.top + 60);
-  await page.mouse.up();
-  expect(await page.evaluate(() => getSelection()!.toString())).not.toBe('');
-  await expect(dialog(page)).toBeVisible();
-  // A click there still closes it.
-  await page.mouse.click(WIDE.width - 5, 300);
-  await expect(dialog(page)).toBeHidden();
-});
+}
 
 test('every opening starts with the source closed', async ({ page }) => {
   await openEnlarged(page, { zoom: true });
@@ -412,16 +454,16 @@ test('a page that reads right to left mirrors it', async ({ page }) => {
   await page.evaluate(() => (document.documentElement.dir = 'rtl'));
   await openEnlarged(page, { zoom: true });
   const [button, close] = [await box(page, TOGGLE), await box(page, CLOSE)];
-  expect(button.left - close.right).toBeCloseTo(6, 0);
+  expect(button.left - close.right).toBeCloseTo(8, 0);
   await toggle(page).click();
   const [content, source] = [await copyBox(page), await box(page, PANEL)];
-  expect(source.right).toBeLessThanOrEqual(content.left);
+  expect(source.left).toBeGreaterThanOrEqual(content.right);
   expect(Math.abs((await box(page, PILL)).middle - content.middle)).toBeLessThan(1);
   expect(await box(page, CLOSE)).toEqual(close);
-  await expect(page.locator(`${PANEL} > pre`)).toHaveCSS('direction', 'ltr');
+  await expect(page.locator(BODY)).toHaveCSS('direction', 'ltr');
 });
 
-test('forced colours draw an edge around the button, Copy and the panel', async ({
+test('forced colours draw an edge around the button and the panel', async ({
   page,
   browserName,
 }) => {
@@ -429,8 +471,8 @@ test('forced colours draw an edge around the button, Copy and the panel', async 
   await page.emulateMedia({ forcedColors: 'active' });
   await openEnlarged(page);
   await toggle(page).click();
-  for (const element of [toggle(page), copyButton(page), panel(page)]) {
-    await expect(element).toHaveCSS('border-top-width', '1px');
-    await expect(element).toHaveCSS('border-top-style', 'solid');
+  for (const element of [toggle(page), panel(page)]) {
+    await expect(element).toHaveCSS('border-right-width', '1px');
+    await expect(element).toHaveCSS('border-right-style', 'solid');
   }
 });

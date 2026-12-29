@@ -337,13 +337,17 @@ describe('the assets', () => {
     expect(css).not.toMatch(/\.mermaid-(?:lightbox|enlarge|source)/);
   }, 30_000);
 
-  it('leave the zoom styles out with zoom: false', async () => {
+  it('leave out the styles of zoom and the source panel when they are off', async () => {
     const css = async (options: EleventyKitOptions, site: string) => {
       await eleventy({ options }, site).write();
       return readFileSync(join(root, site, '_mermaid-kit/styles.css'), 'utf8');
     };
-    expect(await css({}, 'zoom')).toContain('.mermaid-lightbox-zoom {');
-    expect(await css({ zoom: false }, 'no-zoom')).not.toContain('.mermaid-lightbox-zoom');
+    expect(await css({}, 'zoom')).toContain('.mermaid-lightbox-zoom > button');
+    expect(await css({ zoom: false }, 'no-zoom')).not.toContain('.mermaid-lightbox-zoom > button');
+    expect(await css({}, 'panel')).toContain('.mermaid-lightbox-source-panel {');
+    expect(await css({ sourcePanel: false }, 'no-panel')).not.toContain(
+      '.mermaid-lightbox-source-',
+    );
   }, 30_000);
 
   it('replace the chunks of an earlier version, and leave files of the site', async () => {

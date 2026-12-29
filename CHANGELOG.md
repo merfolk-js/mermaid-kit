@@ -5,10 +5,46 @@ release may change options or markup.
 
 ## Unreleased
 
+## 0.12.0
+
+`@merfolk-js/mermaid-kit`, the core, is 0.4.0 in this release.
+
+### Added
+
+- The enlarged view can show the diagram's source: a `</>` button in the dialog opens it beside the diagram,
+  or over it on a narrow screen, highlighted as it is on the page. On by default. `sourcePanel: false` turns it off, and
+  then no page loads its code or styles. It is separate from `sourceView`, the source on the page: either
+  can be off without the other. **A site with `sourceView: false` now has the source in the dialog; add
+  `sourcePanel: false` to keep it out.** See "sourcePanel" on the docs site's Options page.
+- Custom properties style that panel to match a site: `--mermaid-lightbox-source-bg`, `-text`, `-border`,
+  `-border-width`, `-font`, `-padding` and `-width`.
+- `<MermaidDiagram sourcePanel={false}>` leaves the source out of one diagram's enlarged view. A diagram with
+  `sourceView={false}` needs it too, to show its source nowhere.
+- `styles-no-source-panel.css` and `styles-no-zoom-no-source-panel.css`, from
+  `@merfolk-js/astro-mermaid-kit` and `@merfolk-js/mermaid-kit`, for a site that imports the stylesheet
+  itself and turns the panel off. `resolveAssets()` returns the name of the one to load as `stylesheet`.
+- `@merfolk-js/astro-mermaid-kit/lightbox/source`, and the same from `@merfolk-js/mermaid-kit`, exports
+  `sourcePanel()`, to pass to `enhanceMermaid()`. Its styles are in `styles.css`.
+- `enhanceMermaid()` has an `openScale` option: the largest scale a diagram opens at, 1.25 by default.
+
 ### Changed
 
+- **A diagram opens in the dialog at a readable size, not at the size of the screen**: up to 1.25 times its
+  own size, which makes Mermaid's 16px labels 20px. Before, a simple diagram on a large screen opened at up
+  to twice its size. The Fit button still fills the dialog, up to `maxScale`. A double-click goes back to
+  the size the diagram opened at. If you call `enhanceMermaid()` yourself, `openScale: 2` brings back the
+  old size.
+- A diagram larger than the view runs under the buttons to the dialog's edges, where it used to stop short
+  of them. The fade that shows there is more is 1rem, not 3rem. Together these took a third of a phone's
+  width.
 - Editors show a description for every option and type the packages export. `sourceView`, `validate`,
   `feed` and `autoRegister` had none, nor did most types of `/lightbox` and `/palettes`.
+
+### Fixed
+
+- A click that opens the dialog no longer leaves a focus ring on its close button, or opens a page's own
+  tooltip for it. Focus still goes there, and still shows when a key opened the dialog. Browsers did this for
+  a click on the diagram itself, and Safari for the Enlarge button too.
 
 ## 0.11.0
 

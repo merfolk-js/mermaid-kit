@@ -47,7 +47,7 @@ export interface MermaidKitOptions {
    */
   lightbox?: boolean;
   /**
-   * Whether the lightbox's buttons (Enlarge, source, close and zoom) show their names in the browser's
+   * Whether the lightbox's buttons (Enlarge, source, close, zoom and the source panel's) show their names in the browser's
    * own tooltips, from `title`. Default `true`. With `false` they have no `title`, for a site that
    * shows tooltips of its own; each button keeps its `aria-label`.
    */
@@ -60,9 +60,17 @@ export interface MermaidKitOptions {
    */
   zoom?: boolean;
   /**
-   * What highlights the diagram source behind the lightbox's `</>` button. `'auto'` (the default)
-   * uses what highlights the site's code blocks. `false` leaves the source view out, and so does
-   * `lightbox: false`.
+   * Whether the lightbox's dialog can show the diagram's source: a `</>` button there opens a panel
+   * with the source, highlighted as `sourceView` has it on the page, or as plain text with that off.
+   * Default `true`. With `false`, no page loads any of its code, and the stylesheet a framework
+   * package adds is one without its rules (`styles-no-source-panel.css`). Always off with
+   * `lightbox: false`. `sourceView` is the source on the page, and each can be off without the other.
+   */
+  sourcePanel?: boolean;
+  /**
+   * What highlights the diagram source that the `</>` button beside Enlarge shows on the page.
+   * `'auto'` (the default) uses what highlights the site's code blocks. `false` leaves that button
+   * and source out, and so does `lightbox: false`. `sourcePanel` is the source in the dialog.
    */
   sourceView?: 'auto' | 'shiki' | 'expressive-code' | false;
   /** Extra class names for the figure and the caption, e.g. `not-prose`. */
@@ -160,9 +168,11 @@ export interface ResolvedOptions {
   tooltips: boolean;
   /** Never `true` without the lightbox. */
   zoom: boolean;
+  /** Never `true` without the lightbox. */
+  sourcePanel: boolean;
   /**
-   * What highlights the source behind the lightbox's `</>` button. `'plain'` is text without
-   * highlighting. `false` leaves the source view out.
+   * What highlights the source that a `</>` button shows on the page. `'plain'` is text without
+   * highlighting. `false` leaves that source out.
    */
   sourceView: 'shiki' | 'expressive-code' | 'plain' | false;
   /** Extra class names for every figure and caption. */
@@ -270,6 +280,7 @@ export function resolveOptions(user: MermaidKitOptions, env: SiteEnv = {}): Reso
     lightbox,
     tooltips: resolveBoolean('tooltips', user.tooltips, true),
     zoom: resolveBoolean('zoom', user.zoom, true) && lightbox,
+    sourcePanel: resolveBoolean('sourcePanel', user.sourcePanel, true) && lightbox,
     // The source view is shown only by the lightbox's </> button, so without the lightbox
     // nothing could show it.
     sourceView: lightbox ? resolveSourceView(user.sourceView, env.highlighter ?? 'shiki') : false,
@@ -371,8 +382,9 @@ export function clientConfig(o: ResolvedOptions): ClientConfig {
     lightbox: o.lightbox,
     // Only when they are off, so a site that sets nothing sends the same config as before.
     ...(o.tooltips ? {} : { tooltips: false as const }),
-    // The same for zoom, which without the lightbox is off anyway.
+    // The same for these two, which without the lightbox are off anyway.
     ...(o.lightbox && !o.zoom ? { zoom: false as const } : {}),
+    ...(o.lightbox && !o.sourcePanel ? { sourcePanel: false as const } : {}),
     light: mermaidInitConfig(o, 'light'),
     dark: mermaidInitConfig(o, 'dark'),
     // Only with Mermaid's own look, so every other site sends the same config as before.
@@ -397,4 +409,14 @@ export function resolveMermaidConfig(options: MermaidKitOptions, mode: Mode): Me
   // Typed from the `mermaid` peer with a type-only import, which compiles away. The object is
   // the kit's pinned settings with `mermaidConfig` merged over them, so it is Mermaid's config.
   return mermaidInitConfig(resolveOptions(options), mode) as MermaidConfig;
+}
+
+/** The file name of the stylesheet with the rules these settings need, and no others. */
+export function stylesheetFor(
+  config: Pick<ClientConfig, 'lightbox' | 'zoom' | 'sourcePanel'>,
+): string {
+  if (!config.lightbox) return 'styles-no-lightbox.css';
+  const zoom = config.zoom === false ? '-no-zoom' : '';
+  const sourcePanel = config.sourcePanel === false ? '-no-source-panel' : '';
+  return `styles${zoom}${sourcePanel}.css`;
 }

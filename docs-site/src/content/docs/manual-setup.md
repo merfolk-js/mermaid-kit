@@ -60,4 +60,5 @@ The stylesheet is also exported as `@merfolk-js/astro-mermaid-kit/styles.css`, f
 themselves. `@merfolk-js/astro-mermaid-kit/styles-no-zoom.css` is the same without the zoom rules, for sites
 with `zoom: false`, and without all the lightbox's rules it is
 `@merfolk-js/astro-mermaid-kit/styles-no-lightbox.css`,
-for sites with `lightbox: false`. See [Where the assets go](../components/#where-the-assets-go).
+for sites with `lightbox: false`. For `sourcePanel: false` it is `styles-no-source-panel.css`, or
+`styles-no-zoom-no-source-panel.css` with zoom off too. See [Where the assets go](../components/#where-the-assets-go).

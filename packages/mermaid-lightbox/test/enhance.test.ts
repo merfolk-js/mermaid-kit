@@ -925,7 +925,7 @@ describe('enhanceMermaid: zoom', () => {
       Parameters<ReturnType<LightboxZoom>>,
     ];
     expect(shown.natural).toEqual({ width: 100, height: 50 });
-    expect(shown.limits).toEqual({ min: 0.75, max: 2 });
+    expect(shown.limits).toEqual({ min: 0.75, max: 2, open: 1.25 });
     expect(shown.node).toBe(inner().querySelector('svg'));
     expect(available).toEqual({ width: expect.any(Number), height: expect.any(Number) });
     // The smallest, as there is no layout here to give it space.

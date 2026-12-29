@@ -159,9 +159,8 @@ export function zoom(options: ZoomOptions = {}): LightboxZoom {
     // screen; `goal` is the one being glided to, and the same when nothing glides.
     let shown: LightboxShown | null = null;
     let range: ZoomRange | null = null;
-    // The scale the core works out, and the height that the buttons then take.
+    // The scale the core works out.
     let coreScale = 0;
-    let space = 0;
     let scale = 0;
     let goal = 0;
     let zoomed = false;
@@ -341,10 +340,23 @@ export function zoom(options: ZoomOptions = {}): LightboxZoom {
       pulseTimer = view.setTimeout(endPulse, PULSE_EVERY);
     };
 
-    /** Client (x, y), or the middle of the view above the buttons for whichever isn't given. */
+    /** The space that the view keeps at the ends of the content, clear of the buttons. */
+    const spaceAtEnds = () => {
+      const style = view.getComputedStyle(inner);
+      const [top, bottom, left, right] = [
+        style.paddingTop,
+        style.paddingBottom,
+        style.paddingLeft,
+        style.paddingRight,
+      ].map((value) => parseFloat(value) || 0) as [number, number, number, number];
+      return { top, across: left + right, down: top + bottom };
+    };
+
+    /** Client (x, y), or the middle of what is clear of the buttons for whichever isn't given. */
     const viewPoint = (x?: number, y?: number) => {
       const box = inner.getBoundingClientRect();
-      return { x: x ?? box.left + box.width / 2, y: y ?? box.top + (box.height - space) / 2 };
+      const { top, down } = spaceAtEnds();
+      return { x: x ?? box.left + box.width / 2, y: y ?? box.top + top + (box.height - down) / 2 };
     };
 
     /** The point of the content at client (x, y); null when it has no layout. */
@@ -369,8 +381,9 @@ export function zoom(options: ZoomOptions = {}): LightboxZoom {
       if (factor !== 1) style.setProperty('zoom', `${factor}`);
       // Small text is wider than its share, so a table could end up past the
       // edge of a view it should fit. Each try gets closer.
-      const mostWidth = Math.max(natural.width * scale, inner.clientWidth);
-      const mostHeight = Math.max(natural.height * scale, inner.clientHeight - space);
+      const { across, down } = spaceAtEnds();
+      const mostWidth = Math.max(natural.width * scale, inner.clientWidth - across);
+      const mostHeight = Math.max(natural.height * scale, inner.clientHeight - down);
       let last = '';
       for (let tries = 0; factor < 1 && tries < 4; tries++) {
         const { width, height } = node.getBoundingClientRect();
@@ -710,7 +723,7 @@ export function zoom(options: ZoomOptions = {}): LightboxZoom {
       range = scalable ? zoomRange(natural, available, limits, opening, cap) : null;
       showButtons();
       if (canZoomNow()) {
-        space = buttonsHeight();
+        const space = buttonsHeight();
         inner.style.setProperty(SPACE_PROPERTY, `${space}px`);
         const clear = { width: available.width, height: available.height - space };
         opening = openingScale(natural, clear, limits, given);

@@ -4,16 +4,16 @@ An Enlarge button and a modal dialog for [Mermaid](https://mermaid.js.org/) diag
 
 - **No duplicate IDs.** Mermaid scopes each diagram's CSS and arrowheads to IDs, so a plain copy of the SVG breaks the page's ID uniqueness. The enlarged copy gets its own IDs, and every reference to them is rewritten.
 - **A real dialog.** A native `<dialog>` opened with `showModal()`: focus stays inside, the page behind is inert, Escape closes it and focus returns to the button.
-- **Readable sizes.** The copy is fitted to the dialog between 0.75× and 2× its natural size. A diagram that would need to be smaller scrolls instead, and on phones the dialog is full-screen.
+- **Readable sizes.** The copy opens at up to 1.25× its natural size, which makes Mermaid's 16px labels 20px, or smaller if that is what fits. A diagram that would need to be under 0.75× scrolls instead, and on phones the dialog is full-screen.
 - **The source, one click away.** A second button shows the Mermaid source under the diagram, for pages that teach as well as show.
 - **Images and anything else, if you want them.** `enhanceImages()` gives photos and screenshots the same button and dialog, and `enhanceLightbox()` does it for any element you select, such as wide tables. Both are off unless you call them.
 - **Zoom, if you want it.** `zoom()` adds pinch, drag, double-click and three buttons to the enlarged view. A page that doesn't import it downloads none of it. See [Zoom](#zoom).
-- **The source in the enlarged view, if you want it.** `sourcePanel()` shows it beside the diagram, with a Copy button. It is an add-on like zoom. See [Source in the enlarged view](#source-in-the-enlarged-view).
-- **Small.** About 5.6 KB of JavaScript and 3.6 KB of CSS, gzipped, with everything but the two add-ons; a bundler drops `enhanceImages()` and `enhanceLightbox()` if you don’t import them. Zoom adds about 3.8 KB of JavaScript and 2.4 KB of CSS, and the source panel 1.4 KB and 1.9 KB. No dependencies.
+- **The source in the enlarged view, if you want it.** `sourcePanel()` shows it beside the diagram, highlighted if the page has it highlighted. It is an add-on like zoom. See [Source in the enlarged view](#source-in-the-enlarged-view).
+- **Small.** About 5.6 KB of JavaScript and 3.6 KB of CSS, gzipped, with everything but the two add-ons; a bundler drops `enhanceImages()` and `enhanceLightbox()` if you don’t import them. Zoom adds about 3.8 KB of JavaScript and 2.5 KB of CSS, and the source panel 1.4 KB and 2.6 KB. No dependencies.
 
 **[Try the demo](https://merfolk-mermaid-lightbox.jasonworden.com/)** or read [the post that introduces it](https://jasonworden.com/blog/introducing-mermaid-lightbox/).
 
-> **Status:** part of [mermaid-kit](https://github.com/merfolk-js/mermaid-kit), and no longer published on its own. [`@merfolk-js/mermaid-kit`](https://github.com/merfolk-js/mermaid-kit/tree/main/packages/mermaid-kit) ships a copy of it and exports `enhanceMermaid()`, `enhanceImages()` and `enhanceLightbox()` from `/lightbox`. The kit has zoom too, as its `zoom` option and from `/lightbox/zoom`, but not the source panel.
+> **Status:** part of [mermaid-kit](https://github.com/merfolk-js/mermaid-kit), and no longer published on its own. [`@merfolk-js/mermaid-kit`](https://github.com/merfolk-js/mermaid-kit/tree/main/packages/mermaid-kit) ships a copy of it and exports `enhanceMermaid()`, `enhanceImages()` and `enhanceLightbox()` from `/lightbox`. The kit has both add-ons too, as its `zoom` and `sourcePanel` options and from `/lightbox/zoom` and `/lightbox/source`.
 
 ## Install
 
@@ -58,7 +58,8 @@ Call `enhanceMermaid()` once, before or after Mermaid runs. It watches the page,
 | `openOnDiagramClick` | `true`       | Clicking the diagram opens the dialog too, except on a link inside it.                                                                                                                                                                                                                  |
 | `observe`            | `true`       | Watch the page with a `MutationObserver`. With `false`, call `refresh()` yourself.                                                                                                                                                                                                      |
 | `minScale`           | `0.75`       | Smallest scale a diagram is shown at. Below it the diagram scrolls.                                                                                                                                                                                                                     |
-| `maxScale`           | `2`          | Largest scale a diagram is shown at.                                                                                                                                                                                                                                                    |
+| `openScale`          | `1.25`       | Largest scale a diagram opens at, however much space there is. Mermaid draws labels at 16px, so the default opens them at up to 20px. Give it `maxScale`'s value to fill the space.                                                                                                     |
+| `maxScale`           | `2`          | Largest scale a diagram is fitted to the space at: when it opens, up to `openScale`, and with zoom's Fit button.                                                                                                                                                                        |
 | `source`             | `true`       | Give each diagram a button that shows its Mermaid source. See [Source](#source).                                                                                                                                                                                                        |
 | `labels`             | `{}`         | Extra diagram names, keyed by the SVG's `aria-roledescription`.                                                                                                                                                                                                                         |
 | `text`               | English      | `enlarge(label)`, `enlarged(label)`, `close` and `source(label)`: the accessible names, for translation.                                                                                                                                                                                |
@@ -99,30 +100,30 @@ Without a bundler:
 
 `enhanceImages()` and `enhanceLightbox()` take the same `zoom` option. A page that doesn't import `zoom()` gets none of it: no code, styles, buttons or listeners.
 
-| Input                                     | What it does                                                         |
-| ----------------------------------------- | -------------------------------------------------------------------- |
-| Pinch on a trackpad, or Ctrl or ⌘ + wheel | Zooms at the pointer, anywhere on the dialog.                        |
-| Pinch with two fingers on the content     | Zooms, keeping the point between the fingers in place.               |
-| Double-click or double-tap                | Above fit, goes back to fit. Otherwise zooms in on that spot.        |
-| Zoom in and zoom out buttons              | One step of ×1.25.                                                   |
-| Fit button                                | Brings all of the content into view, above the buttons.              |
-| `+` or `=`, `-`, `0`                      | Zoom in, zoom out, fit.                                              |
-| Arrows, Page Up, Page Down, Home, End     | Scroll the content, when there is more of it than fits.              |
-| Plain wheel, two-finger swipe             | Scrolls, as without zoom. It never zooms.                            |
-| Drag with the mouse, one finger on touch  | Moves the content. A drag doesn't follow a link or close the dialog. |
-| Scrollbars                                | Scroll, as without zoom.                                             |
+| Input                                     | What it does                                                                                         |
+| ----------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| Pinch on a trackpad, or Ctrl or ⌘ + wheel | Zooms at the pointer, anywhere on the dialog.                                                        |
+| Pinch with two fingers on the content     | Zooms, keeping the point between the fingers in place.                                               |
+| Double-click or double-tap                | Goes back to the size it opened at, or to fit if that is smaller. From there, zooms in on that spot. |
+| Zoom in and zoom out buttons              | One step of ×1.25.                                                                                   |
+| Fit button                                | Brings all of the content into view, above the buttons.                                              |
+| `+` or `=`, `-`, `0`                      | Zoom in, zoom out, fit.                                                                              |
+| Arrows, Page Up, Page Down, Home, End     | Scroll the content, when there is more of it than fits.                                              |
+| Plain wheel, two-finger swipe             | Scrolls, as without zoom. It never zooms.                                                            |
+| Drag with the mouse, one finger on touch  | Moves the content. A drag doesn't follow a link or close the dialog.                                 |
+| Scrollbars                                | Scroll, as without zoom.                                                                             |
 
 These keys do nothing while Ctrl, ⌘ or Alt is held, so the browser's own shortcuts still work, or while you type in an `input`, `textarea`, `select` or editable element inside the enlarged content.
 
 **With zoom on, dragging moves the content, so text in the enlarged view can't be selected.** A click that doesn't drag still follows a link.
 
-The diagram opens at the same size as without zoom, or smaller if it takes that to clear the buttons; `minScale` and `maxScale` still limit it. Fit is the size at which all of it is in view above the buttons, no larger than `maxScale`. You can zoom out as far as fit, or as far as `minScale` if that is smaller and above 0, and in as far as `max`. Zoom never takes an `<img>` past its natural size, or past the size it opened at if that is larger, as it would blur.
+The diagram opens at the same size as without zoom, or smaller if it takes that to clear the buttons; `minScale`, `openScale` and `maxScale` still limit it. Fit is the size at which all of it is in view above the buttons, no larger than `maxScale` or `max`. On a large screen that is often larger than the size it opens at. You can zoom out as far as fit, or as far as `minScale` if that is smaller and above 0, and in as far as `max`. Zoom never takes an `<img>` past its natural size, or past the size it opened at if that is larger, as it would blur.
 
 Images found with `enhanceLightbox({ selector: "img" })` open at the size they have on the page and stop there, so use [`enhanceImages()`](#images) for images that should zoom.
 
 The buttons sit in a pill at the bottom of the panel, which fills the dialog. Each shows its name above it on hover and keyboard focus. A button with nothing left to do is dimmed. When there is nothing to zoom, as with a small image, there are no buttons and the dialog looks as it does without zoom. HTML content (anything that isn't an `<svg>`, `<img>`, `<canvas>` or `<video>`) zooms in Chrome 128+, Firefox 126+ and Safari 26.4+; in older browsers it opens as it does without zoom.
 
-There are no instructions on screen. Edges with more beyond them fade out, except where scrollbars take up space and show that already. A diagram that opens larger than the view slides a little and back, once. A plain wheel over content with nothing to scroll that way makes the buttons pulse. With reduced motion nothing slides or glides, and the pulse is a ring that fades.
+There are no instructions on screen. A diagram larger than the view runs under the buttons to the dialog's edges, and fades over the last `1rem` where there is more of it, except where scrollbars take up space and show that already. A diagram that opens larger than the view slides a little and back, once. A plain wheel over content with nothing to scroll that way makes the buttons pulse. With reduced motion nothing slides or glides, and the pulse is a ring that fades.
 
 `zoom()` takes four options:
 
@@ -167,13 +168,11 @@ Without a bundler:
 </script>
 ```
 
-It works with or without `zoom`; to have both, pass both. Only `enhanceMermaid()` takes it, as an image or a table has no Mermaid source. It adds about 1.4 KB of JavaScript and 1.9 KB of CSS, gzipped.
+It works with or without `zoom`; to have both, pass both. Only `enhanceMermaid()` takes it, as an image or a table has no Mermaid source. It adds about 1.4 KB of JavaScript and 2.6 KB of CSS, gzipped.
 
-A `</>` button beside the close button shows and hides the source. Where the dialog's panel is at least 56rem wide, the source opens beside the diagram, which shrinks to fit the space that is left. A diagram only gets so small, so if it would be cut off there, the source opens over it instead. On a narrower one, such as on a phone, it covers the diagram until you hide it. Every opening starts with the source hidden.
+A `</>` button beside the close button shows and hides the source. Where the dialog's panel is at least 56rem wide, the source opens on the left of the diagram, which shrinks to fit the space that is left. A wide diagram can go below `minScale` for that, to half of it, and scrolls if it is wider still. On a narrower panel, such as on a phone, the source covers the diagram until you hide it. Every opening starts with the source hidden.
 
-The Copy button copies the source. Where the browser won't let it, as on a page without HTTPS, it selects the source instead and says which keys to press.
-
-The source is the same text as the [source button](#source) on the page shows, found in the same way, and a diagram whose source isn't known gets no button here either. If the page has [its own source block](#your-own-source-block), this panel still shows plain text: the source the library read or the page named, or else the text of that block, or of the first `<pre>` in it. The two buttons turn off separately:
+The source is the same text as the [source button](#source) on the page shows, found in the same way, and a diagram whose source isn't known gets no button here either. If the page has [its own source block](#your-own-source-block), this panel shows a copy of the first `<pre>` in it, with its highlighting. The copy keeps the elements around that `<pre>`, as a highlighter's styles can depend on them, and leaves out the rest of the block, such as a copy button. Styles that depend on an element outside the block don't reach it. Without such a block, or without a `<pre>` in it, the panel shows plain text. The two buttons turn off separately:
 
 | Setting                                                         | On the page | In the enlarged view |
 | --------------------------------------------------------------- | ----------- | -------------------- |
@@ -188,14 +187,11 @@ The source is the same text as the [source button](#source) on the page shows, f
 | `icons`    | none    | SVG markup for the `source` icon, in place of the library's. See [Your own icons](#your-own-icons). |
 | `text`     | English | The names and messages, for translation, below.                                                     |
 
-| `text` key | Default                                | What it is                                                                            |
-| ---------- | -------------------------------------- | ------------------------------------------------------------------------------------- |
-| `show`     | `'Show source'`                        | The button's name while the source is hidden.                                         |
-| `hide`     | `'Hide source'`                        | The button's name while the source shows.                                             |
-| `label`    | `'Mermaid source'`                     | The panel's heading and accessible name.                                              |
-| `copy`     | `'Copy'`                               | The copy button.                                                                      |
-| `copied`   | `'Copied'`                             | What the copy button says for a moment once it has copied, and a screen reader hears. |
-| `copyHint` | ``(keys) => `Press ${keys} to copy` `` | Shown when the browser won't copy. `keys` is Ctrl+C, or ⌘C on Apple devices.          |
+| `text` key | Default            | What it is                                    |
+| ---------- | ------------------ | --------------------------------------------- |
+| `show`     | `'Show source'`    | The button's name while the source is hidden. |
+| `hide`     | `'Hide source'`    | The button's name while the source shows.     |
+| `label`    | `'Mermaid source'` | The panel's accessible name.                  |
 
 ## How it works
 
@@ -207,7 +203,7 @@ flowchart TD
   frame --> scan
   scan --> trigger["Click Enlarge, or the diagram itself"]
   trigger --> clone["cloneForLightbox(svg): copy the SVG and rename every ID and reference to it"]
-  clone --> modal["showModal(): the copy is fitted between minScale and maxScale"]
+  clone --> modal["showModal(): the copy is fitted between minScale and openScale"]
   modal -->|"Escape, Close or a closeOn event"| closed["Dialog closes and focus returns to the button"]
 ```
 
@@ -406,6 +402,22 @@ The source opens 1.5rem below the diagram; `--mermaid-lightbox-source-gap` chang
 The copy in the dialog keeps the colours Mermaid drew it with. If your theme toggle redraws diagrams, pass its event in `closeOn`.
 
 `zoom.css` and `source.css` use the same properties, so the three `--mermaid-lightbox-control-*` ones restyle the add-ons' buttons along with the others.
+
+### The source's box
+
+`source.css` has more, for the box that [`sourcePanel()`](#source-in-the-enlarged-view) shows the source in:
+
+| Property                                 | Styles                                                                           |
+| ---------------------------------------- | -------------------------------------------------------------------------------- |
+| `--mermaid-lightbox-source-bg`           | Background, a 5% tint of the dialog's by default                                 |
+| `--mermaid-lightbox-source-text`         | Text colour                                                                      |
+| `--mermaid-lightbox-source-border`       | Colour of the border, `--mermaid-lightbox-border` by default                     |
+| `--mermaid-lightbox-source-border-width` | Width of the border, `1px` by default                                            |
+| `--mermaid-lightbox-source-font`         | Font of the code, as a `font` shorthand: `0.8125rem/1.6 ui-monospace, monospace` |
+| `--mermaid-lightbox-source-padding`      | Space around the code, `0.875rem` by default                                     |
+| `--mermaid-lightbox-source-width`        | Width beside the diagram, from `22rem` to `44rem` with the screen's by default   |
+
+Highlighted code keeps the background its highlighter gives it, which its colours are chosen for, and that fills the box. For anything else, the classes are `.mermaid-lightbox-source-panel` for the box and `.mermaid-lightbox-source-body` in it. The button is `.mermaid-lightbox-source-toggle`, with `aria-expanded="true"` while the source shows, when its two colours change places.
 
 ### Your own icons
 

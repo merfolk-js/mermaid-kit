@@ -11,6 +11,8 @@ export interface LightboxShown {
   limits: ScaleLimits;
   /** A diagram's Mermaid source, if it is known and the page doesn't hide it. */
   source?: string | undefined;
+  /** The page's own block with that source, which can have its highlighting. */
+  sourceBlock?: Element | undefined;
 }
 
 /**
@@ -43,12 +45,18 @@ interface LightboxContent extends LightboxShown {
 
 export interface Lightbox {
   readonly element: HTMLDialogElement;
-  /** Show `content`. Focus returns to `opener` when the dialog closes. */
-  open(content: LightboxContent, opener: HTMLElement | null): void;
+  /**
+   * Show `content`. Focus returns to `opener` when the dialog closes. `clicked` is
+   * whether a click of the pointer opened it, for the focus not to show.
+   */
+  open(content: LightboxContent, opener: HTMLElement | null, clicked?: boolean): void;
   close(): void;
   /** Close the dialog, remove it from the page and stop listening for events. */
   destroy(): void;
 }
+
+/** Whether a pointer made this click. A key's click has a `detail` of 0. */
+export const isPointerClick = (event: Event) => (event as MouseEvent).detail > 0;
 
 const px = (value: string) => parseFloat(value) || 0;
 
@@ -97,7 +105,7 @@ export function createLightbox(
   // The control that opened the dialog; focus returns to it on close.
   let opener: HTMLElement | null = null;
   let shown: LightboxContent | null = null;
-  // Whether a click of the pointer closed it. A key's click has a `detail` of 0.
+  // Whether a click of the pointer closed it.
   let byPointer = false;
 
   /**
@@ -151,7 +159,7 @@ export function createLightbox(
   });
 
   const closeByClick = (event: MouseEvent) => {
-    byPointer = event.detail > 0;
+    byPointer = isPointerClick(event);
     close();
   };
   closeButton.addEventListener('click', closeByClick);
@@ -170,7 +178,7 @@ export function createLightbox(
 
   return {
     element: dialog,
-    open(content, from) {
+    open(content, from, clicked = false) {
       if (dialog.open) return;
       opener = from;
       byPointer = false;
@@ -179,7 +187,13 @@ export function createLightbox(
       dialog.setAttribute('aria-label', content.name);
       nameButton(closeButton, content.close, tooltips);
       prepare?.(content);
+      // A click on a diagram focuses nothing, so a browser takes the focus that comes next
+      // for the keyboard's and shows it. So let the dialog have that one, by giving it
+      // nothing else to focus, and then focus the button without showing it.
+      panel.inert = clicked;
       dialog.showModal();
+      panel.inert = false;
+      if (clicked) closeButton.focus({ focusVisible: false });
       size();
       inner.scrollTo?.(0, 0);
     },

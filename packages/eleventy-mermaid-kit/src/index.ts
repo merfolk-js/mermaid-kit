@@ -29,6 +29,7 @@ export type EleventyKitOptions = Pick<
   | 'lightbox'
   | 'tooltips'
   | 'zoom'
+  | 'sourcePanel'
   | 'figureClass'
   | 'langs'
   | 'fences'

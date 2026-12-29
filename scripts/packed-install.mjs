@@ -292,10 +292,17 @@ try {
 
   // The stylesheets a site imports through its own CSS pipeline are self-contained: they have no
   // @import to resolve from the site's folders, and styles.css has mermaid-lightbox's rules inlined.
-  for (const { file, hasLightbox } of [
-    { file: 'styles.css', hasLightbox: true },
-    { file: 'styles-no-zoom.css', hasLightbox: true },
-    { file: 'styles-no-lightbox.css', hasLightbox: false },
+  // Each has the rules of the parts it is for, and no others.
+  const KIT = 'pre.mermaid {';
+  const LIGHTBOX = '.mermaid-lightbox-image';
+  const ZOOM = '.mermaid-lightbox-zoom > button';
+  const PANEL = '.mermaid-lightbox-source-panel {';
+  for (const { file, has, lacks } of [
+    { file: 'styles.css', has: [KIT, LIGHTBOX, ZOOM, PANEL], lacks: [] },
+    { file: 'styles-no-zoom.css', has: [KIT, LIGHTBOX, PANEL], lacks: [ZOOM] },
+    { file: 'styles-no-source-panel.css', has: [KIT, LIGHTBOX, ZOOM], lacks: [PANEL] },
+    { file: 'styles-no-zoom-no-source-panel.css', has: [KIT, LIGHTBOX], lacks: [ZOOM, PANEL] },
+    { file: 'styles-no-lightbox.css', has: [KIT], lacks: [LIGHTBOX, ZOOM, PANEL] },
   ]) {
     const name = `@merfolk-js/astro-mermaid-kit/${file}`;
     const stylesheet = readFileSync(
@@ -312,10 +319,8 @@ try {
     );
     const problems = [
       ...(/@import\b/.test(stylesheet) ? ['has an @import'] : []),
-      ...(stylesheet.includes('.mermaid-lightbox-image') === hasLightbox
-        ? []
-        : [`${hasLightbox ? 'lacks' : 'has'} the mermaid-lightbox rules`]),
-      ...(stylesheet.includes('pre.mermaid {') ? [] : ["lacks the kit's rules"]),
+      ...has.filter((rule) => !stylesheet.includes(rule)).map((rule) => `lacks ${rule}`),
+      ...lacks.filter((rule) => stylesheet.includes(rule)).map((rule) => `has ${rule}`),
     ];
     if (problems.length) {
       console.error(`packed-install: ${name} ${problems.join(', ')}`);

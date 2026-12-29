@@ -17,6 +17,8 @@ export interface ClientConfig {
   tooltips?: false;
   /** The `zoom` option. Absent when it is on. */
   zoom?: false;
+  /** The `sourcePanel` option. Absent when it is on. */
+  sourcePanel?: false;
   /** `mermaidInitConfig(o, 'light')` */
   light: Record<string, unknown>;
   /** `mermaidInitConfig(o, 'dark')` */
@@ -51,7 +53,12 @@ export function start(config: ClientConfig): KitRuntime {
 }
 
 function createRuntime(config: ClientConfig): KitRuntime {
-  const lightbox = createLightbox(config.lightbox, config.tooltips, config.zoom);
+  const lightbox = createLightbox(
+    config.lightbox,
+    config.tooltips,
+    config.zoom,
+    config.sourcePanel,
+  );
   const restoreHashPosition = holdHashPosition();
   const renderer = createRenderer(config, () => {
     restoreHashPosition();

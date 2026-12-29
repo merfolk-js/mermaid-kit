@@ -44,9 +44,10 @@ See [Per-diagram settings](../options/#per-diagram-settings).
 <MermaidDiagram code={code} width={400} align="left" />
 ```
 
-Three optional props turn a part off for one diagram: `caption={false}`, `sourceView={false}` and
-`lightbox={false}`. They cannot turn on a part the site config turned off. The source view is
-shown only by the lightbox's `</>` button, so `lightbox={false}` leaves out the source view too.
+Four optional props turn a part off for one diagram: `caption={false}`, `sourceView={false}`,
+`sourcePanel={false}` and `lightbox={false}`. To show a diagram's source nowhere, turn off both
+`sourceView` and `sourcePanel`. They cannot turn on a part the site config turned off. The source view is
+shown only by the lightbox's `</>` button, and the source panel is in its dialog, so `lightbox={false}` leaves out both.
 For a bare diagram, with no caption, source view or Enlarge button, as in a demo that shows and
 hides it with its own controls:
 
@@ -165,6 +166,9 @@ are inlined in it, so your CSS pipeline has no `@import` to resolve.
 
 With `zoom: false`, import `@merfolk-js/astro-mermaid-kit/styles-no-zoom.css` in its place: the same stylesheet
 without the zoom rules.
+
+With `sourcePanel: false`, import `styles-no-source-panel.css` from the same place, or
+`styles-no-zoom-no-source-panel.css` with both off.
 
 With `lightbox: false`, import `@merfolk-js/astro-mermaid-kit/styles-no-lightbox.css` in its place. It
 is the same stylesheet without the rules of the lightbox and the source view: about 1 kB gzipped, where

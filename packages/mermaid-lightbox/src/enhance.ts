@@ -1,8 +1,8 @@
 import { cloneForLightbox } from './clone';
 import { diagramLabel } from './labels';
-import { type LightboxPanel, type LightboxZoom, createLightbox } from './lightbox';
+import { type LightboxPanel, type LightboxZoom, createLightbox, isPointerClick } from './lightbox';
 import { ICON_CLASS, type LightboxIcons, nameButton, setAttribute, setIcon } from './name';
-import { MAX_SCALE, MIN_SCALE, naturalSize } from './scale';
+import { MAX_SCALE, MIN_SCALE, OPEN_SCALE, naturalSize } from './scale';
 
 /** The accessible names `enhanceMermaid()` gives its buttons and dialog. */
 export interface EnhanceText {
@@ -65,7 +65,15 @@ export interface EnhanceOptions {
    */
   minScale?: number;
   /**
-   * Largest scale a diagram is shown at.
+   * Largest scale a diagram opens at, however much space there is. Mermaid
+   * draws labels at 16px, so the default opens them at up to 20px. Give it
+   * `maxScale`'s value to fill the space instead.
+   * @default 1.25
+   */
+  openScale?: number;
+  /**
+   * Largest scale a diagram is fitted to the space at: when it opens, up to
+   * `openScale`, and with zoom's Fit button.
    * @default 2
    */
   maxScale?: number;
@@ -180,6 +188,7 @@ export function enhanceMermaid(options: EnhanceOptions = {}): LightboxHandle {
     openOnDiagramClick = true,
     observe = true,
     minScale = MIN_SCALE,
+    openScale = OPEN_SCALE,
     maxScale = MAX_SCALE,
     source = true,
     labels = {},
@@ -410,7 +419,7 @@ export function enhanceMermaid(options: EnhanceOptions = {}): LightboxHandle {
     observer?.takeRecords();
   };
 
-  const open = (diagram: Element) => {
+  const open = (diagram: Element, clicked = false) => {
     const svg = renderedSvg(diagram);
     const natural = svg && naturalSize(svg);
     if (!natural) return;
@@ -423,12 +432,14 @@ export function enhanceMermaid(options: EnhanceOptions = {}): LightboxHandle {
       {
         node: cloneForLightbox(svg!),
         natural,
-        limits: { min: minScale, max: maxScale },
+        limits: { min: minScale, max: maxScale, open: openScale },
         source: sourceWanted(diagram, true) ? sourceOf(diagram) : undefined,
+        sourceBlock: (figure && givenPanel(figure)) ?? undefined,
         name: text.enlarged(label),
         close: text.close,
       },
       button,
+      clicked,
     );
   };
 
@@ -450,7 +461,7 @@ export function enhanceMermaid(options: EnhanceOptions = {}): LightboxHandle {
     // A diagram drawn since the last scan belongs to no call yet.
     if (pending !== null) scan();
     if (taken(figureOf(diagram))) return;
-    if (!button?.classList.contains(TOGGLE_CLASS)) return open(diagram);
+    if (!button?.classList.contains(TOGGLE_CLASS)) return open(diagram, isPointerClick(event));
     const panel = panels.get(diagram);
     if (!panel) return;
     panel.hidden = !panel.hidden;
@@ -543,7 +554,7 @@ export function enhanceMermaid(options: EnhanceOptions = {}): LightboxHandle {
   return {
     dialog: lightbox.element,
     refresh: scan,
-    open,
+    open: (diagram) => open(diagram),
     close: lightbox.close,
     destroy() {
       observer?.disconnect();

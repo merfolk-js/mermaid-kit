@@ -7,12 +7,12 @@ const BUDGETS = {
   'mermaid-lightbox.js': 6450,
   'mermaid-lightbox.iife.js': 5850,
   'style.css': 3800,
-  'zoom.js': 4400,
-  'zoom.iife.js': 3950,
-  'zoom.css': 2450,
-  'source.js': 1750,
-  'source.iife.js': 1600,
-  'source.css': 2100,
+  'zoom.js': 4500,
+  'zoom.iife.js': 4000,
+  'zoom.css': 2650,
+  'source.js': 1650,
+  'source.iife.js': 1500,
+  'source.css': 2700,
 };
 
 /** The add-ons are opt-in, so a page that doesn't ask for one must not download any of it. */

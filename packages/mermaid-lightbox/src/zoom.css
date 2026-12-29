@@ -16,15 +16,28 @@
   position: relative;
   width: 100%;
   height: 100%;
+  overflow: clip;
+}
+
+/* The content scrolls under it, to the panel's edges. */
+.mermaid-lightbox-zoomable .mermaid-lightbox-close {
+  position: relative;
+  z-index: 1;
 }
 
 /* A drag moves the content, so it can't select it, and two fingers zoom it, not
-   the page. The edges in `data-more` have more beyond them, and fade out. The
-   space is the height of the buttons, which zoom() measures, so that they never
-   cover the end of the content. */
+   the page. The edges in `data-more` have more beyond them, and fade out.
+
+   It reaches the panel's edges: the margins take back the panel's padding and the
+   close button's row, and the padding gives the content the same space at its ends.
+   At the bottom that is also the height of the buttons, which zoom() measures, so
+   that nothing covers an end of the content. */
 .mermaid-lightbox-zoomable .mermaid-lightbox-inner {
-  padding-bottom: var(--mermaid-lightbox-zoom-space, 0);
-  scroll-padding-bottom: var(--mermaid-lightbox-zoom-space, 0);
+  --mermaid-lightbox-ends: 3.25rem 1rem calc(var(--mermaid-lightbox-zoom-space, 0px) + 1rem);
+  margin: -3.25rem -1rem -1rem;
+  padding: var(--mermaid-lightbox-ends);
+  scroll-padding: var(--mermaid-lightbox-ends);
+  --mermaid-lightbox-fade: 1rem;
   --mermaid-lightbox-fade-left: 0px;
   --mermaid-lightbox-fade-right: 0px;
   --mermaid-lightbox-fade-top: 0px;
@@ -54,16 +67,16 @@
   min-width: 0;
 }
 .mermaid-lightbox-inner[data-more~='left'] {
-  --mermaid-lightbox-fade-left: 3rem;
+  --mermaid-lightbox-fade-left: var(--mermaid-lightbox-fade);
 }
 .mermaid-lightbox-inner[data-more~='right'] {
-  --mermaid-lightbox-fade-right: 3rem;
+  --mermaid-lightbox-fade-right: var(--mermaid-lightbox-fade);
 }
 .mermaid-lightbox-inner[data-more~='top'] {
-  --mermaid-lightbox-fade-top: 3rem;
+  --mermaid-lightbox-fade-top: var(--mermaid-lightbox-fade);
 }
 .mermaid-lightbox-inner[data-more~='bottom'] {
-  --mermaid-lightbox-fade-bottom: 3rem;
+  --mermaid-lightbox-fade-bottom: var(--mermaid-lightbox-fade);
 }
 .mermaid-lightbox-pannable {
   cursor: grab;

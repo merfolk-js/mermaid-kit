@@ -1,12 +1,16 @@
-// Builds the three stylesheets the package exports from src/styles.css:
+// Builds the stylesheets the package exports from src/styles.css, each complete on its own:
 //
-// - dist/styles.css, with mermaid-lightbox's stylesheets, its own and zoom's, inlined in place of its `@import`. A site
-//   that imports the kit's stylesheet through its own CSS pipeline (Tailwind, say) resolves a bare
-//   `@import` from its own folders, where mermaid-lightbox, a package of this repository that is not
-//   on npm, is missing. The built file has no `@import`, so what the kit ships is what the site gets.
-// - dist/styles-no-zoom.css, the same without zoom's, for a site with `zoom: false`.
+// - dist/styles.css, with mermaid-lightbox's stylesheets, its own, zoom's and the source panel's, inlined
+//   in place of its `@import`. A site that imports the kit's stylesheet through its own CSS pipeline
+//   (Tailwind, say) resolves a bare `@import` from its own folders, where mermaid-lightbox, a package of
+//   this repository that is not on npm, is missing. The built file has no `@import`, so what the kit
+//   ships is what the site gets.
+// - dist/styles-no-zoom.css, dist/styles-no-source-panel.css and dist/styles-no-zoom-no-source-panel.css,
+//   the same without the styles of the parts they name, for a site that turns those parts off.
 // - dist/styles-no-lightbox.css, the same without what only the lightbox uses, for a site with
 //   `lightbox: false`.
+//
+// `stylesheetFor()` in src/options.ts picks one.
 //
 // Run by `pnpm build`.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -33,13 +37,16 @@ function lightboxStyles(name) {
   return `/* mermaid-lightbox, ${name} */\n${css}\n`;
 }
 
-/** The text of dist/styles.css, or with `zoom: false`, of dist/styles-no-zoom.css. */
-export function buildStyles({ zoom = true } = {}) {
+/** The text of dist/styles.css, or with a part off, of the file without its styles. */
+export function buildStyles({ zoom = true, sourcePanel = true } = {}) {
   const source = readFileSync(join(ROOT, 'src', 'styles.css'), 'utf8');
   if (source.split(LIGHTBOX_IMPORT).length !== 2) {
     throw new Error(`build-styles: src/styles.css must hold ${LIGHTBOX_IMPORT} exactly once`);
   }
-  const lightbox = lightboxStyles('style.css') + (zoom ? lightboxStyles('zoom.css') : '');
+  const lightbox =
+    lightboxStyles('style.css') +
+    (zoom ? lightboxStyles('zoom.css') : '') +
+    (sourcePanel ? lightboxStyles('source.css') : '');
   return (
     `/* @merfolk-js/mermaid-kit's stylesheet, built from its src/styles.css. It inlines mermaid-lightbox's\n` +
     `   styles first, where the source imports them, so it loads nothing else. */\n` +
@@ -59,7 +66,7 @@ const LIGHTBOX_CLASS = /\.mermaid-(?:lightbox|enlarge|source)\b/;
  * rules is the space around a figure, so a page looks the same with either file.
  */
 export function buildStylesNoLightbox() {
-  const root = postcss.parse(buildStyles({ zoom: false }));
+  const root = postcss.parse(buildStyles({ zoom: false, sourcePanel: false }));
   root.walkComments((comment) => void comment.remove());
   root.walkDecls(/^--mermaid-lightbox-/, (decl) => void decl.remove());
   root.walkRules((rule) => {
@@ -83,10 +90,13 @@ export function buildStylesNoLightbox() {
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   mkdirSync(join(ROOT, 'dist'), { recursive: true });
-  writeFileSync(join(ROOT, 'dist', 'styles.css'), buildStyles());
-  writeFileSync(join(ROOT, 'dist', 'styles-no-zoom.css'), buildStyles({ zoom: false }));
-  writeFileSync(join(ROOT, 'dist', 'styles-no-lightbox.css'), buildStylesNoLightbox());
-  console.log(
-    'build-styles: wrote dist/styles.css with mermaid-lightbox inlined, dist/styles-no-zoom.css and dist/styles-no-lightbox.css',
-  );
+  const files = {
+    'styles.css': buildStyles(),
+    'styles-no-zoom.css': buildStyles({ zoom: false }),
+    'styles-no-source-panel.css': buildStyles({ sourcePanel: false }),
+    'styles-no-zoom-no-source-panel.css': buildStyles({ zoom: false, sourcePanel: false }),
+    'styles-no-lightbox.css': buildStylesNoLightbox(),
+  };
+  for (const [name, css] of Object.entries(files)) writeFileSync(join(ROOT, 'dist', name), css);
+  console.log(`build-styles: wrote ${Object.keys(files).join(', ')} to dist/`);
 }

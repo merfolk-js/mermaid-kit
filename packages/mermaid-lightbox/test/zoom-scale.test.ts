@@ -18,7 +18,7 @@ interface Case {
   limits: ScaleLimits;
   opening: number;
   cap: number;
-  range: ZoomRange;
+  range: Omit<ZoomRange, 'home'>;
 }
 
 const diagramLimits = { min: 0.75, max: 2 };
@@ -64,6 +64,24 @@ const cases: Case[] = [
     opening: 2,
     cap: 4,
     range: { fit: 2, floor: 0.75, ceiling: 4, closer: 4 },
+  },
+  {
+    name: 'diagram that opens smaller than fit',
+    natural: { width: 855, height: 403 },
+    available: { width: 1710, height: 900 },
+    limits: { ...diagramLimits, open: 1.25 },
+    opening: 1.25,
+    cap: 4,
+    range: { fit: 2, floor: 0.75, ceiling: 4, closer: 2.5 },
+  },
+  {
+    name: 'diagram whose fit is past the cap',
+    natural: { width: 855, height: 403 },
+    available: { width: 1710, height: 900 },
+    limits: { ...diagramLimits, open: 1.25 },
+    opening: 1.25,
+    cap: 1.5,
+    range: { fit: 1.5, floor: 0.75, ceiling: 1.5, closer: 1.5 },
   },
   {
     name: 'large image',
@@ -193,5 +211,14 @@ describe('toggleScale', () => {
   it('goes back to fit from any closer scale', () => {
     expect(toggleScale(2.61, rangeOf(desktop))).toBeCloseTo(1.0612, 4);
     expect(toggleScale(0.75, rangeOf(phone))).toBeCloseTo(0.3653, 4);
+  });
+
+  it('goes back to the opening scale, not fit, where that is smaller', () => {
+    const range = rangeOf(
+      cases.find(({ name }) => name === 'diagram that opens smaller than fit')!,
+    );
+    expect(toggleScale(1.25, range)).toBeCloseTo(2.5, 4);
+    expect(toggleScale(2.5, range)).toBeCloseTo(1.25, 4);
+    expect(toggleScale(range.fit, range)).toBeCloseTo(1.25, 4);
   });
 });

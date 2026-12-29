@@ -2,6 +2,7 @@ import { existsSync } from 'node:fs';
 import { mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { basename, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { stylesheetFor } from '@merfolk-js/mermaid-kit/internal';
 import type { ClientConfig } from '@merfolk-js/mermaid-kit/setup';
 import { build } from 'esbuild';
 import { SCRIPT, STYLESHEET } from './tags.js';
@@ -26,11 +27,7 @@ export async function writeAssets(
 ): Promise<void> {
   await mkdir(dir, { recursive: true });
   const styles = fileURLToPath(
-    !config.lightbox
-      ? import.meta.resolve('@merfolk-js/mermaid-kit/styles-no-lightbox.css')
-      : config.zoom === false
-        ? import.meta.resolve('@merfolk-js/mermaid-kit/styles-no-zoom.css')
-        : import.meta.resolve('@merfolk-js/mermaid-kit/styles.css'),
+    import.meta.resolve(`@merfolk-js/mermaid-kit/${stylesheetFor(config)}`),
   );
   const [, { metafile }] = await Promise.all([
     writeFile(join(dir, STYLESHEET), `${await readFile(styles, 'utf8')}\n${paletteCss}\n`),

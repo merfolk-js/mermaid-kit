@@ -41,10 +41,17 @@ const FROM_CORE: Record<string, string[]> = {
   './client': ['start'],
   './lightbox': ['enhanceImages', 'enhanceLightbox', 'enhanceMermaid'],
   './lightbox/zoom': ['zoom'],
+  './lightbox/source': ['sourcePanel'],
   './client/dev-deps': ['elkLayouts', 'icons', 'mermaid'],
 };
 
-const STYLESHEETS = ['./styles.css', './styles-no-zoom.css', './styles-no-lightbox.css'];
+const STYLESHEETS = [
+  './styles.css',
+  './styles-no-zoom.css',
+  './styles-no-source-panel.css',
+  './styles-no-zoom-no-source-panel.css',
+  './styles-no-lightbox.css',
+];
 
 /** The source file a subpath is compiled from. */
 function sourceOf(subpath: string): string {

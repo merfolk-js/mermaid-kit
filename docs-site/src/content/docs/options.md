@@ -15,6 +15,7 @@ mermaidKit({
   lightbox: true,
   tooltips: true,
   zoom: true,
+  sourcePanel: true,
   sourceView: 'auto',
   figureClass: undefined,
   langs: ['mermaid'],
@@ -240,7 +241,8 @@ no `title` then, and each keeps its `aria-label`, which your tooltip can show.
 
 Type: `boolean`. Default: `true`.
 
-Whether readers can zoom in the lightbox's dialog, for a diagram that is still too small to read there.
+Whether readers can zoom in the lightbox's dialog, for a diagram that is still too small to read there. A
+diagram opens at up to 1.25 times its own size, for 20px labels, and the fit button fills the dialog.
 It has zoom in, zoom out and fit buttons, and zooms with a pinch, a double-click and the `+`, `-` and `0`
 keys. A drag moves the diagram, so text in the dialog can't be selected. To leave zoom out:
 
@@ -262,6 +264,47 @@ import { zoom } from '@merfolk-js/astro-mermaid-kit/lightbox/zoom';
 
 enhanceImages({ zoom: zoom() });
 ```
+
+## `sourcePanel`
+
+Type: `boolean`. Default: `true`.
+
+Lets readers see a diagram's source in the lightbox's dialog. A `</>` button beside the close button opens
+a panel with the source. On a wide screen the source is on the left of the diagram, which shrinks to fit. On a narrow
+one it covers the diagram until the reader hides it. The source is highlighted as it is on the page. With
+`sourceView: false` there is no highlighted source to show, and it is plain text.
+
+This is separate from [`sourceView`](#sourceview), the highlighted source on the page. Turn off either one
+and the other stays:
+
+```ts
+mermaidKit({ sourcePanel: false }); // source on the page only
+mermaidKit({ sourceView: false }); // source in the dialog only
+```
+
+It adds about 1.4 kB of JavaScript, on a page with a diagram, and 1.4 kB of CSS, gzipped. With `false`, a
+page loads neither. If you import the stylesheet yourself, then import
+`@merfolk-js/astro-mermaid-kit/styles-no-source-panel.css` in place of `styles.css`, or
+`styles-no-zoom-no-source-panel.css` with `zoom: false` too. The panel is always off with
+`lightbox: false`.
+
+To match the panel to your site, set these custom properties in your own CSS, on `:root` or on `<html>` for
+one theme:
+
+```css
+:root {
+  --mermaid-lightbox-source-bg: #f6f8fa;
+  --mermaid-lightbox-source-text: #1f2328;
+  --mermaid-lightbox-source-border: #d1d9e0;
+  --mermaid-lightbox-source-border-width: 1px;
+  --mermaid-lightbox-source-font: 0.875rem/1.6 ui-monospace, monospace;
+  --mermaid-lightbox-source-padding: 1rem;
+  --mermaid-lightbox-source-width: 24rem;
+}
+```
+
+Highlighted code keeps the background its highlighter gives it. For anything the properties don't cover, style
+`.mermaid-lightbox-source-panel` and `.mermaid-lightbox-source-body`.
 
 ## `sourceView`
 
