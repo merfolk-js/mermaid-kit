@@ -281,7 +281,7 @@ mermaidKit({ sourcePanel: false }); // source on the page only
 mermaidKit({ sourceView: false }); // source in the dialog only
 ```
 
-It adds about 1.4 kB of JavaScript, on a page with a diagram, and 1.1 kB of CSS, gzipped. With `false`, a
+It adds about 1.4 kB of JavaScript, on a page with a diagram, and 1.3 kB of CSS, gzipped. With `false`, a
 page loads neither. If you import the stylesheet yourself, then import
 `@merfolk-js/astro-mermaid-kit/styles-no-source-panel.css` in place of `styles.css`, or
 `styles-no-zoom-no-source-panel.css` with `zoom: false` too. The panel is always off with

@@ -167,7 +167,7 @@ Without a bundler:
 </script>
 ```
 
-It works with or without `zoom`; to have both, pass both. Only `enhanceMermaid()` takes it, as an image or a table has no Mermaid source. It adds about 1.4 KB of JavaScript and 2.2 KB of CSS, gzipped.
+It works with or without `zoom`; to have both, pass both. Only `enhanceMermaid()` takes it, as an image or a table has no Mermaid source. It adds about 1.4 KB of JavaScript and 2.4 KB of CSS, gzipped.
 
 A `</>` button beside the close button shows and hides the source. Where the dialog's panel is at least 56rem wide, the source opens beside the diagram, which shrinks to fit the space that is left. A wide diagram can go below `minScale` for that, to half of it, and scrolls if it is wider still. On a narrower panel, such as on a phone, the source covers the diagram until you hide it. Every opening starts with the source hidden.
 
