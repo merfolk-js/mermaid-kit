@@ -18,10 +18,13 @@ export const SOURCE_COPY_META = 'diagram-source';
 
 /** Where an invalid fence is. Either part is missing when the processor cannot tell. */
 export interface InvalidFenceInfo {
+  /** The Markdown file's path. */
   file?: string;
+  /** The fence's line in that file, counted from 1. */
   line?: number;
 }
 
+/** The Markdown plugins' options with every default filled in. */
 export type AdapterOptions = FigureOptions & {
   /** The fence languages that become figures. Default: `['mermaid']`. */
   langs: string[];
@@ -31,6 +34,7 @@ export type AdapterOptions = FigureOptions & {
    * not drawn stays a code block, and is not checked by `validate`.
    */
   fences: FenceMode;
+  /** What to do with a fence that fails `isValid`, or `false` to not check. Default: `false`. */
   validate: ResolvedOptions['validate'];
   /** Asked about each fence when `validate` is on. */
   isValid?: (source: string) => Promise<boolean>;
@@ -43,6 +47,7 @@ export type AdapterOptions = FigureOptions & {
  * the integration's form (`true`, `false`, or wording per diagram type).
  */
 export type AdapterInput = Omit<Partial<AdapterOptions>, 'captions' | 'captionWording'> & {
+  /** The caption under each diagram: `false` for none, or an object to word it per diagram type. */
   captions?: boolean | CaptionOptions;
 };
 

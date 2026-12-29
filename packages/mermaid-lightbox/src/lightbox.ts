@@ -7,6 +7,7 @@ export interface LightboxShown {
   node: HTMLElement | SVGElement;
   /** Its size at a scale of 1. */
   natural: Size;
+  /** The smallest and largest scale the dialog opens it at. */
   limits: ScaleLimits;
   /** A diagram's Mermaid source, if it is known and the page doesn't hide it. */
   source?: string | undefined;

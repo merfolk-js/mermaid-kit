@@ -1,5 +1,6 @@
 import type { LightboxPanel } from './lightbox';
 
+/** The source panel's text. */
 export interface SourcePanelText {
   /** Name of the button while the source is hidden. */
   show: string;
@@ -7,6 +8,7 @@ export interface SourcePanelText {
   hide: string;
   /** Heading of the panel, which also names it. */
   label: string;
+  /** Text of the copy button. */
   copy: string;
   /** What the copy button says for a moment after it has copied, and a screen reader hears. */
   copied: string;
@@ -16,12 +18,15 @@ export interface SourcePanelText {
 
 /** SVG markup for the button's icon. */
 export interface SourcePanelIcons {
+  /** The button that shows and hides the source. */
   source?: string;
 }
 
+/** What `sourcePanel()` takes. */
 export interface SourcePanelOptions {
   /** Show the button's name in the browser's tooltip, from `title`. Default `true`. */
   tooltips?: boolean;
+  /** Replacement text, for example to translate it. */
   text?: Partial<SourcePanelText>;
   /**
    * SVG markup to use for the button's icon, in place of the library's own. It

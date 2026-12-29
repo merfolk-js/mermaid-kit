@@ -69,4 +69,5 @@ const dark: MermaidPalette = {
   onSeries: '#1b1e24',
 };
 
+/** The `'rose-teal'` preset: pink and green accents, on a slate page in dark mode. */
 export const roseTeal: PalettePair = { light, dark };

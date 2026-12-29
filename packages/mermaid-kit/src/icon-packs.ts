@@ -8,9 +8,11 @@
  * and `getIcons()` from `@iconify/utils` returns it. Only `icons` is required.
  */
 export interface IconifyIconSet {
+  /** The set's own name. Not read: diagrams use the pack's `name`. */
   prefix?: string;
   // No index signatures: Iconify's own `IconifyJSON` and `IconifyIcon` interfaces have none, so
   // they would not be assignable. Other fields of the set are kept as they are.
+  /** The icons by name, each with its SVG content. */
   icons: Record<string, { body: string }>;
 }
 

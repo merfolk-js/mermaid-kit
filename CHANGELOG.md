@@ -5,6 +5,11 @@ release may change options or markup.
 
 ## Unreleased
 
+### Changed
+
+- Editors show a description for every option and type the packages export. `sourceView`, `validate`,
+  `feed` and `autoRegister` had none, nor did most types of `/lightbox` and `/palettes`.
+
 ## 0.11.0
 
 `@merfolk-js/mermaid-kit`, the core, is 0.3.0 in this release.

@@ -8,13 +8,19 @@ export const MIN_SCALE = 0.75;
 /** Largest scale, so a small diagram fills the space without looking blown up. */
 export const MAX_SCALE = 2;
 
+/** A width and a height, in CSS pixels. */
 export interface Size {
+  /** The width, in CSS pixels. */
   width: number;
+  /** The height, in CSS pixels. */
   height: number;
 }
 
+/** The range a scale stays in. */
 export interface ScaleLimits {
+  /** The smallest scale. */
   min: number;
+  /** The largest scale. */
   max: number;
 }
 

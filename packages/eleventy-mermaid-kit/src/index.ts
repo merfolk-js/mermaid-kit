@@ -71,16 +71,24 @@ interface AfterBuildEvent extends BuildEvent {
 export interface EleventyConfig {
   /** Set by the time a plugin runs, `--pathprefix` included. */
   pathPrefix: string;
+  /** Eleventy's logger, for the plugin's warnings and progress. */
   logger: { log(message: string): void; warn(message: string): void };
+  /** Changes the site's Markdown library. */
   amendLibrary(name: 'md', callback: (md: MarkdownItInstance) => void): void;
+  /** Adds a step that changes each page's HTML before it is written. */
   addTransform(
     name: string,
     callback: (this: { page: { outputPath: string | false } }, content: string) => string,
   ): void;
+  /** Adds a shortcode for templates. */
   addShortcode(name: string, callback: () => string): void;
+  /** Adds an async filter for templates. */
   addAsyncFilter(name: string, callback: (html: string, url: string) => Promise<string>): void;
+  /** A filter by name, such as Eleventy's own `url`. */
   getFilter(name: string): ((url: string) => string) | undefined;
+  /** Runs before each build. */
   on(event: 'eleventy.before', callback: (event: BuildEvent) => void): void;
+  /** Runs after each build, which waits for it. */
   on(event: 'eleventy.after', callback: (event: AfterBuildEvent) => Promise<void>): void;
 }
 

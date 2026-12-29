@@ -7,6 +7,7 @@
 
 import type { MermaidPalette, Mode } from './types.js';
 
+/** Mermaid's `themeVariables`, by name. */
 export type ThemeVariables = Record<string, string | boolean | Record<string, string>>;
 
 // Multi-section diagrams (timeline, journey) colour each section from a
@@ -55,6 +56,7 @@ export function seriesColours(
   return vars;
 }
 
+/** The `themeVariables` that draw a palette's colours with Mermaid's `base` theme. */
 export function themeVariables(palette: MermaidPalette, mode: Mode): ThemeVariables {
   const p = palette;
   return {

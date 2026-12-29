@@ -15,6 +15,7 @@ export type {
   ResolvedPalette,
 } from './types.js';
 
+/** The kit's palettes, by preset name. */
 export const PRESETS: Record<PresetName, PalettePair> = {
   neutral,
   'rose-teal': roseTeal,

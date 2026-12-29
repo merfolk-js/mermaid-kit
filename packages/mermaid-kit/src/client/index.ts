@@ -7,8 +7,11 @@ import { createLightbox } from './lightbox.js';
 import { onReducedMotionChange } from './motion.js';
 import { createRenderer, currentMode } from './render.js';
 
+/** What `start()` takes. `resolveAssets()` from `./setup` makes it from the kit's options. */
 export interface ClientConfig {
+  /** The CSS selector the root element matches in dark mode. */
   darkSelector: string;
+  /** Whether diagrams have the lightbox. */
   lightbox: boolean;
   /** The `tooltips` option. Absent when they are on. */
   tooltips?: false;

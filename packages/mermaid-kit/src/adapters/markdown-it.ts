@@ -5,6 +5,7 @@ import type { FigureNode, FigureSlots } from '../figure.js';
 import { adapterOptions, figureOptions, isDiagramFence, slotsFor } from './shared.js';
 import type { AdapterInput } from './shared.js';
 
+/** What `markdownItMermaid` takes. */
 export type MarkdownItMermaidOptions = Pick<
   AdapterInput,
   'captions' | 'lightbox' | 'figureClasses' | 'langs' | 'fences'
@@ -37,10 +38,13 @@ type FenceRule = (
  * no `@types/markdown-it`: markdown-it has its own types only from version 15.
  */
 export interface MarkdownItInstance {
+  /** The instance's options. The source view uses `highlight`. */
   options: {
     highlight?: ((source: string, lang: string, attrs: string) => string) | null | undefined;
   };
+  /** The rules that turn tokens into HTML. The plugin replaces `fence`. */
   renderer: { rules: { fence?: FenceRule | undefined } };
+  /** markdown-it's helpers. `unescapeAll` resolves the backslashes and entities in a fence's info. */
   utils: { unescapeAll(text: string): string };
 }
 

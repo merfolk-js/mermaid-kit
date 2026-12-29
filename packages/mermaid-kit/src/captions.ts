@@ -53,7 +53,9 @@ export interface CaptionOptions {
   separator?: string;
 }
 
+/** When the generated type caption shows: see `CaptionOptions.generated`. */
 export type CaptionGenerated = 'always' | 'unless-written' | 'never';
+/** Which part of a caption comes first, the author's or the generated one. */
 export type CaptionOrder = 'written-first' | 'generated-first';
 
 /** The resolved wording: plain data, carried in the build-state file. */

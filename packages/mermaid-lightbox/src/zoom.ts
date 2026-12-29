@@ -10,11 +10,15 @@ import {
   zoomRange,
 } from './zoom-scale';
 
+/** The zoom buttons' accessible names, and what a screen reader hears. */
 export interface ZoomText {
   /** Accessible name of the group of buttons. */
   group: string;
+  /** Name of the button that zooms in. */
   zoomIn: string;
+  /** Name of the button that zooms out. */
   zoomOut: string;
+  /** Name of the button that fits the content in the dialog again. */
   fit: string;
   /** What a screen reader hears after a zoom: the scale as a percentage of the natural size. */
   level: (percent: number) => string;
@@ -22,16 +26,21 @@ export interface ZoomText {
 
 /** SVG markup for the buttons' icons. */
 export interface ZoomIcons {
+  /** The button that zooms in. */
   zoomIn?: string;
+  /** The button that zooms out. */
   zoomOut?: string;
+  /** The button that fits the content in the dialog again. */
   fit?: string;
 }
 
+/** What `zoom()` takes. */
 export interface ZoomOptions {
   /** The largest scale the reader can zoom to. An image stops at 1. Default 4. */
   max?: number;
   /** Show the buttons' names in the browser's tooltips, from `title`. Default `true`. */
   tooltips?: boolean;
+  /** Replacement text, for example to translate it. */
   text?: Partial<ZoomText>;
   /**
    * SVG markup to use for the buttons' icons, in place of the library's own. It
