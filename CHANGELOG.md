@@ -11,14 +11,18 @@ release may change options or markup.
 
 ### Added
 
-- The `sourcePanel` option, off by default. With `sourcePanel: true`, the lightbox's dialog has a `</>`
-  button that shows the diagram's source beside it, or over it on a narrow screen, with a Copy button. The
-  Astro, Starlight, VitePress and Eleventy packages and `resolveAssets()` take it. A site that leaves it
-  off loads none of its code or styles. See "sourcePanel" on the docs site's Options page.
-- `@merfolk-js/astro-mermaid-kit/source-panel.css`, and the same from `@merfolk-js/mermaid-kit`: the
-  panel's styles, to load after `styles.css`, for a site that imports the stylesheet itself.
+- The enlarged view can show the diagram's source: a `</>` button in the dialog opens it beside the diagram,
+  or over it on a narrow screen, with a Copy button. On by default. `sourcePanel: false` turns it off, and
+  then no page loads its code or styles. It is separate from `sourceView`, the source on the page: either
+  can be off without the other. **A site with `sourceView: false` now has the source in the dialog; add
+  `sourcePanel: false` to keep it out.** See "sourcePanel" on the docs site's Options page.
+- `<MermaidDiagram sourcePanel={false}>` leaves the source out of one diagram's enlarged view. A diagram with
+  `sourceView={false}` needs it too, to show its source nowhere.
+- `styles-no-source-panel.css` and `styles-no-zoom-no-source-panel.css`, from
+  `@merfolk-js/astro-mermaid-kit` and `@merfolk-js/mermaid-kit`, for a site that imports the stylesheet
+  itself and turns the panel off. `resolveAssets()` returns the name of the one to load as `stylesheet`.
 - `@merfolk-js/astro-mermaid-kit/lightbox/source`, and the same from `@merfolk-js/mermaid-kit`, exports
-  `sourcePanel()`, to pass to `enhanceMermaid()`.
+  `sourcePanel()`, to pass to `enhanceMermaid()`. Its styles are in `styles.css`.
 
 ## 0.11.0
 

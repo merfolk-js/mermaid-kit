@@ -49,7 +49,8 @@
     "./styles.css": "./dist/styles.css",
     "./styles-no-lightbox.css": "./dist/styles-no-lightbox.css",
     "./styles-no-zoom.css": "./dist/styles-no-zoom.css",
-    "./source-panel.css": "./dist/source-panel.css",
+    "./styles-no-source-panel.css": "./dist/styles-no-source-panel.css",
+    "./styles-no-zoom-no-source-panel.css": "./dist/styles-no-zoom-no-source-panel.css",
     "./feed": {
       "types": "./dist/feed/index.d.ts",
       "default": "./dist/feed/index.js"

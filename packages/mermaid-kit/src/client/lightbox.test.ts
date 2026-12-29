@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createLightbox } from './lightbox.js';
 
 // Ported from the starter's interactions.test.ts. The real mermaid-lightbox runs here.
@@ -14,7 +14,19 @@ const FIGURE = `
 const dialog = () => document.querySelector<HTMLDialogElement>('dialog.mermaid-lightbox');
 const click = (el: Element) => el.dispatchEvent(new MouseEvent('click', { bubbles: true }));
 
+// happy-dom has none. The source panel watches its own width with it.
+beforeEach(() => {
+  vi.stubGlobal(
+    'ResizeObserver',
+    class {
+      observe() {}
+      disconnect() {}
+    },
+  );
+});
+
 afterEach(() => {
+  vi.unstubAllGlobals();
   document.body.replaceChildren();
   vi.resetModules();
 });
@@ -62,30 +74,52 @@ describe('createLightbox', () => {
     );
   });
 
-  it.each([true, false])(
-    'has a source panel only when asked, with tooltips: %s',
-    async (tooltips) => {
-      // happy-dom has none. The panel watches its own width with it.
-      vi.stubGlobal(
-        'ResizeObserver',
-        class {
-          observe() {}
-          disconnect() {}
-        },
+  describe('the source panel', () => {
+    /** As Expressive Code writes it: a `<div>` for each line, and no line breaks in the text. */
+    const SOURCE = `<div class="mermaid-source" hidden><pre><code><div class="ec-line">flowchart LR</div><div class="ec-line">  A --&gt; B</div></code></pre></div>`;
+    const figure = (source = SOURCE, attributes = '') =>
+      FIGURE.replace('<pre ', `<pre data-diagram="flowchart LR\n  A --> B" ${attributes} `).replace(
+        '</button>',
+        `</button>${source}`,
       );
-      document.body.innerHTML = FIGURE;
-      await createLightbox(true, tooltips).enhance();
+    async function open(html: string, { tooltips = true, withSourcePanel = true } = {}) {
+      document.body.innerHTML = html;
+      await createLightbox(true, tooltips, true, withSourcePanel).enhance();
       click(document.querySelector('.mermaid-enlarge')!);
-      expect(dialog()!.querySelector('.mermaid-lightbox-source-toggle')).toBeNull();
+      return dialog()!.querySelector<HTMLElement>('.mermaid-lightbox-source-toggle');
+    }
+    const onPage = () => document.querySelectorAll('.mermaid-source-toggle').length;
 
-      document.body.innerHTML = FIGURE;
-      await createLightbox(true, tooltips, true, true).enhance();
-      const button = document.querySelector('.mermaid-lightbox-source-toggle')!;
-      expect(button.getAttribute('aria-label')).toBe('Show source');
-      expect(button.getAttribute('title')).toBe(tooltips ? 'Show source' : null);
-      vi.unstubAllGlobals();
-    },
-  );
+    it.each([true, false])('has a button in the dialog, with tooltips: %s', async (tooltips) => {
+      const toggle = (await open(figure(), { tooltips }))!;
+      expect(toggle.hidden).toBe(false);
+      expect(toggle.getAttribute('aria-label')).toBe('Show source');
+      expect(toggle.getAttribute('title')).toBe(tooltips ? 'Show source' : null);
+      expect(onPage()).toBe(1);
+    });
+
+    it('has the line breaks of the source, whatever highlighted the copy on the page', async () => {
+      await open(figure());
+      const code = dialog()!.querySelector('.mermaid-lightbox-source-panel code');
+      expect(code!.textContent).toBe('flowchart LR\n  A --> B');
+    });
+
+    it('is there with the source view off, and adds no source button to the page', async () => {
+      expect((await open(figure('')))!.hidden).toBe(false);
+      expect(onPage()).toBe(0);
+    });
+
+    it('can be off for the site', async () => {
+      // own-look.spec.ts checks the source on the page. Here, lightboxes of earlier tests, which have
+      // the panel, still watch the document and take away a button they did not ask for.
+      expect(await open(figure(), { withSourcePanel: false })).toBeNull();
+    });
+
+    it('can be off for one diagram, with its source view on', async () => {
+      expect((await open(figure(SOURCE, 'data-source-panel="off"')))!.hidden).toBe(true);
+      expect(onPage()).toBe(1);
+    });
+  });
 
   describe('on a page with a diagram', () => {
     async function enhanced() {

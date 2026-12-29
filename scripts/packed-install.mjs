@@ -292,15 +292,17 @@ try {
 
   // The stylesheets a site imports through its own CSS pipeline are self-contained: they have no
   // @import to resolve from the site's folders, and styles.css has mermaid-lightbox's rules inlined.
-  // source-panel.css is an addition to them, with only the panel's rules.
-  const KIT_RULES = 'pre.mermaid {';
-  const LIGHTBOX_RULES = '.mermaid-lightbox-image';
-  const PANEL_RULES = '.mermaid-lightbox-source-panel {';
+  // Each has the rules of the parts it is for, and no others.
+  const KIT = 'pre.mermaid {';
+  const LIGHTBOX = '.mermaid-lightbox-image';
+  const ZOOM = '.mermaid-lightbox-zoom > button';
+  const PANEL = '.mermaid-lightbox-source-panel {';
   for (const [file, has, lacks] of [
-    ['styles.css', [KIT_RULES, LIGHTBOX_RULES], [PANEL_RULES]],
-    ['styles-no-zoom.css', [KIT_RULES, LIGHTBOX_RULES], [PANEL_RULES]],
-    ['styles-no-lightbox.css', [KIT_RULES], [LIGHTBOX_RULES, PANEL_RULES]],
-    ['source-panel.css', [PANEL_RULES], [KIT_RULES, LIGHTBOX_RULES]],
+    ['styles.css', [KIT, LIGHTBOX, ZOOM, PANEL], []],
+    ['styles-no-zoom.css', [KIT, LIGHTBOX, PANEL], [ZOOM]],
+    ['styles-no-source-panel.css', [KIT, LIGHTBOX, ZOOM], [PANEL]],
+    ['styles-no-zoom-no-source-panel.css', [KIT, LIGHTBOX], [ZOOM, PANEL]],
+    ['styles-no-lightbox.css', [KIT], [LIGHTBOX, ZOOM, PANEL]],
   ]) {
     const name = `@merfolk-js/astro-mermaid-kit/${file}`;
     const stylesheet = readFileSync(

@@ -21,6 +21,28 @@ export interface Lightbox {
 }
 
 /**
+ * Tells the library each diagram's exact source, for its source panel. By the time the library loads,
+ * the drawing has replaced the text, and it would read the highlighted copy on the page. Expressive
+ * Code's has each line in a `<div>` and no line breaks in the text, and with the source view off there
+ * is no copy. `<MermaidDiagram sourcePanel={false}>` marks its diagram, which gets an empty source, and
+ * so no button in the dialog.
+ */
+function nameSources(): void {
+  for (const diagram of document.querySelectorAll('.mermaid-figure > pre.mermaid')) {
+    const off = diagram.getAttribute('data-source-panel') === 'off';
+    diagram.setAttribute(
+      'data-mermaid-source-text',
+      off ? '' : (diagram.getAttribute('data-diagram') ?? ''),
+    );
+    // The library makes a source view of its own from that text. The kit's is the only one wanted.
+    if (!diagram.closest('[data-mermaid-source]')) {
+      const onPage = diagram.parentElement!.querySelector(':scope > .mermaid-source');
+      if (onPage) diagram.setAttribute('data-mermaid-source', 'on');
+    }
+  }
+}
+
+/**
  * `tooltips`: whether the buttons show their names in the browser's tooltips. `withZoom`: whether
  * the dialog zooms. `withSourcePanel`: whether it can show the diagram's source. The code of
  * either is not loaded without it.
@@ -29,7 +51,7 @@ export function createLightbox(
   enabled: boolean,
   tooltips = true,
   withZoom = true,
-  withSourcePanel = false,
+  withSourcePanel = true,
 ): Lightbox {
   let handle: LightboxHandle | undefined;
   // Astro's view transitions swap in a new <body>, which takes the dialog with it. A
@@ -48,6 +70,8 @@ export function createLightbox(
   }
 
   async function enhanceOnce() {
+    // Every time: diagrams can be added to a page that is enhanced already.
+    if (withSourcePanel) nameSources();
     if (enhancedBody === document.body) return;
     // One at a time and with the names in the pattern: through Promise.all, a bundler keeps every
     // export of the library, and pages download more.
@@ -63,7 +87,8 @@ export function createLightbox(
       selector: "pre.mermaid:not([data-lightbox='off'])",
       tooltips,
       ...(zoomed ? { zoom: zoomed } : {}),
-      ...(panel ? { sourcePanel: panel } : {}),
+      // `source: false`: a source button on the page only where `nameSources` marked the diagram.
+      ...(panel ? { sourcePanel: panel, source: false } : {}),
     });
     enhancedBody = document.body;
   }

@@ -57,20 +57,28 @@ describe('the bundled lightbox', () => {
     ]);
   });
 
-  it('exports the source panel on its own, with its stylesheet, so a page without it loads neither', async () => {
+  it('exports the source panel on its own, so a page with sourcePanel: false does not load its code', async () => {
     const module = await import(/* @vite-ignore */ join(DIST, 'lightbox-source.js'));
     expect(Object.keys(module)).toEqual(['sourcePanel']);
-    expect(read('source-panel.css')).toContain('.mermaid-lightbox-source-panel {');
-    expect(read('styles.css')).not.toContain('.mermaid-lightbox-source-');
     expect(read('lightbox/index.js')).not.toContain('mermaid-lightbox-source-panel');
   });
 
-  it('exports zoom on its own, so a page with zoom: false loads neither its code nor its styles', async () => {
+  it.each([
+    ['styles.css', true, true],
+    ['styles-no-zoom.css', false, true],
+    ['styles-no-source-panel.css', true, false],
+    ['styles-no-zoom-no-source-panel.css', false, false],
+  ])('%s has the rules of zoom: %s, and of the source panel: %s', (file, zoom, sourcePanel) => {
+    const css = read(file);
+    expect(css).toContain('.mermaid-lightbox-panel {');
+    // Not the group: the source panel's rules name it, to make room for it.
+    expect(css.includes('.mermaid-lightbox-zoom > button')).toBe(zoom);
+    expect(css.includes('.mermaid-lightbox-source-')).toBe(sourcePanel);
+  });
+
+  it('exports zoom on its own, so a page with zoom: false does not load its code', async () => {
     const module = await import(/* @vite-ignore */ join(DIST, 'lightbox-zoom.js'));
     expect(Object.keys(module)).toEqual(['zoom']);
-    expect(read('styles.css')).toContain('.mermaid-lightbox-zoom {');
-    expect(read('styles-no-zoom.css')).toContain('.mermaid-lightbox-panel {');
-    expect(read('styles-no-zoom.css')).not.toContain('.mermaid-lightbox-zoom');
     expect(read('lightbox/index.js')).not.toContain('mermaid-lightbox-zoom');
   });
 });

@@ -17,8 +17,8 @@ export interface ClientConfig {
   tooltips?: false;
   /** The `zoom` option. Absent when it is on. */
   zoom?: false;
-  /** The `sourcePanel` option. Absent when it is off. */
-  sourcePanel?: true;
+  /** The `sourcePanel` option. Absent when it is on. */
+  sourcePanel?: false;
   /** `mermaidInitConfig(o, 'light')` */
   light: Record<string, unknown>;
   /** `mermaidInitConfig(o, 'dark')` */

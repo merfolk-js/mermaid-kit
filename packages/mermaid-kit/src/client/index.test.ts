@@ -73,7 +73,9 @@ beforeEach(() => {
   }) as typeof document.addEventListener);
 });
 
-afterEach(() => {
+afterEach(async () => {
+  // A runtime still loading the lightbox would call the next test's mocks.
+  await settle();
   for (const observer of observers) observer.disconnect();
   for (const [type, listener] of listeners) document.removeEventListener(type, listener);
   vi.restoreAllMocks();

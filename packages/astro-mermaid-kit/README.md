@@ -58,7 +58,7 @@ mermaidKit({
   lightbox: true,
   tooltips: true,
   zoom: true,
-  sourcePanel: false,
+  sourcePanel: true,
   sourceView: 'auto',
   figureClass: undefined,
   langs: ['mermaid'],
@@ -81,7 +81,7 @@ mermaidKit({
 | `lightbox`      | `boolean`                                                                | `true`                                                                | The Enlarge button and dialog. `false` also turns off the source view, which only the lightbox's `</>` button shows, and a page then loads neither the lightbox's JavaScript nor its CSS. See [Enlarge images too](#enlarge-images-too).                                                                                                  |
 | `tooltips`      | `boolean`                                                                | `true`                                                                | Whether the Enlarge, source and close buttons show their names in the browser's own tooltips, from `title`. `false` leaves `title` off, for a site that shows tooltips of its own; each button keeps its `aria-label`.                                                                                                                    |
 | `zoom`          | `boolean`                                                                | `true`                                                                | Whether the dialog zooms: zoom in, zoom out and fit buttons, pinch, drag, double-click, and the `+`, `-` and `0` keys. About 3.8 kB of JavaScript, on a page with a diagram, and 1.5 kB of CSS, gzipped. With `false` a page loads neither. Always off with `lightbox: false`.                                                            |
-| `sourcePanel`   | `boolean`                                                                | `false`                                                               | **Opt-in.** Lets the dialog show the diagram's source: a `</>` button there opens a panel with the source and a Copy button. Off, a page loads nothing for it; on, about 1.4 kB of JavaScript, on a page with a diagram, and 1.9 kB of CSS, gzipped. Always off with `lightbox: false` or `sourceView: false`.                            |
+| `sourcePanel`   | `boolean`                                                                | `true`                                                                | Whether the dialog can show the diagram's source: a `</>` button there opens a panel with the source and a Copy button. About 1.4 kB of JavaScript, on a page with a diagram, and 1.9 kB of CSS, gzipped. With `false` a page loads neither. Always off with `lightbox: false`. Separate from `sourceView`, the source on the page.       |
 | `sourceView`    | `'auto' \| 'shiki' \| 'expressive-code' \| false`                        | `'auto'`                                                              | The highlighted source behind the `</>` button. `'auto'` picks Expressive Code when `astro-expressive-code` or Starlight is listed in `integrations`, otherwise Shiki, or plain text with `syntaxHighlight: false`. Always off with `lightbox: false`.                                                                                    |
 | `figureClass`   | `string`                                                                 | none                                                                  | Extra classes for the figure and the caption, such as `not-prose` on a Tailwind Typography site. Under Starlight the kit adds `not-content` itself.                                                                                                                                                                                       |
 | `langs`         | `string[]`                                                               | `['mermaid']`                                                         | The fence languages that become figures. The list replaces the default: `['mermaid', 'mmd']` draws both, `['mmd']` leaves a `mermaid` fence a code block. Names match exactly. On a Shiki site the other names become aliases of the Mermaid grammar.                                                                                     |
@@ -786,9 +786,10 @@ See [Per-diagram settings](#per-diagram-settings).
 <MermaidDiagram code={code} width={400} align="left" />
 ```
 
-Three optional props turn a part off for one diagram: `caption={false}`, `sourceView={false}` and
-`lightbox={false}`. They cannot turn on a part the site config turned off. The source view is
-shown only by the lightbox's `</>` button, so `lightbox={false}` leaves out the source view too.
+Four optional props turn a part off for one diagram: `caption={false}`, `sourceView={false}`,
+`sourcePanel={false}` and `lightbox={false}`. To show a diagram's source nowhere, turn off both
+`sourceView` and `sourcePanel`. They cannot turn on a part the site config turned off. The source view is
+shown only by the lightbox's `</>` button, and the source panel is in its dialog, so `lightbox={false}` leaves out both.
 For a bare diagram, with no caption, source view or Enlarge button, as in a demo that shows and
 hides it with its own controls:
 
@@ -890,7 +891,8 @@ are inlined in it, so your CSS pipeline has no `@import` to resolve.
 With `zoom: false`, import `@merfolk-js/astro-mermaid-kit/styles-no-zoom.css` in its place: the same stylesheet
 without the zoom rules.
 
-With `sourcePanel: true`, import `@merfolk-js/astro-mermaid-kit/source-panel.css` after either of them.
+With `sourcePanel: false`, import `styles-no-source-panel.css` from the same place, or
+`styles-no-zoom-no-source-panel.css` with both off.
 
 With `lightbox: false`, import `@merfolk-js/astro-mermaid-kit/styles-no-lightbox.css` in its place. It
 is the same stylesheet without the rules of the lightbox and the source view: about 1 kB gzipped, where
@@ -1188,7 +1190,9 @@ const runtime = start(kit.clientConfig);
 With `zoom: false`, import `@merfolk-js/mermaid-kit/styles-no-zoom.css` in place of `styles.css`: the same
 stylesheet without the zoom rules.
 
-With `sourcePanel: true`, import `@merfolk-js/mermaid-kit/source-panel.css` after either of them.
+With `sourcePanel: false`, import `styles-no-source-panel.css` from the same place, or
+`styles-no-zoom-no-source-panel.css` with both off. `resolveAssets()` returns the name of the right
+one as `stylesheet`.
 
 With `lightbox: false`, import `@merfolk-js/mermaid-kit/styles-no-lightbox.css` in place of
 `styles.css`: the same stylesheet without the lightbox's rules. A page that calls `enhanceImages()` or

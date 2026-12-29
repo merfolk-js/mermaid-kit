@@ -61,9 +61,10 @@ export interface MermaidKitOptions {
   zoom?: boolean;
   /**
    * Whether the lightbox's dialog can show the diagram's source: a `</>` button there opens a panel
-   * with the source, as plain text, and a Copy button. Default `false`, and then no page loads any of
-   * its code or styles. A site that imports the stylesheet itself imports `source-panel.css` after it.
-   * Always off with `lightbox: false` or `sourceView: false`.
+   * with the source, as plain text, and a Copy button. Default `true`. With `false`, no page loads any
+   * of its code, and the stylesheet a framework package adds is one without its rules
+   * (`styles-no-source-panel.css`). Always off with `lightbox: false`. `sourceView` is the source on
+   * the page, and each can be off without the other.
    */
   sourcePanel?: boolean;
   sourceView?: 'auto' | 'shiki' | 'expressive-code' | false;
@@ -162,7 +163,7 @@ export interface ResolvedOptions {
   tooltips: boolean;
   /** Never `true` without the lightbox. */
   zoom: boolean;
-  /** Never `true` without the lightbox and the source view. */
+  /** Never `true` without the lightbox. */
   sourcePanel: boolean;
   sourceView: 'shiki' | 'expressive-code' | 'plain' | false;
   /** Extra class names for every figure and caption. */
@@ -270,10 +271,7 @@ export function resolveOptions(user: MermaidKitOptions, env: SiteEnv = {}): Reso
     lightbox,
     tooltips: resolveBoolean('tooltips', user.tooltips, true),
     zoom: resolveBoolean('zoom', user.zoom, true) && lightbox,
-    sourcePanel:
-      resolveBoolean('sourcePanel', user.sourcePanel, false) &&
-      lightbox &&
-      user.sourceView !== false,
+    sourcePanel: resolveBoolean('sourcePanel', user.sourcePanel, true) && lightbox,
     // The source view is shown only by the lightbox's </> button, so without the lightbox
     // nothing could show it.
     sourceView: lightbox ? resolveSourceView(user.sourceView, env.highlighter ?? 'shiki') : false,
@@ -375,9 +373,9 @@ export function clientConfig(o: ResolvedOptions): ClientConfig {
     lightbox: o.lightbox,
     // Only when they are off, so a site that sets nothing sends the same config as before.
     ...(o.tooltips ? {} : { tooltips: false as const }),
-    // The same for zoom, which without the lightbox is off anyway.
+    // The same for these two, which without the lightbox are off anyway.
     ...(o.lightbox && !o.zoom ? { zoom: false as const } : {}),
-    ...(o.sourcePanel ? { sourcePanel: true as const } : {}),
+    ...(o.lightbox && !o.sourcePanel ? { sourcePanel: false as const } : {}),
     light: mermaidInitConfig(o, 'light'),
     dark: mermaidInitConfig(o, 'dark'),
     // Only with Mermaid's own look, so every other site sends the same config as before.
@@ -402,4 +400,14 @@ export function resolveMermaidConfig(options: MermaidKitOptions, mode: Mode): Me
   // Typed from the `mermaid` peer with a type-only import, which compiles away. The object is
   // the kit's pinned settings with `mermaidConfig` merged over them, so it is Mermaid's config.
   return mermaidInitConfig(resolveOptions(options), mode) as MermaidConfig;
+}
+
+/** The file name of the stylesheet with the rules these settings need, and no others. */
+export function stylesheetFor(
+  config: Pick<ClientConfig, 'lightbox' | 'zoom' | 'sourcePanel'>,
+): string {
+  if (!config.lightbox) return 'styles-no-lightbox.css';
+  const zoom = config.zoom === false ? '-no-zoom' : '';
+  const sourcePanel = config.sourcePanel === false ? '-no-source-panel' : '';
+  return `styles${zoom}${sourcePanel}.css`;
 }

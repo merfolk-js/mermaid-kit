@@ -12,8 +12,9 @@ The core it is built on is `@merfolk-js/mermaid-kit` 0.4.0.
 
 ### Added
 
-- The `sourcePanel` option, off by default: `sourcePanel: true` lets the enlarged view show the diagram's
-  source. See [sourcePanel](https://merfolk-astro.jasonworden.com/options/#sourcepanel).
+- The enlarged view can show the diagram's source. `sourcePanel: false` turns it off, and then no page loads
+  its code or styles. A site with `sourceView: false` has it too, unless it adds that. See
+  [sourcePanel](https://merfolk-astro.jasonworden.com/options/#sourcepanel).
 
 ## 0.2.0
 

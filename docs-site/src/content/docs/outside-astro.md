@@ -101,7 +101,9 @@ const runtime = start(kit.clientConfig);
 With `zoom: false`, import `@merfolk-js/mermaid-kit/styles-no-zoom.css` in place of `styles.css`: the same
 stylesheet without the zoom rules.
 
-With `sourcePanel: true`, import `@merfolk-js/mermaid-kit/source-panel.css` after either of them.
+With `sourcePanel: false`, import `styles-no-source-panel.css` from the same place, or
+`styles-no-zoom-no-source-panel.css` with both off. `resolveAssets()` returns the name of the right
+one as `stylesheet`.
 
 With `lightbox: false`, import `@merfolk-js/mermaid-kit/styles-no-lightbox.css` in place of
 `styles.css`: the same stylesheet without the lightbox's rules. A page that calls `enhanceImages()` or

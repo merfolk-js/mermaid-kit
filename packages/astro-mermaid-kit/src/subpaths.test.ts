@@ -48,8 +48,9 @@ const FROM_CORE: Record<string, string[]> = {
 const STYLESHEETS = [
   './styles.css',
   './styles-no-zoom.css',
+  './styles-no-source-panel.css',
+  './styles-no-zoom-no-source-panel.css',
   './styles-no-lightbox.css',
-  './source-panel.css',
 ];
 
 /** The source file a subpath is compiled from. */

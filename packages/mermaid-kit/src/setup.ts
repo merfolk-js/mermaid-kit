@@ -2,7 +2,7 @@
 // and injects on an Astro site. Imports nothing from Astro or Node, so it runs in a build script or
 // in the browser; setup.test.ts checks that.
 import type { ClientConfig } from './client/index.js';
-import { clientConfig, resolveOptions } from './options.js';
+import { clientConfig, resolveOptions, stylesheetFor } from './options.js';
 import type { MermaidKitOptions } from './options.js';
 import { paletteCss } from './palettes/css.js';
 
@@ -27,6 +27,11 @@ export interface KitAssets {
   clientConfig: ClientConfig;
   /** The palette's custom properties, for a stylesheet or a `<style>` element. */
   paletteCss: string;
+  /**
+   * The stylesheet to load, a file this package exports: `styles.css`, or the one without the rules
+   * of what the options turn off.
+   */
+  stylesheet: string;
 }
 
 /**
@@ -35,8 +40,10 @@ export interface KitAssets {
  */
 export function resolveAssets(options: SetupOptions = {}): KitAssets {
   const resolved = resolveOptions(options);
+  const config = clientConfig(resolved);
   return {
-    clientConfig: clientConfig(resolved),
+    clientConfig: config,
     paletteCss: paletteCss(resolved.palette, resolved.darkSelector),
+    stylesheet: stylesheetFor(config),
   };
 }

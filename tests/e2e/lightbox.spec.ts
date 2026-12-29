@@ -13,8 +13,6 @@ test('Enlarge opens the diagram in a dialog and Escape closes it', async ({ page
   const dialog = page.getByRole('dialog');
   await expect(dialog).toBeVisible();
   await expect(dialog.locator('svg').first()).toBeVisible();
-  // The source panel is opt-in, and own-look.spec.ts tests it.
-  await expect(dialog.getByRole('button', { name: 'Show source' })).toHaveCount(0);
 
   await page.keyboard.press('Escape');
   await expect(dialog).toBeHidden();
@@ -70,4 +68,26 @@ test('the dialog has buttons that zoom the diagram in, out and back to fit', asy
   await button('Fit to view').click();
   await expect.poll(async () => Math.abs((await width()) - fit)).toBeLessThan(1);
   expect(errors).toEqual([]);
+});
+
+test('the dialog shows the source, line breaks included, and hides it', async ({ page }) => {
+  await page.goto('/flowchart/');
+  await expectDiagramsRendered(page);
+  await page.locator('.mermaid-enlarge').first().click();
+  const dialog = page.getByRole('dialog');
+  const panel = dialog.getByRole('region', { name: 'Mermaid source' });
+  await expect(panel).toBeHidden();
+
+  await dialog.getByRole('button', { name: 'Show source' }).click();
+  await expect(panel).toBeVisible();
+  // From the stylesheet: without the panel's rules it is a plain block.
+  await expect(panel).toHaveCSS('position', 'absolute');
+  await expect(panel.getByRole('button', { name: 'Copy' })).toBeVisible();
+  // Not `toHaveText`, which ignores line breaks. Expressive Code's copy on the page has none.
+  const source = await page.locator('pre.mermaid').first().getAttribute('data-diagram');
+  expect(source).toContain('\n');
+  expect(await panel.locator('pre').textContent()).toBe(source);
+
+  await dialog.getByRole('button', { name: 'Hide source' }).click();
+  await expect(panel).toBeHidden();
 });

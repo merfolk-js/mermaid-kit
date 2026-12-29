@@ -1,7 +1,7 @@
 import { fileURLToPath } from 'node:url';
 import type { AstroConfig, AstroIntegration, AstroIntegrationLogger } from 'astro';
 import { mermaidGrammar, mermaidInMarkdown } from '@merfolk-js/mermaid-kit/grammar';
-import { clientConfig } from '@merfolk-js/mermaid-kit/internal';
+import { clientConfig, stylesheetFor } from '@merfolk-js/mermaid-kit/internal';
 import type { ShikiThemeSettings } from '@merfolk-js/mermaid-kit/internal';
 import {
   createValidator,
@@ -216,16 +216,7 @@ export function mermaidKit(
         // before Mermaid draws.
         const css = [
           ...(resolved.inject.styles
-            ? [
-                !resolved.lightbox
-                  ? `import '@merfolk-js/astro-mermaid-kit/styles-no-lightbox.css';`
-                  : resolved.zoom
-                    ? `import '@merfolk-js/astro-mermaid-kit/styles.css';`
-                    : `import '@merfolk-js/astro-mermaid-kit/styles-no-zoom.css';`,
-                ...(resolved.sourcePanel
-                  ? [`import '@merfolk-js/astro-mermaid-kit/source-panel.css';`]
-                  : []),
-              ]
+            ? [`import '@merfolk-js/astro-mermaid-kit/${stylesheetFor(clientConfig(resolved))}';`]
             : []),
           ...(resolved.inject.palette ? [`import ${JSON.stringify(paletteCssPath())};`] : []),
         ];

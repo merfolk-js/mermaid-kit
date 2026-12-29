@@ -15,7 +15,7 @@ mermaidKit({
   lightbox: true,
   tooltips: true,
   zoom: true,
-  sourcePanel: false,
+  sourcePanel: true,
   sourceView: 'auto',
   figureClass: undefined,
   langs: ['mermaid'],
@@ -266,22 +266,26 @@ enhanceImages({ zoom: zoom() });
 
 ## `sourcePanel`
 
-Type: `boolean`. Default: `false`.
+Type: `boolean`. Default: `true`.
 
 Lets readers see a diagram's source in the lightbox's dialog. A `</>` button beside the close button opens
-a panel with the source and a Copy button:
+a panel with the source, as plain text, and a Copy button. On a wide screen the source is beside the
+diagram, which shrinks to fit. On a narrow one, or where the diagram would be cut off, it covers the diagram
+until the reader hides it.
+
+This is separate from [`sourceView`](#sourceview), the highlighted source on the page. Turn off either one
+and the other stays:
 
 ```ts
-mermaidKit({ sourcePanel: true });
+mermaidKit({ sourcePanel: false }); // source on the page only
+mermaidKit({ sourceView: false }); // source in the dialog only
 ```
 
-On a wide screen the source is beside the diagram, which shrinks to fit. On a narrow one, or where the
-diagram would be cut off, it covers the diagram until the reader hides it. The panel shows plain text; the
-`</>` button on the page still shows the highlighted [source view](#sourceview).
-
-It adds about 1.4 kB of JavaScript, on a page with a diagram, and 1.9 kB of CSS, gzipped. Off, a page loads
-neither. If you import the stylesheet yourself, import `@merfolk-js/astro-mermaid-kit/source-panel.css`
-after it. The panel is always off with `lightbox: false` or `sourceView: false`.
+It adds about 1.4 kB of JavaScript, on a page with a diagram, and 1.9 kB of CSS, gzipped. With `false`, a
+page loads neither. If you import the stylesheet yourself, then import
+`@merfolk-js/astro-mermaid-kit/styles-no-source-panel.css` in place of `styles.css`, or
+`styles-no-zoom-no-source-panel.css` with `zoom: false` too. The panel is always off with
+`lightbox: false`.
 
 ## `sourceView`
 

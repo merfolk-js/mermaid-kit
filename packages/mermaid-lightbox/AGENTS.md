@@ -45,8 +45,8 @@ To ignore a false positive, do it as narrowly as possible and say why beside it:
   repository's `CHANGELOG.md`, and bump nothing here: `version` stays at 0.11.0, the last one
   published. `CHANGELOG.md` in this folder covers the versions up to that one.
 - **Both add-ons are in the kit.** The core copies `mermaid-lightbox.js`, `zoom.js`, `source.js`, their
-  types and every stylesheet, in `scripts/build-lightbox.mjs` and `scripts/build-styles.mjs`. Zoom is on
-  by default and the source panel is opt-in.
+  types and every stylesheet, in `scripts/build-lightbox.mjs` and `scripts/build-styles.mjs`. Both
+  are on by default.
 - **The Playwright image tag in `ci.yml` tracks `@playwright/test`.** The browser and benchmark
   jobs run in `mcr.microsoft.com/playwright:vX.Y.Z-noble`, whose browsers only work with that
   Playwright version. Dependabot can't update the image, so bump its tag in the PR that bumps

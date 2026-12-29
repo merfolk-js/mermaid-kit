@@ -60,18 +60,16 @@ describe('the virtual modules', () => {
   it('have no zoom styles, and tell the runtime, with zoom: false', () => {
     const css = load('virtual:vitepress-mermaid-kit/styles.css', { zoom: false });
     expect(css.startsWith(coreCss('styles-no-zoom.css'))).toBe(true);
-    expect(css).not.toContain('.mermaid-lightbox-zoom');
+    expect(css).not.toContain('.mermaid-lightbox-zoom > button');
     expect(load('virtual:vitepress-mermaid-kit', { zoom: false })).toContain('"zoom":false');
   });
 
-  it('have the source panel, and tell the runtime, with sourcePanel: true', () => {
-    const css = load('virtual:vitepress-mermaid-kit/styles.css', { sourcePanel: true });
-    expect(css.startsWith(`${coreCss('styles.css')}\n${coreCss('source-panel.css')}`)).toBe(true);
-    expect(load('virtual:vitepress-mermaid-kit', { sourcePanel: true })).toContain(
-      '"sourcePanel":true',
-    );
-    expect(load('virtual:vitepress-mermaid-kit/styles.css')).not.toContain(
-      '.mermaid-lightbox-source-',
+  it('have no source panel styles, and tell the runtime, with sourcePanel: false', () => {
+    const css = load('virtual:vitepress-mermaid-kit/styles.css', { sourcePanel: false });
+    expect(css.startsWith(coreCss('styles-no-source-panel.css'))).toBe(true);
+    expect(css).not.toContain('.mermaid-lightbox-source-');
+    expect(load('virtual:vitepress-mermaid-kit', { sourcePanel: false })).toContain(
+      '"sourcePanel":false',
     );
   });
 
