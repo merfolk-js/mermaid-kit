@@ -98,10 +98,17 @@ describe('createLightbox', () => {
       expect(onPage()).toBe(1);
     });
 
-    it('has the line breaks of the source, whatever highlighted the copy on the page', async () => {
+    const code = () => dialog()!.querySelector('.mermaid-lightbox-source-panel code')!;
+
+    it('shows the highlighted copy from the page, a line for each of its lines', async () => {
       await open(figure());
-      const code = dialog()!.querySelector('.mermaid-lightbox-source-panel code');
-      expect(code!.textContent).toBe('flowchart LR\n  A --> B');
+      const lines = [...code().querySelectorAll('.ec-line')].map((line) => line.textContent);
+      expect(lines).toEqual(['flowchart LR', '  A --> B']);
+    });
+
+    it('has the line breaks of the source where the page has no copy', async () => {
+      await open(figure(''));
+      expect(code().textContent).toBe('flowchart LR\n  A --> B');
     });
 
     it('is there with the source view off, and adds no source button to the page', async () => {

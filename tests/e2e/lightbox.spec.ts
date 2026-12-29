@@ -82,11 +82,12 @@ test('the dialog shows the source, line breaks included, and hides it', async ({
   await expect(panel).toBeVisible();
   // From the stylesheet: without the panel's rules it is a plain block.
   await expect(panel).toHaveCSS('position', 'absolute');
-  await expect(panel.getByRole('button', { name: 'Copy' })).toBeVisible();
-  // Not `toHaveText`, which ignores line breaks. Expressive Code's copy on the page has none.
+  // The highlighted code from the page, without the copy button some highlighters put beside it.
+  await expect(panel.getByRole('button')).toHaveCount(0);
+  // Not `toHaveText`, which ignores line breaks. As it is seen: Expressive Code has a `<div>` a line.
   const source = await page.locator('pre.mermaid').first().getAttribute('data-diagram');
   expect(source).toContain('\n');
-  expect(await panel.locator('pre').textContent()).toBe(source);
+  expect((await panel.locator('pre').innerText()).trim()).toBe(source!.trim());
 
   await dialog.getByRole('button', { name: 'Hide source' }).click();
   await expect(panel).toBeHidden();

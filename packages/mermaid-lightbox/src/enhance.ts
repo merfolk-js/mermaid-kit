@@ -425,6 +425,7 @@ export function enhanceMermaid(options: EnhanceOptions = {}): LightboxHandle {
         natural,
         limits: { min: minScale, max: maxScale },
         source: sourceWanted(diagram, true) ? sourceOf(diagram) : undefined,
+        sourceBlock: (figure && givenPanel(figure)) ?? undefined,
         name: text.enlarged(label),
         close: text.close,
       },

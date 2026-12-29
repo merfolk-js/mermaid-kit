@@ -61,10 +61,10 @@ export interface MermaidKitOptions {
   zoom?: boolean;
   /**
    * Whether the lightbox's dialog can show the diagram's source: a `</>` button there opens a panel
-   * with the source, as plain text, and a Copy button. Default `true`. With `false`, no page loads any
-   * of its code, and the stylesheet a framework package adds is one without its rules
-   * (`styles-no-source-panel.css`). Always off with `lightbox: false`. `sourceView` is the source on
-   * the page, and each can be off without the other.
+   * with the source, highlighted as `sourceView` has it on the page, or as plain text with that off.
+   * Default `true`. With `false`, no page loads any of its code, and the stylesheet a framework
+   * package adds is one without its rules (`styles-no-source-panel.css`). Always off with
+   * `lightbox: false`. `sourceView` is the source on the page, and each can be off without the other.
    */
   sourcePanel?: boolean;
   sourceView?: 'auto' | 'shiki' | 'expressive-code' | false;

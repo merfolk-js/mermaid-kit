@@ -12,10 +12,12 @@ release may change options or markup.
 ### Added
 
 - The enlarged view can show the diagram's source: a `</>` button in the dialog opens it beside the diagram,
-  or over it on a narrow screen, with a Copy button. On by default. `sourcePanel: false` turns it off, and
+  or over it on a narrow screen, highlighted as it is on the page. On by default. `sourcePanel: false` turns it off, and
   then no page loads its code or styles. It is separate from `sourceView`, the source on the page: either
   can be off without the other. **A site with `sourceView: false` now has the source in the dialog; add
   `sourcePanel: false` to keep it out.** See "sourcePanel" on the docs site's Options page.
+- Custom properties style that panel to match a site: `--mermaid-lightbox-source-bg`, `-text`, `-border`,
+  `-border-width`, `-radius`, `-header-bg`, `-header-text`, `-font`, `-padding` and `-width`.
 - `<MermaidDiagram sourcePanel={false}>` leaves the source out of one diagram's enlarged view. A diagram with
   `sourceView={false}` needs it too, to show its source nowhere.
 - `styles-no-source-panel.css` and `styles-no-zoom-no-source-panel.css`, from

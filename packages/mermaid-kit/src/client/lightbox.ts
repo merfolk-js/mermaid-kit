@@ -21,11 +21,10 @@ export interface Lightbox {
 }
 
 /**
- * Tells the library each diagram's exact source, for its source panel. By the time the library loads,
- * the drawing has replaced the text, and it would read the highlighted copy on the page. Expressive
- * Code's has each line in a `<div>` and no line breaks in the text, and with the source view off there
- * is no copy. `<MermaidDiagram sourcePanel={false}>` marks its diagram, which gets an empty source, and
- * so no button in the dialog.
+ * Tells the library each diagram's exact source. The panel in the dialog shows the highlighted copy
+ * on the page, but with the source view off there is none, and by the time the library loads, the
+ * drawing has replaced the text. `<MermaidDiagram sourcePanel={false}>` marks its diagram, which gets
+ * an empty source, and so no button in the dialog.
  */
 function nameSources(): void {
   for (const diagram of document.querySelectorAll('.mermaid-figure > pre.mermaid')) {

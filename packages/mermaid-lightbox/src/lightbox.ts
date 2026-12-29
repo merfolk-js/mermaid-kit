@@ -11,6 +11,8 @@ export interface LightboxShown {
   limits: ScaleLimits;
   /** A diagram's Mermaid source, if it is known and the page doesn't hide it. */
   source?: string | undefined;
+  /** The page's own block with that source, which can have its highlighting. */
+  sourceBlock?: Element | undefined;
 }
 
 /**

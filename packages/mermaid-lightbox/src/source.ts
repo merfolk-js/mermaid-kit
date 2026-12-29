@@ -1,4 +1,4 @@
-import type { LightboxPanel } from './lightbox';
+import type { LightboxPanel, LightboxShown } from './lightbox';
 
 /** The source panel's text. */
 export interface SourcePanelText {
@@ -8,12 +8,6 @@ export interface SourcePanelText {
   hide: string;
   /** Heading of the panel, which also names it. */
   label: string;
-  /** Text of the copy button. */
-  copy: string;
-  /** What the copy button says for a moment after it has copied, and a screen reader hears. */
-  copied: string;
-  /** Shown when the browser won't copy, with the source selected. `keys` is Ctrl+C or ⌘C. */
-  copyHint: (keys: string) => string;
 }
 
 /** SVG markup for the button's icon. */
@@ -40,24 +34,19 @@ const DEFAULT_TEXT: SourcePanelText = {
   show: 'Show source',
   hide: 'Hide source',
   label: 'Mermaid source',
-  copy: 'Copy',
-  copied: 'Copied',
-  copyHint: (keys) => `Press ${keys} to copy`,
 };
 
 /** The narrowest dialog panel, in rem, with room for the source beside the content. */
 const BESIDE_FROM = 56;
-
-/** How long the copy button says that it has copied, in milliseconds. */
-const COPIED_TIME = 1500;
 
 /** On the dialog while the source shows, and while it is beside the content. See source.css. */
 const OPEN_CLASS = 'mermaid-lightbox-source-open';
 const BESIDE_CLASS = 'mermaid-lightbox-source-beside';
 
 const PANEL_CLASS = 'mermaid-lightbox-source-panel';
-/** On the status while there is something in it to see, and not only to hear. */
-const HINT_CLASS = 'mermaid-lightbox-source-hint';
+
+/** How far below `minScale` a diagram may go to fit beside its source, as a share of it. */
+const BESIDE_MIN = 0.5;
 
 /** A page's own icon, and the button that has one. See style.css. */
 const ICON_CLASS = 'mermaid-lightbox-icon';
@@ -65,6 +54,28 @@ const HAS_ICON_CLASS = 'mermaid-lightbox-has-icon';
 
 /** Tells the panels of several dialogs apart, as `aria-controls` needs an ID. */
 let count = 0;
+
+/**
+ * A copy of the code in the page's own source block, as its highlighter made it: the
+ * `<pre>`, in empty copies of what is around it, as a highlighter's styles can depend on
+ * those. Without the rest of the block, such as its copy button or a `<script>`.
+ */
+function copyCode(block: Element | undefined): Element | undefined {
+  const pre = block?.querySelector('pre');
+  if (!pre) return;
+  let copy = pre.cloneNode(true) as Element;
+  for (let el = pre.parentElement!; el !== block; el = el.parentElement!) {
+    const around = el.cloneNode(false) as Element;
+    around.append(copy);
+    copy = around;
+  }
+  // The page has these IDs already, and it is the box around the copy that scrolls.
+  for (const el of [copy, ...copy.querySelectorAll('*')]) {
+    el.removeAttribute('id');
+    el.removeAttribute('tabindex');
+  }
+  return copy;
+}
 
 /**
  * A diagram's Mermaid source in the enlarged view: pass `sourcePanel()` as the
@@ -86,13 +97,8 @@ export function sourcePanel(options: SourcePanelOptions = {}): LightboxPanel {
       if (className) el.className = className;
       return el;
     };
-    const createButton = (className: string) => {
-      const button = create('button', className);
-      button.type = 'button';
-      return button;
-    };
-
-    const toggle = createButton('mermaid-lightbox-source-toggle');
+    const toggle = create('button', 'mermaid-lightbox-source-toggle');
+    toggle.type = 'button';
     // The core's setIcon(), of which this file can import only the types.
     if (icons.source) {
       const icon = create('span', ICON_CLASS);
@@ -110,73 +116,35 @@ export function sourcePanel(options: SourcePanelOptions = {}): LightboxPanel {
     label.id = `${section.id}-label`;
     label.textContent = text.label;
     section.setAttribute('aria-labelledby', label.id);
-    const status = create('span', 'mermaid-lightbox-source-status');
-    status.setAttribute('aria-live', 'polite');
-    const copyButton = createButton('mermaid-lightbox-source-copy');
-    header.append(label, status, copyButton);
-    const pre = create('pre', '');
+    header.append(label);
+    const body = create('div', 'mermaid-lightbox-source-body');
     // So that the keyboard can scroll it.
-    pre.tabIndex = 0;
-    const code = create('code', '');
-    pre.append(code);
-    section.append(header, pre);
+    body.tabIndex = 0;
+    section.append(header, body);
 
-    // Counts the presses of the copy button and what ends them, so that a copy
-    // the browser is slow to finish says nothing in a later opening.
-    let attempt = 0;
-    let copiedTimer: ReturnType<typeof setTimeout> | undefined;
-
-    const resetCopy = () => {
-      attempt++;
-      view.clearTimeout(copiedTimer);
-      copyButton.textContent = text.copy;
-      status.textContent = '';
-      status.classList.remove(HINT_CLASS);
-    };
-
-    const copy = async () => {
-      resetCopy();
-      const current = attempt;
-      let copied = true;
-      try {
-        // There is no `clipboard` on a page without HTTPS, and it can refuse.
-        await view.navigator.clipboard.writeText(code.textContent);
-      } catch {
-        copied = false;
-      }
-      if (current !== attempt) return;
-      if (copied) {
-        copyButton.textContent = status.textContent = text.copied;
-        copiedTimer = view.setTimeout(resetCopy, COPIED_TIME);
-        return;
-      }
-      view.getSelection()?.selectAllChildren(code);
-      const apple = /Mac|iP(hone|ad|od)/.test(view.navigator.platform);
-      status.textContent = text.copyHint(apple ? '⌘C' : 'Ctrl+C');
-      status.classList.add(HINT_CLASS);
-    };
-
-    const inner = dialog.querySelector<HTMLElement>('.mermaid-lightbox-inner');
-    /** Whether the content is wider than its space, so that part of it is out of sight. */
-    const clipped = () => !!inner && inner.scrollWidth > inner.clientWidth + 1;
-    /** Put the source beside the content or over it, and fit the content to the space it has. */
-    const setBeside = (beside: boolean, fit = true) => {
-      if (dialog.classList.contains(BESIDE_CLASS) === beside) return;
-      dialog.classList.toggle(BESIDE_CLASS);
-      if (fit) refit();
-    };
+    let shown: LightboxShown | undefined;
+    /** The limits the content came with. */
+    let limits: LightboxShown['limits'] | undefined;
     /**
-     * Put the source beside the content if there is room for both. Content only gets
-     * so small, so beside the source it can be cut off where on its own it was whole:
-     * then the source goes over it.
+     * Put the source beside the content where there is room for it, or else over it, and
+     * fit the content to the space it has. Beside the source that can take a smaller scale
+     * than the content opens at, so that a wide diagram is not cut off.
      */
-    const layOut = (fit = true) => {
+    const layOut = () => {
       const rem = parseFloat(view.getComputedStyle(doc.documentElement).fontSize);
-      if (section.hidden || panel.offsetWidth < BESIDE_FROM * rem) return setBeside(false, fit);
-      setBeside(false);
-      const whole = !clipped();
-      setBeside(true);
-      if (whole && clipped()) setBeside(false);
+      const beside = !section.hidden && panel.offsetWidth >= BESIDE_FROM * rem;
+      dialog.classList.toggle(BESIDE_CLASS, beside);
+      if (!shown || !limits) return;
+      const moved = beside || shown.limits !== limits;
+      shown.limits = limits;
+      if (beside) {
+        const { paddingLeft, paddingRight } = view.getComputedStyle(panel);
+        const width = panel.clientWidth - parseFloat(paddingLeft) - parseFloat(paddingRight);
+        const { min, max } = limits;
+        const fit = Math.max(min * BESIDE_MIN, width / shown.natural.width || 0);
+        shown.limits = { min: Math.min(min, fit), max };
+      }
+      if (moved) refit();
     };
     // Fitting the content can change the panel's height, which would call this again
     // and again: only another width is a reason to measure.
@@ -194,18 +162,24 @@ export function sourcePanel(options: SourcePanelOptions = {}): LightboxPanel {
       toggle.setAttribute('aria-expanded', String(open));
       toggle.setAttribute('aria-label', name);
       if (tooltips) toggle.title = name;
-      resetCopy();
       // The border box, as making room changes only what is inside it.
       if (open) observer.observe(panel, { box: 'border-box' });
       else observer.disconnect();
     };
 
-    /** Back to closed, for an opening with this source. The core fits the content itself. */
-    const reset = (source = '') => {
+    /** Back to closed, for an opening with `next`. The core fits the content itself. */
+    const reset = (next?: LightboxShown) => {
+      shown = undefined;
       setOpen(false);
-      layOut(false);
+      layOut();
+      shown = next;
+      limits = next?.limits;
+      const source = next?.source ?? '';
       toggle.hidden = !source;
-      code.textContent = source;
+      const plain = create('pre', '');
+      plain.append(create('code', ''));
+      plain.firstElementChild!.textContent = source;
+      body.replaceChildren(copyCode(next?.sourceBlock) ?? plain);
     };
 
     toggle.addEventListener('click', () => {
@@ -213,7 +187,6 @@ export function sourcePanel(options: SourcePanelOptions = {}): LightboxPanel {
       width = panel.offsetWidth;
       layOut();
     });
-    copyButton.addEventListener('click', () => void copy());
     // Another add-on's keys and zoom gestures would act on the content: keys pressed in
     // the source, and all of them while it covers the content. In the capture phase, as
     // the add-on listens on the dialog too. What the browser does with them still happens:
@@ -257,6 +230,6 @@ export function sourcePanel(options: SourcePanelOptions = {}): LightboxPanel {
     closeButton.after(section);
     reset();
 
-    return ({ source }) => reset(source);
+    return reset;
   };
 }

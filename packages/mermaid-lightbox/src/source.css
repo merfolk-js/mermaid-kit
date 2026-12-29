@@ -6,6 +6,14 @@
  * is the image in the one for the source buttons on the page:
  *
  *   --mermaid-lightbox-icon-source
+ *
+ * The source's box has its own, each with a default from the dialog's:
+ *
+ *   --mermaid-lightbox-source-bg            --mermaid-lightbox-source-header-bg
+ *   --mermaid-lightbox-source-text          --mermaid-lightbox-source-header-text
+ *   --mermaid-lightbox-source-border        --mermaid-lightbox-source-font
+ *   --mermaid-lightbox-source-border-width  --mermaid-lightbox-source-padding
+ *   --mermaid-lightbox-source-radius        --mermaid-lightbox-source-width
  */
 
 .mermaid-lightbox-panel {
@@ -72,11 +80,20 @@
   box-sizing: border-box;
   margin: 0;
   padding: 0;
-  border: 1px solid
-    var(--mermaid-lightbox-border, color-mix(in oklab, currentColor 25%, transparent));
-  border-radius: 0.5rem;
-  background: linear-gradient(color-mix(in oklab, currentColor 5%, transparent) 0 0)
-    var(--mermaid-lightbox-bg, Canvas);
+  border: var(--mermaid-lightbox-source-border-width, 1px) solid
+    var(
+      --mermaid-lightbox-source-border,
+      var(--mermaid-lightbox-border, color-mix(in oklab, currentColor 25%, transparent))
+    );
+  border-radius: var(--mermaid-lightbox-source-radius, 0.5rem);
+  /* Keeps the corners round over the header and the code. */
+  overflow: hidden;
+  background: var(
+    --mermaid-lightbox-source-bg,
+    linear-gradient(color-mix(in oklab, currentColor 5%, transparent) 0 0)
+      var(--mermaid-lightbox-bg, Canvas)
+  );
+  color: var(--mermaid-lightbox-source-text, inherit);
   font-size: 0.8125rem;
 }
 .mermaid-lightbox-source-toggle[hidden],
@@ -94,98 +111,94 @@
   visibility: hidden;
 }
 
-/* Beside the content, in 22rem and a gap of 2rem that padding makes. The close
-   button reaches back over it, and zoom's buttons centre in what is left. */
+/* Beside the content, with a gap of 2rem that padding makes. The close button reaches
+   back over it, and zoom's buttons centre in what is left. */
+.mermaid-lightbox-source-beside {
+  --mermaid-lightbox-source-room: var(--mermaid-lightbox-source-width, 22rem);
+}
 .mermaid-lightbox-source-beside .mermaid-lightbox-source-panel {
   inset-inline-start: auto;
-  width: 22rem;
+  width: var(--mermaid-lightbox-source-room);
 }
 .mermaid-lightbox-source-beside .mermaid-lightbox-panel {
-  padding-inline-end: 25rem;
+  padding-inline-end: calc(var(--mermaid-lightbox-source-room) + 3rem);
 }
 .mermaid-lightbox-source-beside .mermaid-lightbox-close {
-  margin-inline-end: -24.5rem;
+  margin-inline-end: calc(-2.5rem - var(--mermaid-lightbox-source-room));
 }
 .mermaid-lightbox-source-beside .mermaid-lightbox-zoom {
-  inset-inline-end: 24rem;
+  inset-inline-end: calc(var(--mermaid-lightbox-source-room) + 2rem);
 }
 
 .mermaid-lightbox-source-header {
-  display: flex;
-  gap: 0.5rem;
-  align-items: center;
-  padding-block: 0.5rem;
-  padding-inline: 0.875rem 0.5rem;
+  padding: 0.625rem 0.875rem;
   border-bottom: inherit;
+  border-radius: 0;
+  background: var(--mermaid-lightbox-source-header-bg, none);
+  color: var(--mermaid-lightbox-source-header-text, inherit);
   font-weight: 600;
 }
-.mermaid-lightbox-source-status {
-  font-weight: 400;
-}
-/* For screen readers only. `display: none` would silence it. */
-.mermaid-lightbox-source-status:not(.mermaid-lightbox-source-hint) {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-/* Every property a page's own rule for `button` is likely to set. The padding
-   makes it large enough for a finger. */
-.mermaid-lightbox-source-copy {
-  flex: none;
-  box-sizing: border-box;
-  width: auto;
-  height: auto;
-  margin: 0;
-  margin-inline-start: auto;
-  padding: 0.5rem 0.75rem;
-  border: 1px solid color-mix(in oklab, currentColor 25%, transparent);
-  border-radius: var(--mermaid-lightbox-control-radius, 999px);
-  background: transparent;
-  color: inherit;
-  box-shadow: none;
-  font: inherit;
-  line-height: 1.25;
-  cursor: pointer;
-}
-.mermaid-lightbox-source-beside .mermaid-lightbox-source-copy {
-  padding: 0.25rem 0.625rem;
-}
-.mermaid-lightbox-source-copy:hover {
-  background: color-mix(in oklab, currentColor 10%, transparent);
-}
-.mermaid-lightbox-source-copy:focus-visible,
-.mermaid-lightbox-source-panel > pre:focus-visible {
-  outline: 2px solid currentColor;
-  outline-offset: -2px;
-}
 /* Code reads left to right on every page. */
-.mermaid-lightbox-source-panel > pre {
+.mermaid-lightbox-source-body {
+  display: flex;
   flex: 1;
   min-height: 0;
-  margin: 0;
-  padding: 0.875rem;
   overflow: auto;
   /* eslint-disable-next-line css/use-baseline -- Limited availability; without it, scrolling on at an edge can move what is behind. */
   overscroll-behavior: contain;
-  border: 0;
-  background: none;
-  color: inherit;
-  font:
+  direction: ltr;
+  text-align: left;
+}
+.mermaid-lightbox-source-body:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -2px;
+}
+/* The code fills the box, and so does the background a highlighter gives it. Its frame
+   goes, and what it puts around the code. These are !important because a page can load
+   this file in a cascade layer, where every rule of the highlighter's outside one wins. */
+.mermaid-lightbox-source-body :not(pre, pre *) {
+  display: flex !important;
+  flex: 1 0 auto !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: none !important;
+  box-shadow: none !important;
+}
+.mermaid-lightbox-source-body pre {
+  display: block !important;
+  flex: 1 0 auto !important;
+  box-sizing: border-box !important;
+  max-height: none !important;
+  margin: 0 !important;
+  padding: var(--mermaid-lightbox-source-padding, 0.875rem) !important;
+  overflow: visible !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  /* Expressive Code pads each line, on top of the padding here. */
+  --ec-codePadInl: 0px !important;
+  font: var(
+    --mermaid-lightbox-source-font,
     0.8125rem/1.6 ui-monospace,
     SFMono-Regular,
     Menlo,
     Consolas,
-    monospace;
-  direction: ltr;
-  text-align: left;
+    monospace
+  ) !important;
   white-space: pre;
   tab-size: 2;
 }
-.mermaid-lightbox-source-panel code {
-  all: unset;
+.mermaid-lightbox-source-body code {
+  display: block !important;
+  padding: 0 !important;
+  background: none !important;
+  font: inherit !important;
+}
+/* The plain text shows the box's background, whatever the page gives every `pre`. */
+.mermaid-lightbox-source-body > pre {
+  background: none;
+  color: inherit;
 }
 
 /* As style.css does for the other buttons. */

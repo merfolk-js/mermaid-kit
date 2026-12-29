@@ -8,7 +8,7 @@ An Enlarge button and a modal dialog for [Mermaid](https://mermaid.js.org/) diag
 - **The source, one click away.** A second button shows the Mermaid source under the diagram, for pages that teach as well as show.
 - **Images and anything else, if you want them.** `enhanceImages()` gives photos and screenshots the same button and dialog, and `enhanceLightbox()` does it for any element you select, such as wide tables. Both are off unless you call them.
 - **Zoom, if you want it.** `zoom()` adds pinch, drag, double-click and three buttons to the enlarged view. A page that doesn't import it downloads none of it. See [Zoom](#zoom).
-- **The source in the enlarged view, if you want it.** `sourcePanel()` shows it beside the diagram, with a Copy button. It is an add-on like zoom. See [Source in the enlarged view](#source-in-the-enlarged-view).
+- **The source in the enlarged view, if you want it.** `sourcePanel()` shows it beside the diagram, highlighted if the page has it highlighted. It is an add-on like zoom. See [Source in the enlarged view](#source-in-the-enlarged-view).
 - **Small.** About 5.6 KB of JavaScript and 3.6 KB of CSS, gzipped, with everything but the two add-ons; a bundler drops `enhanceImages()` and `enhanceLightbox()` if you don’t import them. Zoom adds about 3.8 KB of JavaScript and 2.4 KB of CSS, and the source panel 1.4 KB and 1.9 KB. No dependencies.
 
 **[Try the demo](https://merfolk-mermaid-lightbox.jasonworden.com/)** or read [the post that introduces it](https://jasonworden.com/blog/introducing-mermaid-lightbox/).
@@ -167,13 +167,11 @@ Without a bundler:
 </script>
 ```
 
-It works with or without `zoom`; to have both, pass both. Only `enhanceMermaid()` takes it, as an image or a table has no Mermaid source. It adds about 1.4 KB of JavaScript and 1.9 KB of CSS, gzipped.
+It works with or without `zoom`; to have both, pass both. Only `enhanceMermaid()` takes it, as an image or a table has no Mermaid source. It adds about 1.4 KB of JavaScript and 2.2 KB of CSS, gzipped.
 
-A `</>` button beside the close button shows and hides the source. Where the dialog's panel is at least 56rem wide, the source opens beside the diagram, which shrinks to fit the space that is left. A diagram only gets so small, so if it would be cut off there, the source opens over it instead. On a narrower one, such as on a phone, it covers the diagram until you hide it. Every opening starts with the source hidden.
+A `</>` button beside the close button shows and hides the source. Where the dialog's panel is at least 56rem wide, the source opens beside the diagram, which shrinks to fit the space that is left. A wide diagram can go below `minScale` for that, to half of it, and scrolls if it is wider still. On a narrower panel, such as on a phone, the source covers the diagram until you hide it. Every opening starts with the source hidden.
 
-The Copy button copies the source. Where the browser won't let it, as on a page without HTTPS, it selects the source instead and says which keys to press.
-
-The source is the same text as the [source button](#source) on the page shows, found in the same way, and a diagram whose source isn't known gets no button here either. If the page has [its own source block](#your-own-source-block), this panel still shows plain text: the source the library read or the page named, or else the text of that block, or of the first `<pre>` in it. The two buttons turn off separately:
+The source is the same text as the [source button](#source) on the page shows, found in the same way, and a diagram whose source isn't known gets no button here either. If the page has [its own source block](#your-own-source-block), this panel shows a copy of the first `<pre>` in it, with its highlighting. The copy keeps the elements around that `<pre>`, as a highlighter's styles can depend on them, and leaves out the rest of the block, such as a copy button. Styles that depend on an element outside the block don't reach it. Without such a block, or without a `<pre>` in it, the panel shows plain text. The two buttons turn off separately:
 
 | Setting                                                         | On the page | In the enlarged view |
 | --------------------------------------------------------------- | ----------- | -------------------- |
@@ -188,14 +186,11 @@ The source is the same text as the [source button](#source) on the page shows, f
 | `icons`    | none    | SVG markup for the `source` icon, in place of the library's. See [Your own icons](#your-own-icons). |
 | `text`     | English | The names and messages, for translation, below.                                                     |
 
-| `text` key | Default                                | What it is                                                                            |
-| ---------- | -------------------------------------- | ------------------------------------------------------------------------------------- |
-| `show`     | `'Show source'`                        | The button's name while the source is hidden.                                         |
-| `hide`     | `'Hide source'`                        | The button's name while the source shows.                                             |
-| `label`    | `'Mermaid source'`                     | The panel's heading and accessible name.                                              |
-| `copy`     | `'Copy'`                               | The copy button.                                                                      |
-| `copied`   | `'Copied'`                             | What the copy button says for a moment once it has copied, and a screen reader hears. |
-| `copyHint` | ``(keys) => `Press ${keys} to copy` `` | Shown when the browser won't copy. `keys` is Ctrl+C, or ⌘C on Apple devices.          |
+| `text` key | Default            | What it is                                    |
+| ---------- | ------------------ | --------------------------------------------- |
+| `show`     | `'Show source'`    | The button's name while the source is hidden. |
+| `hide`     | `'Hide source'`    | The button's name while the source shows.     |
+| `label`    | `'Mermaid source'` | The panel's heading and accessible name.      |
 
 ## How it works
 
@@ -406,6 +401,25 @@ The source opens 1.5rem below the diagram; `--mermaid-lightbox-source-gap` chang
 The copy in the dialog keeps the colours Mermaid drew it with. If your theme toggle redraws diagrams, pass its event in `closeOn`.
 
 `zoom.css` and `source.css` use the same properties, so the three `--mermaid-lightbox-control-*` ones restyle the add-ons' buttons along with the others.
+
+### The source's box
+
+`source.css` has more, for the box that [`sourcePanel()`](#source-in-the-enlarged-view) shows the source in:
+
+| Property                                 | Styles                                                                                      |
+| ---------------------------------------- | ------------------------------------------------------------------------------------------- |
+| `--mermaid-lightbox-source-bg`           | Background, a 5% tint of the dialog's by default                                            |
+| `--mermaid-lightbox-source-text`         | Text colour                                                                                 |
+| `--mermaid-lightbox-source-border`       | Colour of the border and the line under the heading, `--mermaid-lightbox-border` by default |
+| `--mermaid-lightbox-source-border-width` | Width of both, `1px` by default                                                             |
+| `--mermaid-lightbox-source-radius`       | Corner radius, `0.5rem` by default                                                          |
+| `--mermaid-lightbox-source-header-bg`    | Background of the heading                                                                   |
+| `--mermaid-lightbox-source-header-text`  | Text colour of the heading                                                                  |
+| `--mermaid-lightbox-source-font`         | Font of the code, as a `font` shorthand: `0.8125rem/1.6 ui-monospace, monospace`            |
+| `--mermaid-lightbox-source-padding`      | Space around the code, `0.875rem` by default                                                |
+| `--mermaid-lightbox-source-width`        | Width beside the diagram, `22rem` by default                                                |
+
+Highlighted code keeps the background its highlighter gives it, which its colours are chosen for, and that fills the box under the heading. For anything else, the classes are `.mermaid-lightbox-source-panel` for the box, and `.mermaid-lightbox-source-header` and `.mermaid-lightbox-source-body` in it. `display: none` on the header takes the heading away.
 
 ### Your own icons
 
