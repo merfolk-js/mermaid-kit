@@ -46,6 +46,8 @@ test('Enlarge still opens the dialog after a mode change redraws the diagram', a
 
 test('the dialog has buttons that zoom the diagram in, out and back to fit', async ({ page }) => {
   const errors = collectErrors(page);
+  // Without the glide, so that a width is the one it ends at.
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.locator('.mermaid-enlarge').first().click();
 
   const dialog = page.getByRole('dialog');
@@ -56,9 +58,12 @@ test('the dialog has buttons that zoom the diagram in, out and back to fit', asy
 
   const width = async () => (await dialog.locator('svg').first().boundingBox())!.width;
   const button = (name: string) => group.getByRole('button', { name });
-  // This diagram opens at fit, where the Fit button is dimmed.
+  // This diagram opens smaller than fit. At fit the button is dimmed.
+  const opening = await width();
+  await button('Fit to view').click();
   await expect(button('Fit to view')).toHaveAttribute('aria-disabled', 'true');
   const fit = await width();
+  expect(fit).toBeGreaterThan(opening * 1.1);
   await button('Zoom in').click();
   await expect.poll(width).toBeGreaterThan(fit * 1.2);
   await button('Zoom out').click();

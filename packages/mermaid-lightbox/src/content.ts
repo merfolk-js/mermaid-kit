@@ -1,5 +1,5 @@
 import { copyWithUniqueIds } from './clone';
-import { type LightboxZoom, createLightbox } from './lightbox';
+import { type LightboxZoom, createLightbox, isPointerClick } from './lightbox';
 import { ICON_CLASS, type LightboxIcons, nameButton, setIcon } from './name';
 import type { Size } from './scale';
 
@@ -252,7 +252,7 @@ export function enhanceWith<T extends Element>(
     observer?.takeRecords();
   };
 
-  const open = (el: T) => {
+  const open = (el: T, clicked = false) => {
     const natural = size(el);
     if (!natural) return;
     lightbox.open(
@@ -264,6 +264,7 @@ export function enhanceWith<T extends Element>(
         close: text.close,
       },
       buttonOf(wrapOf(el)) ?? null,
+      clicked,
     );
   };
 
@@ -279,7 +280,7 @@ export function enhanceWith<T extends Element>(
         : null;
     if (!wrap || !mine(wrap) || !root.contains(wrap)) return;
     const el = itemOf(wrap);
-    if (el?.matches(selector)) open(el);
+    if (el?.matches(selector)) open(el, isPointerClick(event));
   };
   doc.addEventListener('click', onClick);
 
@@ -313,7 +314,7 @@ export function enhanceWith<T extends Element>(
   return {
     dialog: lightbox.element,
     refresh: scan,
-    open,
+    open: (el) => open(el),
     close: lightbox.close,
     destroy() {
       observer?.disconnect();

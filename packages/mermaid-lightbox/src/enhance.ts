@@ -1,6 +1,6 @@
 import { cloneForLightbox } from './clone';
 import { diagramLabel } from './labels';
-import { type LightboxPanel, type LightboxZoom, createLightbox } from './lightbox';
+import { type LightboxPanel, type LightboxZoom, createLightbox, isPointerClick } from './lightbox';
 import { ICON_CLASS, type LightboxIcons, nameButton, setAttribute, setIcon } from './name';
 import { MAX_SCALE, MIN_SCALE, OPEN_SCALE, naturalSize } from './scale';
 
@@ -419,7 +419,7 @@ export function enhanceMermaid(options: EnhanceOptions = {}): LightboxHandle {
     observer?.takeRecords();
   };
 
-  const open = (diagram: Element) => {
+  const open = (diagram: Element, clicked = false) => {
     const svg = renderedSvg(diagram);
     const natural = svg && naturalSize(svg);
     if (!natural) return;
@@ -439,6 +439,7 @@ export function enhanceMermaid(options: EnhanceOptions = {}): LightboxHandle {
         close: text.close,
       },
       button,
+      clicked,
     );
   };
 
@@ -460,7 +461,7 @@ export function enhanceMermaid(options: EnhanceOptions = {}): LightboxHandle {
     // A diagram drawn since the last scan belongs to no call yet.
     if (pending !== null) scan();
     if (taken(figureOf(diagram))) return;
-    if (!button?.classList.contains(TOGGLE_CLASS)) return open(diagram);
+    if (!button?.classList.contains(TOGGLE_CLASS)) return open(diagram, isPointerClick(event));
     const panel = panels.get(diagram);
     if (!panel) return;
     panel.hidden = !panel.hidden;
@@ -553,7 +554,7 @@ export function enhanceMermaid(options: EnhanceOptions = {}): LightboxHandle {
   return {
     dialog: lightbox.element,
     refresh: scan,
-    open,
+    open: (diagram) => open(diagram),
     close: lightbox.close,
     destroy() {
       observer?.disconnect();

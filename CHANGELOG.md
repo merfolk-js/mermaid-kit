@@ -35,6 +35,12 @@ release may change options or markup.
   the size the diagram opened at. If you call `enhanceMermaid()` yourself, `openScale: 2` brings back the
   old size.
 
+### Fixed
+
+- A click that opens the dialog no longer leaves a focus ring on its close button, or opens a page's own
+  tooltip for it. Focus still goes there, and still shows when a key opened the dialog. Browsers did this for
+  a click on the diagram itself, and Safari for the Enlarge button too.
+
 ## 0.11.0
 
 `@merfolk-js/mermaid-kit`, the core, is 0.3.0 in this release.
