@@ -25,6 +25,15 @@ release may change options or markup.
   itself and turns the panel off. `resolveAssets()` returns the name of the one to load as `stylesheet`.
 - `@merfolk-js/astro-mermaid-kit/lightbox/source`, and the same from `@merfolk-js/mermaid-kit`, exports
   `sourcePanel()`, to pass to `enhanceMermaid()`. Its styles are in `styles.css`.
+- `enhanceMermaid()` has an `openScale` option: the largest scale a diagram opens at, 1.25 by default.
+
+### Changed
+
+- **A diagram opens in the dialog at a readable size, not at the size of the screen**: up to 1.25 times its
+  own size, which makes Mermaid's 16px labels 20px. Before, a simple diagram on a large screen opened at up
+  to twice its size. The Fit button still fills the dialog, up to `maxScale`. A double-click goes back to
+  the size the diagram opened at. If you call `enhanceMermaid()` yourself, `openScale: 2` brings back the
+  old size.
 
 ## 0.11.0
 

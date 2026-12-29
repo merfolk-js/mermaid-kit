@@ -225,9 +225,28 @@ test.describe('zoom', () => {
     await expectZoomInKeepsMiddle(page);
   });
 
-  test('keeps the focus on a button that dims, and the keys working', async ({ page }) => {
+  test('opens at a readable size, and fills the view with Fit', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.setViewportSize({ width: 1728, height: 965 });
     await openZoomed(page);
     const opening = await copyWidth(page);
+    const fit = button(page, 'Fit to view');
+    await expect(fit).not.toHaveAttribute('aria-disabled');
+    await fit.click();
+    await expect(fit).toHaveAttribute('aria-disabled', 'true');
+    expect(await copyWidth(page)).toBeGreaterThan(opening * 1.1);
+    // A double-click goes back to the size it opened at, not to fit.
+    const { x, y } = await middle(page);
+    await page.mouse.dblclick(x, y);
+    await expectWidth(page, opening);
+    await page.mouse.dblclick(x, y);
+    await expectWidth(page, opening * 2);
+    await page.mouse.dblclick(x, y);
+    await expectWidth(page, opening);
+  });
+
+  test('keeps the focus on a button that dims, and the keys working', async ({ page }) => {
+    const { width: opening } = await openFilling(page);
     const fit = button(page, 'Fit to view');
     await fit.focus();
     await page.keyboard.press('+');

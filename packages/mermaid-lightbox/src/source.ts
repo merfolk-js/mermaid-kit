@@ -135,9 +135,9 @@ export function sourcePanel(options: SourcePanelOptions = {}): LightboxPanel {
       if (beside) {
         const { paddingLeft, paddingRight } = view.getComputedStyle(panel);
         const width = panel.clientWidth - parseFloat(paddingLeft) - parseFloat(paddingRight);
-        const { min, max } = limits;
+        const { min } = limits;
         const fit = Math.max(min * BESIDE_MIN, width / shown.natural.width || 0);
-        shown.limits = { min: Math.min(min, fit), max };
+        shown.limits = { ...limits, min: Math.min(min, fit) };
       }
       if (moved) refit();
     };

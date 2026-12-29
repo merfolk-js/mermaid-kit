@@ -134,7 +134,7 @@ test.describe('the enlarged copy', () => {
     expect(styles.original.nodeFill).not.toBe('rgb(0, 0, 0)');
   });
 
-  test('enlarges a small diagram, to at most twice its natural size, inside the viewport', async ({
+  test('enlarges a small diagram to labels of 20px, not to the size of the screen', async ({
     page,
   }) => {
     await page.setViewportSize({ width: 1600, height: 1000 });
@@ -151,8 +151,8 @@ test.describe('the enlarged copy', () => {
         copy: copy.getBoundingClientRect(),
       };
     });
-    expect(sizes.copy.width).toBeGreaterThan(sizes.original * 1.5);
-    expect(sizes.copy.width).toBeLessThanOrEqual(sizes.natural * 2 + 1);
+    expect(sizes.copy.width).toBeGreaterThan(sizes.original);
+    expect(sizes.copy.width).toBeCloseTo(sizes.natural * 1.25, 0);
     expect(sizes.copy.left).toBeGreaterThanOrEqual(0);
     expect(sizes.copy.right).toBeLessThanOrEqual(1600);
     expect(sizes.copy.bottom).toBeLessThanOrEqual(1000);

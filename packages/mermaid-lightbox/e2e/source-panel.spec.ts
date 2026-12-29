@@ -128,7 +128,7 @@ for (const zoom of [false, true]) {
 
     const [content, source] = [await copyBox(page), await box(page, PANEL)];
     expect(content.left).toBeGreaterThanOrEqual(source.right);
-    expect(content.width).toBeLessThan(before.width);
+    expect(content.width).toBeLessThanOrEqual(before.width);
     expect(source.width).toBe(416);
     const outer = await box(page, '.mermaid-lightbox-panel');
     // As tall as the dialog, and clear of the buttons, which stay in the other corner.

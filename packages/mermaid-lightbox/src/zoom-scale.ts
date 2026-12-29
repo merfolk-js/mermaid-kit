@@ -6,14 +6,17 @@ const STEP = 1.25;
 /** Scales this close look the same, so there is nothing to zoom between them. */
 const SAME_RANGE = 0.0005;
 
-const AT_FIT = 0.005;
+/** Going from one of these to the other would seem to do nothing. */
+const NEAR = 0.005;
 
 export interface ZoomRange {
   /** Scale that shows the whole content, capped at `limits.max`. */
   fit: number;
   floor: number;
   ceiling: number;
-  /** Where a double-click zooms to from fit or below. */
+  /** Where a double-click goes back to: the opening scale, or fit if that is smaller. */
+  home: number;
+  /** Where a double-click zooms to from there or below. */
   closer: number;
 }
 
@@ -44,12 +47,13 @@ export function zoomRange(
   opening: number,
   cap: number,
 ): ZoomRange {
-  const fit = fitScale(natural, available, limits, opening);
-  // The reader can always get back to the whole content, even below `limits.min`.
-  const floor = limits.min > 0 ? Math.min(fit, limits.min) : fit;
   // Never below the opening scale, which the reader is already looking at.
   const ceiling = Math.max(opening, cap);
-  return { fit, floor, ceiling, closer: Math.min(ceiling, Math.max(opening, 2 * fit)) };
+  const fit = Math.min(ceiling, fitScale(natural, available, limits, opening));
+  const home = Math.min(fit, opening);
+  // The reader can always get back to the whole content, even below `limits.min`.
+  const floor = limits.min > 0 ? Math.min(fit, limits.min) : fit;
+  return { fit, floor, ceiling, home, closer: Math.min(ceiling, Math.max(opening, 2 * home)) };
 }
 
 export function clampScale(scale: number, range: ZoomRange): number {
@@ -61,9 +65,11 @@ export function canZoom(range: ZoomRange): boolean {
   return range.ceiling - range.floor > SAME_RANGE;
 }
 
+const near = (scale: number, target: number) => Math.abs(scale - target) <= NEAR;
+
 /** Whether `scale` is so close to fit that going to fit would seem to do nothing. */
 export function atFit(scale: number, range: ZoomRange): boolean {
-  return Math.abs(scale - range.fit) <= AT_FIT;
+  return near(scale, range.fit);
 }
 
 /** One button or key step: `direction` is 1 to zoom in, -1 to zoom out. */
@@ -73,5 +79,5 @@ export function stepScale(scale: number, direction: 1 | -1, range: ZoomRange): n
 
 /** Where a double-click goes from `scale`. */
 export function toggleScale(scale: number, range: ZoomRange): number {
-  return scale > range.fit && !atFit(scale, range) ? range.fit : range.closer;
+  return scale > range.home && !near(scale, range.home) ? range.home : range.closer;
 }

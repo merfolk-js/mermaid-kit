@@ -31,6 +31,16 @@ describe('lightboxScale', () => {
     expect(lightboxScale({ width: 100, height: 100 }, { width: 0, height: 0 })).toBe(MIN_SCALE);
   });
 
+  it('opens a diagram no larger than `open`, however much space there is', () => {
+    const limits = { min: 0.75, max: 2, open: 1.25 };
+    const open = (width: number, height: number, custom = limits) =>
+      lightboxScale({ width: 855, height: 403 }, { width, height }, custom);
+    expect(open(1900, 900)).toBe(1.25);
+    expect(open(900, 900)).toBeCloseTo(900 / 855);
+    expect(open(1900, 900, { ...limits, max: 1 })).toBe(1);
+    expect(open(1900, 900, { ...limits, min: 1.5 })).toBe(1.5);
+  });
+
   it('clamps to custom limits', () => {
     const limits = { min: 0.5, max: 4 };
     expect(lightboxScale({ width: 100, height: 100 }, { width: 1000, height: 1000 }, limits)).toBe(

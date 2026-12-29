@@ -241,7 +241,8 @@ no `title` then, and each keeps its `aria-label`, which your tooltip can show.
 
 Type: `boolean`. Default: `true`.
 
-Whether readers can zoom in the lightbox's dialog, for a diagram that is still too small to read there.
+Whether readers can zoom in the lightbox's dialog, for a diagram that is still too small to read there. A
+diagram opens at up to 1.25 times its own size, for 20px labels, and the fit button fills the dialog.
 It has zoom in, zoom out and fit buttons, and zooms with a pinch, a double-click and the `+`, `-` and `0`
 keys. A drag moves the diagram, so text in the dialog can't be selected. To leave zoom out:
 
