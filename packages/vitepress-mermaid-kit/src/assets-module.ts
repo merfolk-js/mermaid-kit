@@ -19,16 +19,18 @@ const SOURCE_VIEW_CSS =
  * modules.
  */
 export function assetsModule({ clientConfig, paletteCss }: KitAssets): Plugin {
-  const stylesheet = readFileSync(
-    fileURLToPath(
-      !clientConfig.lightbox
-        ? import.meta.resolve('@merfolk-js/mermaid-kit/styles-no-lightbox.css')
-        : clientConfig.zoom === false
-          ? import.meta.resolve('@merfolk-js/mermaid-kit/styles-no-zoom.css')
-          : import.meta.resolve('@merfolk-js/mermaid-kit/styles.css'),
-    ),
-    'utf8',
-  );
+  const stylesheet = [
+    !clientConfig.lightbox
+      ? import.meta.resolve('@merfolk-js/mermaid-kit/styles-no-lightbox.css')
+      : clientConfig.zoom === false
+        ? import.meta.resolve('@merfolk-js/mermaid-kit/styles-no-zoom.css')
+        : import.meta.resolve('@merfolk-js/mermaid-kit/styles.css'),
+    ...(clientConfig.sourcePanel
+      ? [import.meta.resolve('@merfolk-js/mermaid-kit/source-panel.css')]
+      : []),
+  ]
+    .map((url) => readFileSync(fileURLToPath(url), 'utf8'))
+    .join('\n');
   const modules: Record<string, string> = {
     'virtual:vitepress-mermaid-kit': `export const clientConfig = ${JSON.stringify(clientConfig)};`,
     'virtual:vitepress-mermaid-kit/styles.css': `${stylesheet}\n${paletteCss}\n${clientConfig.lightbox ? `${SOURCE_VIEW_CSS}\n` : ''}`,

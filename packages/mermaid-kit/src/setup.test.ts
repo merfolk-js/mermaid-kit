@@ -34,6 +34,14 @@ describe('resolveAssets', () => {
     expect(resolveAssets({ tooltips: false }).clientConfig.tooltips).toBe(false);
   });
 
+  it('takes the source panel, and sends the key only when it is on', () => {
+    expect(resolveAssets({}).clientConfig).not.toHaveProperty('sourcePanel');
+    expect(resolveAssets({ sourcePanel: true }).clientConfig.sourcePanel).toBe(true);
+    expect(resolveAssets({ sourcePanel: true, lightbox: false }).clientConfig).not.toHaveProperty(
+      'sourcePanel',
+    );
+  });
+
   it('takes the lightbox zoom, and sends the key only when it alone is off', () => {
     expect(resolveAssets({ zoom: true }).clientConfig).not.toHaveProperty('zoom');
     expect(resolveAssets({ zoom: false }).clientConfig.zoom).toBe(false);

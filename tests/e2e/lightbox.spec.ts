@@ -13,6 +13,8 @@ test('Enlarge opens the diagram in a dialog and Escape closes it', async ({ page
   const dialog = page.getByRole('dialog');
   await expect(dialog).toBeVisible();
   await expect(dialog.locator('svg').first()).toBeVisible();
+  // The source panel is opt-in, and own-look.spec.ts tests it.
+  await expect(dialog.getByRole('button', { name: 'Show source' })).toHaveCount(0);
 
   await page.keyboard.press('Escape');
   await expect(dialog).toBeHidden();

@@ -1,4 +1,4 @@
-// Builds the three stylesheets the package exports from src/styles.css:
+// Builds the stylesheets the package exports. Three are from src/styles.css:
 //
 // - dist/styles.css, with mermaid-lightbox's stylesheets, its own and zoom's, inlined in place of its `@import`. A site
 //   that imports the kit's stylesheet through its own CSS pipeline (Tailwind, say) resolves a bare
@@ -7,6 +7,9 @@
 // - dist/styles-no-zoom.css, the same without zoom's, for a site with `zoom: false`.
 // - dist/styles-no-lightbox.css, the same without what only the lightbox uses, for a site with
 //   `lightbox: false`.
+//
+// The fourth, dist/source-panel.css, is mermaid-lightbox's for its source panel. It goes after
+// styles.css or styles-no-zoom.css, on a site with `sourcePanel: true`.
 //
 // Run by `pnpm build`.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -86,7 +89,8 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   writeFileSync(join(ROOT, 'dist', 'styles.css'), buildStyles());
   writeFileSync(join(ROOT, 'dist', 'styles-no-zoom.css'), buildStyles({ zoom: false }));
   writeFileSync(join(ROOT, 'dist', 'styles-no-lightbox.css'), buildStylesNoLightbox());
+  writeFileSync(join(ROOT, 'dist', 'source-panel.css'), lightboxStyles('source.css'));
   console.log(
-    'build-styles: wrote dist/styles.css with mermaid-lightbox inlined, dist/styles-no-zoom.css and dist/styles-no-lightbox.css',
+    'build-styles: wrote dist/styles.css with mermaid-lightbox inlined, dist/styles-no-zoom.css, dist/styles-no-lightbox.css and dist/source-panel.css',
   );
 }

@@ -9,7 +9,7 @@ swaps each figure for a PNG or SVG of the diagram, drawn at build time.
 
 Documentation, with every diagram type drawn by the kit: <https://merfolk-astro.jasonworden.com>.
 
-> **Status:** 0.11.0. The package stays on 0.x while its options and markup settle,
+> **Status:** 0.12.0. The package stays on 0.x while its options and markup settle,
 > so options may change in a minor release.
 
 ## Install
@@ -58,6 +58,7 @@ mermaidKit({
   lightbox: true,
   tooltips: true,
   zoom: true,
+  sourcePanel: false,
   sourceView: 'auto',
   figureClass: undefined,
   langs: ['mermaid'],
@@ -80,6 +81,7 @@ mermaidKit({
 | `lightbox`      | `boolean`                                                                | `true`                                                                | The Enlarge button and dialog. `false` also turns off the source view, which only the lightbox's `</>` button shows, and a page then loads neither the lightbox's JavaScript nor its CSS. See [Enlarge images too](#enlarge-images-too).                                                                                                  |
 | `tooltips`      | `boolean`                                                                | `true`                                                                | Whether the Enlarge, source and close buttons show their names in the browser's own tooltips, from `title`. `false` leaves `title` off, for a site that shows tooltips of its own; each button keeps its `aria-label`.                                                                                                                    |
 | `zoom`          | `boolean`                                                                | `true`                                                                | Whether the dialog zooms: zoom in, zoom out and fit buttons, pinch, drag, double-click, and the `+`, `-` and `0` keys. About 3.8 kB of JavaScript, on a page with a diagram, and 1.5 kB of CSS, gzipped. With `false` a page loads neither. Always off with `lightbox: false`.                                                            |
+| `sourcePanel`   | `boolean`                                                                | `false`                                                               | **Opt-in.** Lets the dialog show the diagram's source: a `</>` button there opens a panel with the source and a Copy button. Off, a page loads nothing for it; on, about 1.4 kB of JavaScript, on a page with a diagram, and 1.9 kB of CSS, gzipped. Always off with `lightbox: false` or `sourceView: false`.                            |
 | `sourceView`    | `'auto' \| 'shiki' \| 'expressive-code' \| false`                        | `'auto'`                                                              | The highlighted source behind the `</>` button. `'auto'` picks Expressive Code when `astro-expressive-code` or Starlight is listed in `integrations`, otherwise Shiki, or plain text with `syntaxHighlight: false`. Always off with `lightbox: false`.                                                                                    |
 | `figureClass`   | `string`                                                                 | none                                                                  | Extra classes for the figure and the caption, such as `not-prose` on a Tailwind Typography site. Under Starlight the kit adds `not-content` itself.                                                                                                                                                                                       |
 | `langs`         | `string[]`                                                               | `['mermaid']`                                                         | The fence languages that become figures. The list replaces the default: `['mermaid', 'mmd']` draws both, `['mmd']` leaves a `mermaid` fence a code block. Names match exactly. On a Shiki site the other names become aliases of the Mermaid grammar.                                                                                     |
@@ -888,6 +890,8 @@ are inlined in it, so your CSS pipeline has no `@import` to resolve.
 With `zoom: false`, import `@merfolk-js/astro-mermaid-kit/styles-no-zoom.css` in its place: the same stylesheet
 without the zoom rules.
 
+With `sourcePanel: true`, import `@merfolk-js/astro-mermaid-kit/source-panel.css` after either of them.
+
 With `lightbox: false`, import `@merfolk-js/astro-mermaid-kit/styles-no-lightbox.css` in its place. It
 is the same stylesheet without the rules of the lightbox and the source view: about 1 kB gzipped, where
 the whole one is about 8 kB.
@@ -1103,7 +1107,7 @@ With another Markdown processor, install that instead of `satteri`.
 ### Resolve the options
 
 `resolveAssets()` from `@merfolk-js/mermaid-kit/setup` takes the `palette`, `darkSelector`,
-`lightbox`, `tooltips`, `zoom`, `mermaidConfig` and `iconPacks` [options](#options) and returns what a page needs:
+`lightbox`, `tooltips`, `zoom`, `sourcePanel`, `mermaidConfig` and `iconPacks` [options](#options) and returns what a page needs:
 `clientConfig` for the browser runtime, and `paletteCss`, the palette's custom properties. It uses
 no Node API, so call it from one module that both the build and the browser code import:
 
@@ -1183,6 +1187,8 @@ const runtime = start(kit.clientConfig);
 
 With `zoom: false`, import `@merfolk-js/mermaid-kit/styles-no-zoom.css` in place of `styles.css`: the same
 stylesheet without the zoom rules.
+
+With `sourcePanel: true`, import `@merfolk-js/mermaid-kit/source-panel.css` after either of them.
 
 With `lightbox: false`, import `@merfolk-js/mermaid-kit/styles-no-lightbox.css` in place of
 `styles.css`: the same stylesheet without the lightbox's rules. A page that calls `enhanceImages()` or

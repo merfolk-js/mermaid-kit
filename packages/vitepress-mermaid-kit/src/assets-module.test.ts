@@ -64,6 +64,17 @@ describe('the virtual modules', () => {
     expect(load('virtual:vitepress-mermaid-kit', { zoom: false })).toContain('"zoom":false');
   });
 
+  it('have the source panel, and tell the runtime, with sourcePanel: true', () => {
+    const css = load('virtual:vitepress-mermaid-kit/styles.css', { sourcePanel: true });
+    expect(css.startsWith(`${coreCss('styles.css')}\n${coreCss('source-panel.css')}`)).toBe(true);
+    expect(load('virtual:vitepress-mermaid-kit', { sourcePanel: true })).toContain(
+      '"sourcePanel":true',
+    );
+    expect(load('virtual:vitepress-mermaid-kit/styles.css')).not.toContain(
+      '.mermaid-lightbox-source-',
+    );
+  });
+
   it('follow the options', () => {
     const options: VitePressKitOptions = {
       palette: 'rose-teal',

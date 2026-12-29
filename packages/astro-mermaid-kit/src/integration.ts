@@ -222,6 +222,9 @@ export function mermaidKit(
                   : resolved.zoom
                     ? `import '@merfolk-js/astro-mermaid-kit/styles.css';`
                     : `import '@merfolk-js/astro-mermaid-kit/styles-no-zoom.css';`,
+                ...(resolved.sourcePanel
+                  ? [`import '@merfolk-js/astro-mermaid-kit/source-panel.css';`]
+                  : []),
               ]
             : []),
           ...(resolved.inject.palette ? [`import ${JSON.stringify(paletteCssPath())};`] : []),

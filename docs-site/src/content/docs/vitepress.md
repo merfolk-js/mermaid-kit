@@ -80,6 +80,7 @@ caption. Everywhere else on the page it works as usual.
 | `lightbox`      | `boolean`                                                                | `true`        |
 | `tooltips`      | `boolean`                                                                | `true`        |
 | `zoom`          | `boolean`                                                                | `true`        |
+| `sourcePanel`   | `boolean`                                                                | `false`       |
 | `sourceView`    | `'highlight' \| 'plain' \| false`                                        | `'highlight'` |
 | `figureClass`   | `string`                                                                 | none          |
 | `langs`         | `string[]`                                                               | `['mermaid']` |

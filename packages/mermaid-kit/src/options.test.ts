@@ -41,6 +41,7 @@ describe('resolveOptions', () => {
       motion: false,
       tooltips: true,
       zoom: true,
+      sourcePanel: false,
       autoRegister: true,
       inject: { styles: true, palette: true, runtime: true },
     });
@@ -351,6 +352,21 @@ describe("Mermaid's own look (palette: 'mermaid')", () => {
   it('keeps motion and icon packs working beside it', () => {
     const both = resolveOptions({ palette: 'mermaid', motion: true }, plain);
     expect(clientConfig(both)).toMatchObject({ palette: 'mermaid', motion: true });
+  });
+});
+
+describe('sourcePanel', () => {
+  it('is off by default, and never on without the lightbox or the source view', () => {
+    expect(resolveOptions({}, plain).sourcePanel).toBe(false);
+    expect(resolveOptions({ sourcePanel: true }, plain).sourcePanel).toBe(true);
+    expect(resolveOptions({ sourcePanel: true, lightbox: false }, plain).sourcePanel).toBe(false);
+    expect(resolveOptions({ sourcePanel: true, sourceView: false }, plain).sourcePanel).toBe(false);
+  });
+
+  it.each([null, 'true', 1, {}])('throws for %j', (sourcePanel) => {
+    expect(() => resolveOptions({ sourcePanel } as never, plain)).toThrow(
+      `mermaid-kit: sourcePanel must be a boolean (got ${JSON.stringify(sourcePanel)})`,
+    );
   });
 });
 

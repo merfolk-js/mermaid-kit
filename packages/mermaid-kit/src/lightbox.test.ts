@@ -28,6 +28,7 @@ describe('the bundled lightbox', () => {
     for (const file of built) expect(specifiersIn(read(file)), file).not.toContain(LIBRARY);
     for (const file of built) {
       expect(specifiersIn(read(file)), file).not.toContain(`${LIBRARY}/zoom`);
+      expect(specifiersIn(read(file)), file).not.toContain(`${LIBRARY}/source`);
     }
   });
 
@@ -54,6 +55,14 @@ describe('the bundled lightbox', () => {
       'enhanceLightbox',
       'enhanceMermaid',
     ]);
+  });
+
+  it('exports the source panel on its own, with its stylesheet, so a page without it loads neither', async () => {
+    const module = await import(/* @vite-ignore */ join(DIST, 'lightbox-source.js'));
+    expect(Object.keys(module)).toEqual(['sourcePanel']);
+    expect(read('source-panel.css')).toContain('.mermaid-lightbox-source-panel {');
+    expect(read('styles.css')).not.toContain('.mermaid-lightbox-source-');
+    expect(read('lightbox/index.js')).not.toContain('mermaid-lightbox-source-panel');
   });
 
   it('exports zoom on its own, so a page with zoom: false loads neither its code nor its styles', async () => {

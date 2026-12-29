@@ -166,6 +166,8 @@ are inlined in it, so your CSS pipeline has no `@import` to resolve.
 With `zoom: false`, import `@merfolk-js/astro-mermaid-kit/styles-no-zoom.css` in its place: the same stylesheet
 without the zoom rules.
 
+With `sourcePanel: true`, import `@merfolk-js/astro-mermaid-kit/source-panel.css` after either of them.
+
 With `lightbox: false`, import `@merfolk-js/astro-mermaid-kit/styles-no-lightbox.css` in its place. It
 is the same stylesheet without the rules of the lightbox and the source view: about 1 kB gzipped, where
 the whole one is about 8 kB.

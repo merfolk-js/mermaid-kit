@@ -25,15 +25,19 @@ export async function writeAssets(
   paletteCss: string,
 ): Promise<void> {
   await mkdir(dir, { recursive: true });
-  const styles = fileURLToPath(
+  const styles = [
     !config.lightbox
       ? import.meta.resolve('@merfolk-js/mermaid-kit/styles-no-lightbox.css')
       : config.zoom === false
         ? import.meta.resolve('@merfolk-js/mermaid-kit/styles-no-zoom.css')
         : import.meta.resolve('@merfolk-js/mermaid-kit/styles.css'),
-  );
+    ...(config.sourcePanel
+      ? [import.meta.resolve('@merfolk-js/mermaid-kit/source-panel.css')]
+      : []),
+  ];
+  const css = await Promise.all(styles.map((url) => readFile(fileURLToPath(url), 'utf8')));
   const [, { metafile }] = await Promise.all([
-    writeFile(join(dir, STYLESHEET), `${await readFile(styles, 'utf8')}\n${paletteCss}\n`),
+    writeFile(join(dir, STYLESHEET), `${css.join('\n')}\n${paletteCss}\n`),
     build({
       stdin: {
         contents:

@@ -11,7 +11,14 @@ export type { ClientConfig } from './client/index.js';
 /** The `mermaidKit()` options the browser runtime and the palette read. */
 export type SetupOptions = Pick<
   MermaidKitOptions,
-  'palette' | 'darkSelector' | 'lightbox' | 'tooltips' | 'zoom' | 'mermaidConfig' | 'iconPacks'
+  | 'palette'
+  | 'darkSelector'
+  | 'lightbox'
+  | 'tooltips'
+  | 'zoom'
+  | 'sourcePanel'
+  | 'mermaidConfig'
+  | 'iconPacks'
 >;
 
 /** What `resolveAssets()` returns: the parts of the kit made from a site's options. */

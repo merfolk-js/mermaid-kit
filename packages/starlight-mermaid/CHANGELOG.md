@@ -6,6 +6,13 @@ the repository root. The package is on 0.x, so a minor release may change option
 
 ## Unreleased
 
+## 0.3.3
+
+### Changed
+
+- The kit it sets up is 0.12.0 or later, with a `sourcePanel` option for the enlarged view. See
+  [the kit's changelog](https://github.com/merfolk-js/mermaid-kit/blob/main/CHANGELOG.md#0120).
+
 ## 0.3.2
 
 ### Changed

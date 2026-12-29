@@ -5,10 +5,20 @@ release may change options or markup.
 
 ## Unreleased
 
-### Changed
+## 0.12.0
 
-- Editors show a description for every option and type the packages export. `sourceView`, `validate`,
-  `feed` and `autoRegister` had none, nor did most types of `/lightbox` and `/palettes`.
+`@merfolk-js/mermaid-kit`, the core, is 0.4.0 in this release.
+
+### Added
+
+- The `sourcePanel` option, off by default. With `sourcePanel: true`, the lightbox's dialog has a `</>`
+  button that shows the diagram's source beside it, or over it on a narrow screen, with a Copy button. The
+  Astro, Starlight, VitePress and Eleventy packages and `resolveAssets()` take it. A site that leaves it
+  off loads none of its code or styles. See "sourcePanel" on the docs site's Options page.
+- `@merfolk-js/astro-mermaid-kit/source-panel.css`, and the same from `@merfolk-js/mermaid-kit`: the
+  panel's styles, to load after `styles.css`, for a site that imports the stylesheet itself.
+- `@merfolk-js/astro-mermaid-kit/lightbox/source`, and the same from `@merfolk-js/mermaid-kit`, exports
+  `sourcePanel()`, to pass to `enhanceMermaid()`.
 
 ## 0.11.0
 

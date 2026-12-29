@@ -15,6 +15,7 @@ mermaidKit({
   lightbox: true,
   tooltips: true,
   zoom: true,
+  sourcePanel: false,
   sourceView: 'auto',
   figureClass: undefined,
   langs: ['mermaid'],
@@ -262,6 +263,25 @@ import { zoom } from '@merfolk-js/astro-mermaid-kit/lightbox/zoom';
 
 enhanceImages({ zoom: zoom() });
 ```
+
+## `sourcePanel`
+
+Type: `boolean`. Default: `false`.
+
+Lets readers see a diagram's source in the lightbox's dialog. A `</>` button beside the close button opens
+a panel with the source and a Copy button:
+
+```ts
+mermaidKit({ sourcePanel: true });
+```
+
+On a wide screen the source is beside the diagram, which shrinks to fit. On a narrow one, or where the
+diagram would be cut off, it covers the diagram until the reader hides it. The panel shows plain text; the
+`</>` button on the page still shows the highlighted [source view](#sourceview).
+
+It adds about 1.4 kB of JavaScript, on a page with a diagram, and 1.9 kB of CSS, gzipped. Off, a page loads
+neither. If you import the stylesheet yourself, import `@merfolk-js/astro-mermaid-kit/source-panel.css`
+after it. The panel is always off with `lightbox: false` or `sourceView: false`.
 
 ## `sourceView`
 

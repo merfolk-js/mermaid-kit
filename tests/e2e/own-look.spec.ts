@@ -1,7 +1,7 @@
 import { MERMAID_FIGURE } from '../../packages/mermaid-kit/src/palettes/mermaid.js';
 import { collectErrors, expect, expectDiagramsRendered, rgb, setMode, test } from './helpers.js';
 
-// satteri-shiki built with `palette: 'mermaid'`, `fences: 'marked'` and `zoom: false` (`OWN_LOOK` in
+// satteri-shiki built with `palette: 'mermaid'`, `fences: 'marked'`, `zoom: false` and `sourcePanel: true` (`OWN_LOOK` in
 // tests/build-output/fixtures.ts). On /fence-flags/ only the fence with `diagram` is drawn: a
 // flowchart with a subgraph.
 
@@ -171,5 +171,29 @@ test('with zoom off, the dialog has no zoom buttons and the page none of its sty
     [...document.styleSheets].flatMap((sheet) => [...sheet.cssRules]).map((rule) => rule.cssText),
   );
   expect(css.join('\n')).toContain('.mermaid-lightbox-panel');
-  expect(css.join('\n')).not.toContain('mermaid-lightbox-zoom');
+  // Its buttons' rules. The source panel's styles name the group, to make room for it.
+  expect(css.join('\n')).not.toContain('mermaid-lightbox-zoom-');
+});
+
+test('with sourcePanel on, the dialog shows the source beside the diagram, and hides it', async ({
+  page,
+}) => {
+  const errors = collectErrors(page);
+  await page.goto('/fence-flags/');
+  await expectDiagramsRendered(page);
+  await page.locator('.mermaid-enlarge').first().click();
+  const dialog = page.getByRole('dialog');
+  const panel = dialog.getByRole('region', { name: 'Mermaid source' });
+  await expect(panel).toBeHidden();
+
+  await dialog.getByRole('button', { name: 'Show source' }).click();
+  await expect(panel).toBeVisible();
+  await expect(panel).toContainText('subgraph Group');
+  // From source-panel.css, which the integration adds: without it the panel is a plain block.
+  await expect(panel).toHaveCSS('position', 'absolute');
+  await expect(panel.getByRole('button', { name: 'Copy' })).toBeVisible();
+
+  await dialog.getByRole('button', { name: 'Hide source' }).click();
+  await expect(panel).toBeHidden();
+  expect(errors).toEqual([]);
 });

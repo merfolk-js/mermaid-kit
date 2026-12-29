@@ -47,7 +47,7 @@ export interface MermaidKitOptions {
    */
   lightbox?: boolean;
   /**
-   * Whether the lightbox's buttons (Enlarge, source, close and zoom) show their names in the browser's
+   * Whether the lightbox's buttons (Enlarge, source, close, zoom and the source panel's) show their names in the browser's
    * own tooltips, from `title`. Default `true`. With `false` they have no `title`, for a site that
    * shows tooltips of its own; each button keeps its `aria-label`.
    */
@@ -60,10 +60,12 @@ export interface MermaidKitOptions {
    */
   zoom?: boolean;
   /**
-   * What highlights the diagram source behind the lightbox's `</>` button. `'auto'` (the default)
-   * uses what highlights the site's code blocks. `false` leaves the source view out, and so does
-   * `lightbox: false`.
+   * Whether the lightbox's dialog can show the diagram's source: a `</>` button there opens a panel
+   * with the source, as plain text, and a Copy button. Default `false`, and then no page loads any of
+   * its code or styles. A site that imports the stylesheet itself imports `source-panel.css` after it.
+   * Always off with `lightbox: false` or `sourceView: false`.
    */
+  sourcePanel?: boolean;
   sourceView?: 'auto' | 'shiki' | 'expressive-code' | false;
   /** Extra class names for the figure and the caption, e.g. `not-prose`. */
   figureClass?: string;
@@ -160,10 +162,8 @@ export interface ResolvedOptions {
   tooltips: boolean;
   /** Never `true` without the lightbox. */
   zoom: boolean;
-  /**
-   * What highlights the source behind the lightbox's `</>` button. `'plain'` is text without
-   * highlighting. `false` leaves the source view out.
-   */
+  /** Never `true` without the lightbox and the source view. */
+  sourcePanel: boolean;
   sourceView: 'shiki' | 'expressive-code' | 'plain' | false;
   /** Extra class names for every figure and caption. */
   figureClasses: string[];
@@ -270,6 +270,10 @@ export function resolveOptions(user: MermaidKitOptions, env: SiteEnv = {}): Reso
     lightbox,
     tooltips: resolveBoolean('tooltips', user.tooltips, true),
     zoom: resolveBoolean('zoom', user.zoom, true) && lightbox,
+    sourcePanel:
+      resolveBoolean('sourcePanel', user.sourcePanel, false) &&
+      lightbox &&
+      user.sourceView !== false,
     // The source view is shown only by the lightbox's </> button, so without the lightbox
     // nothing could show it.
     sourceView: lightbox ? resolveSourceView(user.sourceView, env.highlighter ?? 'shiki') : false,
@@ -373,6 +377,7 @@ export function clientConfig(o: ResolvedOptions): ClientConfig {
     ...(o.tooltips ? {} : { tooltips: false as const }),
     // The same for zoom, which without the lightbox is off anyway.
     ...(o.lightbox && !o.zoom ? { zoom: false as const } : {}),
+    ...(o.sourcePanel ? { sourcePanel: true as const } : {}),
     light: mermaidInitConfig(o, 'light'),
     dark: mermaidInitConfig(o, 'dark'),
     // Only with Mermaid's own look, so every other site sends the same config as before.

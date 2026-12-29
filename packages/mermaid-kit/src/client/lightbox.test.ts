@@ -62,6 +62,31 @@ describe('createLightbox', () => {
     );
   });
 
+  it.each([true, false])(
+    'has a source panel only when asked, with tooltips: %s',
+    async (tooltips) => {
+      // happy-dom has none. The panel watches its own width with it.
+      vi.stubGlobal(
+        'ResizeObserver',
+        class {
+          observe() {}
+          disconnect() {}
+        },
+      );
+      document.body.innerHTML = FIGURE;
+      await createLightbox(true, tooltips).enhance();
+      click(document.querySelector('.mermaid-enlarge')!);
+      expect(dialog()!.querySelector('.mermaid-lightbox-source-toggle')).toBeNull();
+
+      document.body.innerHTML = FIGURE;
+      await createLightbox(true, tooltips, true, true).enhance();
+      const button = document.querySelector('.mermaid-lightbox-source-toggle')!;
+      expect(button.getAttribute('aria-label')).toBe('Show source');
+      expect(button.getAttribute('title')).toBe(tooltips ? 'Show source' : null);
+      vi.unstubAllGlobals();
+    },
+  );
+
   describe('on a page with a diagram', () => {
     async function enhanced() {
       document.body.innerHTML = FIGURE;
