@@ -44,13 +44,14 @@ request changes, by the rules in `scripts/ci-scope.mjs`:
 
 | The pull request changes only                                         | Jobs that run                               |
 | --------------------------------------------------------------------- | ------------------------------------------- |
+| Guides for contributors, such as this file (`GUIDES` in the script)   | `quality`, without its builds and tests     |
 | Root and package Markdown, licenses, issue templates, CODEOWNERS      | `quality`                                   |
 | Those, or `docs-site/`                                                | `quality`, `test` on `.nvmrc`'s Node, `e2e` |
 | Those, `fixtures/`, `tests/` or a package other than mermaid-lightbox | Everything but the lightbox jobs            |
 | Anything else, or a file the rules don't name                         | Everything (see below for the benchmarks)   |
 
 The lightbox benchmarks only print timings, so they run only when mermaid-lightbox's code changes,
-and its Markdown runs its other jobs too, which lint it. A push to `main` skips the lightbox jobs by
+and a change to its Markdown alone runs its lint job but not its browser tests. A push to `main` skips the lightbox jobs by
 the same rules, and runs everything else, on every Node version and with the full browser tests: a
 release waits for that run. Skipping them there is safe because a pull request has to be up to date
 with `main` to merge, so they have passed on the same files. **Keep that setting on in the branch

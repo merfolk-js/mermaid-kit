@@ -3,10 +3,12 @@
 // ci.yml's `changes` job pipes in the changed paths, one per line (a moved file under both its old
 // path and its new one), and appends the answer to $GITHUB_OUTPUT as `name=value` lines:
 //
+//   full        Whether `quality` runs every step. If not, it runs only the checks that read the guides.
 //   nodes       JSON list of the Node versions for the `test` job. Empty skips it.
 //   e2e         Whether to run `e2e`, the browser tests on the fixtures and the docs site.
 //   e2e-dev     Whether to run `e2e-dev`, the packed packages in dev servers.
-//   lightbox    Whether to run mermaid-lightbox's lint, size and browser jobs.
+//   lightbox    Whether to run mermaid-lightbox's lint and size job.
+//   lightbox-browsers  Whether to run its browser jobs.
 //   benchmarks  Whether to run mermaid-lightbox's benchmarks.
 //
 // It only takes jobs away for paths it recognises. Any other path (a root config, a workflow, the
@@ -19,7 +21,8 @@
 // merge, so they have passed on the same files.
 //
 // `quality` always runs. It checks what this skips tests for: it builds the docs site, and its unit
-// tests and packed install read the changelogs and the packages' READMEs.
+// tests and packed install read the changelogs and the packages' READMEs. Nothing reads the guides
+// for contributors, so a pull request that changes only those skips its builds and tests too.
 import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 
@@ -33,6 +36,18 @@ const LIGHTBOX = /^packages\/mermaid-lightbox\//;
 const PROSE =
   /^(packages\/[^/]+\/)?([^/]+\.md|LICENSE|THIRD-PARTY-LICENSES)$|^\.github\/(ISSUE_TEMPLATE\/|CODEOWNERS$)/;
 const DOCS_SITE = /^docs-site\//;
+/**
+ * Guides for contributors: in no package, on no site, and read by no build or test. Exact paths, so
+ * a new file runs the builds and tests until it is named here.
+ */
+export const GUIDES = [
+  'AGENTS.md',
+  'CLAUDE.md',
+  'CODE_OF_CONDUCT.md',
+  'CONTRIBUTING.md',
+  'SECURITY.md',
+  'packages/mermaid-lightbox/AGENTS.md',
+];
 /**
  * Code that mermaid-lightbox's own jobs never load. The core copies the lightbox's build, not the
  * other way round, and the lightbox depends on no other package here.
@@ -65,10 +80,13 @@ export function scope(paths, { node, main = false }) {
   if (only(isProse)) nodes = [];
 
   return {
+    full: !only((path) => GUIDES.includes(path)),
     nodes,
     e2e: !only(isProse),
     'e2e-dev': !only(isText),
     lightbox: !all(skipsLightbox),
+    // Its lint job checks its Markdown. The browser tests load none.
+    'lightbox-browsers': !all((path) => skipsLightbox(path) || isProse(path)),
     benchmarks: files.some((path) => LIGHTBOX.test(path) && !isProse(path)),
   };
 }
