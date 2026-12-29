@@ -28,6 +28,7 @@ const SECRETS = new Set(['GITHUB_TOKEN', 'GH_TOKEN', 'NODE_AUTH_TOKEN', 'NPM_TOK
  * `ACTIONS_*` variable (such as the OIDC token request URL and token) and token variable.
  */
 export function cleanEnv() {
+  /** @type {NodeJS.ProcessEnv} */
   const env = { ...process.env, ASTRO_TELEMETRY_DISABLED: '1' };
   for (const key of Object.keys(env)) {
     if (
@@ -42,12 +43,24 @@ export function cleanEnv() {
   return env;
 }
 
+/**
+ * Runs a command in the folder `cwd`, and prints it first.
+ *
+ * @param {string} command
+ * @param {string[]} args
+ * @param {string} cwd
+ */
 export function run(command, args, cwd) {
   console.log(`\n$ ${command} ${args.join(' ')}   (in ${cwd})`);
   execFileSync(command, args, { cwd, stdio: 'inherit', env: cleanEnv() });
 }
 
-/** Copies a fixture folder without its install and build output. */
+/**
+ * Copies a fixture folder without its install and build output.
+ *
+ * @param {string} name
+ * @param {string} to
+ */
 function copyFixture(name, to) {
   cpSync(join(root, 'fixtures', name), to, {
     recursive: true,
@@ -69,8 +82,11 @@ const PACKAGES = {
 /**
  * Packs every package, each into its own folder in `to`, and returns the tarballs' paths by
  * package name. Exits when one has not been built.
+ *
+ * @param {string} to
  */
 export function pack(to) {
+  /** @type {Record<string, string>} */
   const tarballs = {};
   for (const [name, folder] of Object.entries(PACKAGES)) {
     const dir = join(root, 'packages', folder);
@@ -94,6 +110,11 @@ export function pack(to) {
  * installing from npm does: one with the Starlight plugin gets the kit as the plugin's dependency.
  * With `strictPeers`, the install fails on a peer dependency the manifest does not list, unless it
  * is optional or in `ignorePeers`.
+ *
+ * @param {string} dir
+ * @param {Record<string, string>} tarballs What `pack` returned.
+ * @param {string} [fixture]
+ * @param {{ strictPeers?: boolean, ignorePeers?: string[] }} [options]
  */
 export function installCopy(
   dir,
@@ -105,6 +126,7 @@ export function installCopy(
   // the top serves both.
   copyFixture(fixture, join(dir, fixture));
   copyFixture('shared', join(dir, 'shared'));
+  /** @type {{ dependencies: Record<string, string> }} */
   const fixtureManifest = JSON.parse(readFileSync(join(dir, fixture, 'package.json'), 'utf8'));
   rmSync(join(dir, fixture, 'package.json'));
   rmSync(join(dir, 'shared', 'package.json'));

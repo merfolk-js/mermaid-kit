@@ -21,7 +21,7 @@ export function placeKit(kit: AstroIntegration, others: AstroIntegration[]): Ast
  * and `MERMAID_KIT_CODE_THEMES=light-dark` (a light and a dark Shiki theme, with word wrap) on a
  * fixture that sets no `markdown` options of its own.
  */
-export const shared: AstroUserConfig = {
+export const shared = {
   // The URL icon pack is served from here.
   publicDir: new URL('./public/', import.meta.url).pathname,
   compressHTML: process.env.MERMAID_KIT_COMPRESS_HTML === 'jsx' ? 'jsx' : true,
@@ -40,7 +40,7 @@ export const shared: AstroUserConfig = {
     : {}),
   ...(process.env.MERMAID_KIT_OUT ? { outDir: process.env.MERMAID_KIT_OUT } : {}),
   ...(process.env.MERMAID_KIT_CACHE ? { cacheDir: process.env.MERMAID_KIT_CACHE } : {}),
-};
+} satisfies AstroUserConfig;
 
 /**
  * `mermaidKit()` options for a fixture that takes them: `langs` with `mmd` beside `mermaid`,

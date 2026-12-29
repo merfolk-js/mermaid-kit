@@ -4,6 +4,7 @@ import test from 'node:test';
 import { changelogSection, releaseNotes, unwrap } from './release-notes.mjs';
 
 const root = new URL('../', import.meta.url);
+/** @param {string} path */
 const read = (path) => readFileSync(new URL(path, root), 'utf8');
 const published = readdirSync(new URL('packages/', root), { withFileTypes: true })
   .filter((entry) => entry.isDirectory())

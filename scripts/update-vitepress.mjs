@@ -7,6 +7,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 
 const root = new URL('../', import.meta.url);
+/** @param {string} path */
 const read = (path) => readFileSync(new URL(path, root), 'utf8');
 
 /** The fixture that runs on each major version. Its package.json has the version in use now. */

@@ -4,5 +4,5 @@ import { buildSite } from '../shared/plain/build.mjs';
 
 await buildSite(
   import.meta.dirname,
-  (markdown) => markdownToHtml(markdown, { mdastPlugins: [satteriMermaid()] }).html,
+  async (markdown) => (await markdownToHtml(markdown, { mdastPlugins: [satteriMermaid()] })).html,
 );

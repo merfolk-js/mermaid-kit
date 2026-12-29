@@ -10,7 +10,11 @@ export function isDark() {
   return chosen ? chosen === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
 }
 
-/** Name `button` after what a press will do, and switch on a press. */
+/**
+ * Name `button` after what a press will do, and switch on a press.
+ *
+ * @param {HTMLButtonElement} button
+ */
 export function addColorToggle(button) {
   const name = () => {
     const next = isDark() ? 'light' : 'dark';

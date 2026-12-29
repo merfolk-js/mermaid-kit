@@ -3,7 +3,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "astro build --force"
+    "build": "astro build --force",
+    "typecheck": "astro check"
   },
   "dependencies": {
     "@astrojs/mdx": "8.2.0",

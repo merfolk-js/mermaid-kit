@@ -22,22 +22,31 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { basename, dirname, join } from 'node:path';
-import { FIXTURE as fixture, cleanEnv, installCopy, pack, run } from './packed-copy.mjs';
+import { FIXTURE, cleanEnv, installCopy, pack, run } from './packed-copy.mjs';
 
 // The figure's class list is left open: Starlight sites add `not-content` to it.
 const FIGURE = ['class="mermaid-figure', 'class="mermaid-source"'];
 
 /**
- * The sites to build. `checks` are pages and what each must contain (`needs`) or must not
- * (`lacks`). `expressiveCode` says whether `astro-expressive-code` resolves from the site's root,
- * and `kit` whether the Astro package does (on an Astro site it does unless `false`).
- * `astro: false` is a site without Astro: a strict install that must not bring it, and a build by
- * the site's `build.mjs`, or by the command `cli` runs, given the site's folder. `files` must be in
- * the build output too. `ignorePeers` are peers that a package which is not ours leaves missing.
+ * A site to build.
+ *
+ * @typedef {object} Site
+ * @property {string} fixture
+ * @property {{ page: string, needs: string[], lacks?: string[] }[]} checks Pages, and what each must
+ *   contain or must not.
+ * @property {boolean} expressiveCode Whether `astro-expressive-code` resolves from the site's root.
+ * @property {boolean} [kit] Whether the Astro package does. On an Astro site it does unless `false`.
+ * @property {boolean} [astro] `false` is a site without Astro: a strict install that must not bring
+ *   it, and a build by the site's `build.mjs` or by `cli`.
+ * @property {(folder: string) => void} [cli] Runs the site's build command, given the site's folder.
+ * @property {string[]} [files] Must be in the build output too.
+ * @property {string[]} [ignorePeers] Peers that a package which is not ours leaves missing.
  */
+
+/** @type {Site[]} */
 const SITES = [
   {
-    fixture,
+    fixture: FIXTURE,
     expressiveCode: false,
     checks: [
       { page: 'flowchart/index.html', needs: FIGURE },
@@ -108,11 +117,12 @@ const SITES = [
   ...[
     // VitePress 1's search asks for it and does not list it. VitePress 2 needs no exception.
     { fixture: 'vitepress', ignorePeers: ['search-insights'] },
-    { fixture: 'vitepress-2' },
+    { fixture: 'vitepress-2', ignorePeers: [] },
   ].map((site) => ({
     ...site,
     astro: false,
-    cli: (folder) => run('pnpm', ['exec', 'vitepress', 'build', basename(folder)], dirname(folder)),
+    cli: (/** @type {string} */ folder) =>
+      run('pnpm', ['exec', 'vitepress', 'build', basename(folder)], dirname(folder)),
     expressiveCode: false,
     checks: [
       { page: 'flowchart.html', needs: [...FIGURE, 'class="mermaid-caption"', 'class="shiki '] },
@@ -137,7 +147,12 @@ const SITES = [
   },
 ];
 
-/** Whether a package resolves from the site's root in `dir`. */
+/**
+ * Whether a package resolves from the site's root in `dir`.
+ *
+ * @param {string} name
+ * @param {string} dir
+ */
 function resolves(name, dir) {
   try {
     execFileSync(
@@ -151,14 +166,20 @@ function resolves(name, dir) {
   }
 }
 
-/** Installs the tarballs into a copy of the site's fixture in `dir`, builds it and checks it. */
+/**
+ * Installs the tarballs into a copy of the site's fixture in `dir`, builds it and checks it.
+ *
+ * @param {Site} site
+ * @param {string} dir
+ * @param {Record<string, string>} tarballs
+ */
 function buildSite(site, dir, tarballs) {
   let ok = true;
-  const fail = (message) => {
+  const fail = (/** @type {string} */ message) => {
     console.error(`packed-install: ${site.fixture}: ${message}`);
     ok = false;
   };
-  const { astro = true, cli, ignorePeers, files = [] } = site;
+  const { astro = true, cli, ignorePeers = [], files = [] } = site;
   mkdirSync(dir);
   installCopy(dir, tarballs, site.fixture, { strictPeers: !astro, ignorePeers });
 
@@ -209,18 +230,26 @@ function buildSite(site, dir, tarballs) {
   return ok;
 }
 
-/** The source views in a page: the text from each `mermaid-source` to the next figure or the end. */
+/**
+ * The source views in a page: the text from each `mermaid-source` to the next figure or the end.
+ *
+ * @param {string} html
+ */
 function sourceViews(html) {
   return html
     .split('class="mermaid-source"')
     .slice(1)
-    .map((rest) => rest.split('class="mermaid-figure')[0]);
+    .map((rest) => rest.replace(/class="mermaid-figure[^]*/, ''));
 }
 
 /** Files each tarball must hold, under its `package/` folder. */
 const REQUIRED_FILES = ['LICENSE', 'README.md', 'package.json'];
 
-/** The tarball's files, relative to its `package/` folder. */
+/**
+ * The tarball's files, relative to its `package/` folder.
+ *
+ * @param {string} tarball
+ */
 function tarballFiles(tarball) {
   return execFileSync('tar', ['-tzf', tarball], { encoding: 'utf8' })
     .split('\n')
@@ -228,7 +257,11 @@ function tarballFiles(tarball) {
     .map((path) => path.replace(/^package\//, ''));
 }
 
-/** Problems with the tarball's file list: a required file missing, or a test file shipped. */
+/**
+ * Problems with the tarball's file list: a required file missing, or a test file shipped.
+ *
+ * @param {string[]} files
+ */
 function checkTarball(files) {
   const problems = REQUIRED_FILES.filter((file) => !files.includes(file)).map(
     (file) => `lacks ${file}`,
@@ -250,19 +283,19 @@ try {
     );
   }
 
-  const dirOf = (site) => join(temp, `${site.fixture}-site`);
+  const dirOf = (/** @type {string} */ fixture) => join(temp, `${fixture}-site`);
   for (const site of SITES) {
-    if (!buildSite(site, dirOf(site), tarballs)) failed = true;
+    if (!buildSite(site, dirOf(site.fixture), tarballs)) failed = true;
   }
   // The package-level checks below run in the first site's install.
-  const install = dirOf(SITES[0]);
+  const install = dirOf(FIXTURE);
 
   // The stylesheets a site imports through its own CSS pipeline are self-contained: they have no
   // @import to resolve from the site's folders, and styles.css has mermaid-lightbox's rules inlined.
-  for (const [file, hasLightbox] of [
-    ['styles.css', true],
-    ['styles-no-zoom.css', true],
-    ['styles-no-lightbox.css', false],
+  for (const { file, hasLightbox } of [
+    { file: 'styles.css', hasLightbox: true },
+    { file: 'styles-no-zoom.css', hasLightbox: true },
+    { file: 'styles-no-lightbox.css', hasLightbox: false },
   ]) {
     const name = `@merfolk-js/astro-mermaid-kit/${file}`;
     const stylesheet = readFileSync(
@@ -294,10 +327,12 @@ try {
 
   // The browser-safe entry resolves from a real install and runs without the integration.
   // The plugin passes it on, for a site that has not installed the kit.
-  const plugin = SITES.find((site) => site.fixture === 'starlight-plugin-unified');
-  for (const [entry, cwd] of [
-    ['@merfolk-js/astro-mermaid-kit/mermaid-config', install],
-    ['@merfolk-js/starlight-mermaid/mermaid-config', dirOf(plugin)],
+  for (const { entry, cwd } of [
+    { entry: '@merfolk-js/astro-mermaid-kit/mermaid-config', cwd: install },
+    {
+      entry: '@merfolk-js/starlight-mermaid/mermaid-config',
+      cwd: dirOf('starlight-plugin-unified'),
+    },
   ]) {
     const config = execFileSync(
       'node',

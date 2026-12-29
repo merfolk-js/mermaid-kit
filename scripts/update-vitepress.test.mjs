@@ -8,7 +8,9 @@ import { fileURLToPath } from 'node:url';
 import { byVersion, FIXTURES, move, newest } from './update-vitepress.mjs';
 
 const root = new URL('../', import.meta.url);
+/** @param {string} path */
 const read = (path) => readFileSync(new URL(path, root), 'utf8');
+/** @param {string} fixture */
 const versionOf = (fixture) =>
   JSON.parse(read(`${fixture}/package.json`)).dependencies['vitepress'];
 
@@ -37,6 +39,7 @@ test('the package is tested with the versions the fixtures run on, and allows bo
 
 // VitePress 2 finds a page by its real path, so the second fixture cannot link to the first's.
 test('the fixtures are the same but for package.json', () => {
+  /** @param {string} fixture */
   const files = (fixture) => {
     const folder = fileURLToPath(new URL(fixture, root));
     return Object.fromEntries(
@@ -92,7 +95,7 @@ test('the newest is the highest version, not the last one that came out', () => 
 });
 
 test('a prerelease moves everywhere, and a release only where it is pinned', () => {
-  const pins = (version, oldest) => `
+  const pins = (/** @type {string} */ version, /** @type {string} */ oldest) => `
     "vitepress": "^1.6.0 || ^${oldest}",
     "vitepress-2": "npm:vitepress@${version}",
     "vitepress": "${version}",

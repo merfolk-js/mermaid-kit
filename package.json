@@ -11,7 +11,7 @@
     "build": "pnpm --filter \"./packages/*\" build",
     "test": "pnpm --filter \"./packages/*\" test && pnpm test:scripts",
     "test:scripts": "node --test scripts/ci-scope.test.mjs scripts/public-docs.test.mjs scripts/release-notes.test.mjs scripts/release-workflow.test.mjs scripts/update-vitepress.test.mjs",
-    "typecheck": "pnpm --filter \"@merfolk-js/mermaid-kit...\" build && pnpm --filter \"./packages/*\" typecheck",
+    "typecheck": "pnpm build && tsc && pnpm --recursive --no-sort typecheck",
     "build:fixtures": "pnpm clean:fixtures && pnpm --filter \"./fixtures/*\" build && pnpm --filter fixture-satteri-shiki --filter fixture-eleventy build:inject-off && pnpm --filter fixture-satteri-shiki build:own-look && pnpm docs:build",
     "clean:fixtures": "pnpm --filter \"./fixtures/*\" exec node -e \"for (const d of ['dist', 'dist-inject-off', 'dist-own-look']) fs.rmSync(d, { recursive: true, force: true })\"",
     "docs:dev": "pnpm --filter docs-site dev",
@@ -28,6 +28,7 @@
     "vitepress:update": "node scripts/update-vitepress.mjs"
   },
   "devDependencies": {
+    "@astrojs/check": "^0.9.12",
     "@axe-core/playwright": "^4.14.1",
     "@eslint/css": "^2.0.1",
     "@merfolk-js/astro-mermaid-kit": "workspace:*",

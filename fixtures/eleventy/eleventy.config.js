@@ -5,13 +5,18 @@ import mermaidKit from '@merfolk-js/eleventy-mermaid-kit';
 const env = process.env;
 const inject = env.MERMAID_KIT_INJECT !== 'false';
 
+/** @param {SiteConfig} eleventyConfig */
 export default function (eleventyConfig) {
   eleventyConfig.addPlugin(syntaxHighlight);
   eleventyConfig.addPlugin(mermaidKit, {
     darkSelector: 'html.dark',
     inject,
     ...(env.MERMAID_KIT_FEED_UNAVAILABLE
-      ? { feed: { onUnavailable: env.MERMAID_KIT_FEED_UNAVAILABLE } }
+      ? {
+          feed: {
+            onUnavailable: /** @type {'source' | 'error'} */ (env.MERMAID_KIT_FEED_UNAVAILABLE),
+          },
+        }
       : {}),
   });
 
