@@ -19,6 +19,22 @@ test('Enlarge opens the diagram in a dialog and Escape closes it', async ({ page
   await expect(enlarge).toBeFocused();
 });
 
+test('a click between a diagram and its caption opens the diagram', async ({ page }) => {
+  const figure = page.locator('.mermaid-figure:has(+ .mermaid-caption)').first();
+  await figure.scrollIntoViewIfNeeded();
+  const { x, bottom, top } = await figure.evaluate((el) => {
+    const pre = el.querySelector('pre.mermaid')!.getBoundingClientRect();
+    return {
+      x: pre.left + pre.width / 3,
+      bottom: pre.bottom,
+      top: el.nextElementSibling!.getBoundingClientRect().top,
+    };
+  });
+  expect(top - bottom).toBeGreaterThan(4);
+  await page.mouse.click(x, (top + bottom) / 2);
+  await expect(page.getByRole('dialog')).toBeVisible();
+});
+
 test('the </> button shows the highlighted source', async ({ page }) => {
   const figure = page.locator('.mermaid-figure').first();
   const source = figure.locator('.mermaid-source');

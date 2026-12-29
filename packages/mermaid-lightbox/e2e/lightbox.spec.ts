@@ -164,6 +164,42 @@ test.describe('the enlarged copy', () => {
     });
   }
 
+  for (const where of ['above', 'below'] as const) {
+    test(`a click in the space ${where} the diagram opens it`, async ({ page }) => {
+      await addDiagrams(page, ['flowchart LR\n  A --> B']);
+      await enhance(page);
+      const figure = page.locator('.mermaid-figure');
+      const { width, height } = (await figure.boundingBox())!;
+      const position = { x: width / 3, y: where === 'above' ? 8 : height - 8 };
+      await expect(figure).toHaveCSS('cursor', 'zoom-in');
+      await figure.click({ position });
+      await expect(dialog(page)).toBeVisible();
+    });
+  }
+
+  test('selecting the source and letting go beside it does not open the diagram', async ({
+    page,
+  }) => {
+    await addDiagrams(
+      page,
+      ['flowchart LR\n  A --> B'],
+      `<div class="mermaid-figure"><pre class="mermaid"></pre>
+        <div class="mermaid-source"><pre>flowchart LR</pre></div></div>`,
+    );
+    await enhance(page);
+    const source = page.locator('.mermaid-source');
+    if (!(await source.isVisible())) await page.locator('.mermaid-source-toggle').click();
+    await expect(source).toHaveCSS('cursor', 'auto');
+    const box = (await source.locator('pre').first().boundingBox())!;
+    await page.mouse.move(box.x + 60, box.y + box.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(box.x + 5, box.y - 5, { steps: 5 });
+    await page.mouse.move(box.x + 5, box.y - 12, { steps: 3 });
+    await page.mouse.up();
+    expect(await page.evaluate(() => String(getSelection()))).not.toBe('');
+    await expect(dialog(page)).toBeHidden();
+  });
+
   test('Enter on the Enlarge button shows where the focus went', async ({ page }) => {
     await addDiagrams(page, ['flowchart LR\n  A --> B']);
     await enhance(page);

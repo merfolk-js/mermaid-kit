@@ -445,7 +445,8 @@ export function enhanceMermaid(options: EnhanceOptions = {}): LightboxHandle {
 
   // Event delegation, so it works whenever Mermaid draws or redraws a diagram.
   // The Enlarge button is the keyboard and touch route; clicking anywhere on
-  // the diagram also opens it, except on links inside the SVG.
+  // the diagram or in the space around it also opens it, except on links inside
+  // the SVG.
   const onClick = (event: Event) => {
     const target = event.target as Element | null;
     if (!target?.closest) return;
@@ -456,6 +457,11 @@ export function enhanceMermaid(options: EnhanceOptions = {}): LightboxHandle {
       diagram = figure?.matches(selector) ? figure : (figure?.querySelector(selector) ?? null);
     } else if (openOnDiagramClick && !target.closest('a')) {
       diagram = closestDiagram(target);
+      // The space above and below the diagram is the figure's own. Selecting the
+      // source and letting go there is a click on the figure too, but not one to open.
+      if (target.matches(`.${FIGURE_CLASS}`) && doc.getSelection()?.isCollapsed !== false) {
+        diagram ??= target.querySelector(selector);
+      }
     }
     if (!diagram || !root.contains(diagram) || lightbox.element.contains(diagram)) return;
     // A diagram drawn since the last scan belongs to no call yet.

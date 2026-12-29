@@ -36,6 +36,13 @@ pre.mermaid:has(~ .mermaid-enlarge) {
 .mermaid-figure:has(+ .mermaid-caption) {
   padding-bottom: 0;
 }
+/* With no padding, the margin under the diagram would fall outside the figure, where a click
+   doesn't open the diagram. This keeps it inside, at the same size. `flow-root` would too, but
+   also stops the margin above from collapsing when the gutter is 0. */
+.mermaid-figure:has(+ .mermaid-caption)::after {
+  content: '';
+  display: table;
+}
 /* The diagram's source, a code block the source button shows under it.
    mermaid-lightbox puts it 1.5rem under the diagram. With no padding below the
    figure, add a little space between the block and the caption. */

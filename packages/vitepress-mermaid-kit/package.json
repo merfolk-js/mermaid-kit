@@ -1,6 +1,6 @@
 {
   "name": "@merfolk-js/vitepress-mermaid-kit",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "Mermaid diagrams for VitePress sites: figures, captions, lightbox, source view and palettes.",
   "keywords": [
     "vitepress",
