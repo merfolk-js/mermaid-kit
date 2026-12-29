@@ -50,6 +50,7 @@ export const shared: AstroUserConfig = {
  * `<MermaidAssets />` and imports the stylesheet get the kit's assets.
  * `MERMAID_KIT_PALETTE=mermaid` sets `palette: 'mermaid'`, Mermaid's own look.
  * `MERMAID_KIT_FENCES=marked` sets `fences: 'marked'`, so only a fence with `diagram` is drawn.
+ * `MERMAID_KIT_ZOOM=false` turns the lightbox's zoom off.
  * `MERMAID_KIT_PARTS=off` turns captions, the lightbox and the source view off.
  * `MERMAID_KIT_PARTS=no-lightbox` turns only the lightbox off.
  * `MERMAID_KIT_CAPTIONS=custom` rewords the flowchart and mindmap captions, adds a `wardley`
@@ -67,6 +68,7 @@ export function kitOptions(): MermaidKitOptions {
     ...(process.env.MERMAID_KIT_INJECT === 'false' ? { inject: false } : {}),
     ...(process.env.MERMAID_KIT_PALETTE === 'mermaid' ? { palette: 'mermaid' } : {}),
     ...(process.env.MERMAID_KIT_FENCES === 'marked' ? { fences: 'marked' } : {}),
+    ...(process.env.MERMAID_KIT_ZOOM === 'false' ? { zoom: false } : {}),
     ...(parts === 'off' ? { captions: false, lightbox: false, sourceView: false } : {}),
     ...(parts === 'no-lightbox' ? { lightbox: false } : {}),
     ...(process.env.MERMAID_KIT_CAPTIONS === 'custom'

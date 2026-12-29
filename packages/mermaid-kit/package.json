@@ -1,6 +1,6 @@
 {
   "name": "@merfolk-js/mermaid-kit",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Mermaid diagrams for sites built with any tool: Markdown plugins, browser runtime, palettes, stylesheet and feed images.",
   "keywords": [
     "mermaid",
@@ -48,6 +48,7 @@
     },
     "./styles.css": "./dist/styles.css",
     "./styles-no-lightbox.css": "./dist/styles-no-lightbox.css",
+    "./styles-no-zoom.css": "./dist/styles-no-zoom.css",
     "./feed": {
       "types": "./dist/feed/index.d.ts",
       "default": "./dist/feed/index.js"
@@ -79,6 +80,10 @@
     "./lightbox": {
       "types": "./dist/lightbox.d.ts",
       "default": "./dist/lightbox.js"
+    },
+    "./lightbox/zoom": {
+      "types": "./dist/lightbox-zoom.d.ts",
+      "default": "./dist/lightbox-zoom.js"
     },
     "./internal": {
       "types": "./dist/internal.d.ts",

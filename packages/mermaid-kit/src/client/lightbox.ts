@@ -20,8 +20,11 @@ export interface Lightbox {
   closeIfGone(): void;
 }
 
-/** `tooltips`: whether the buttons show their names in the browser's tooltips. */
-export function createLightbox(enabled: boolean, tooltips = true): Lightbox {
+/**
+ * `tooltips`: whether the buttons show their names in the browser's tooltips. `withZoom`: whether
+ * the dialog zooms. Without it, its code is not loaded.
+ */
+export function createLightbox(enabled: boolean, tooltips = true, withZoom = true): Lightbox {
   let handle: LightboxHandle | undefined;
   // Astro's view transitions swap in a new <body>, which takes the dialog with it. A
   // new body is how a new page is told apart from the one already enhanced.
@@ -40,11 +43,18 @@ export function createLightbox(enabled: boolean, tooltips = true): Lightbox {
 
   async function enhanceOnce() {
     if (enhancedBody === document.body) return;
+    // One at a time and with the names in the pattern: through Promise.all, a bundler keeps every
+    // export of the library, and pages download more.
     const { enhanceMermaid } = await import('../lightbox.js');
+    const zoomed = withZoom ? (await import('../lightbox-zoom.js')).zoom({ tooltips }) : undefined;
     if (enhancedBody === document.body) return;
     handle?.destroy();
     // `<MermaidDiagram lightbox={false}>` marks its diagram, which gets no Enlarge button.
-    handle = enhanceMermaid({ selector: "pre.mermaid:not([data-lightbox='off'])", tooltips });
+    handle = enhanceMermaid({
+      selector: "pre.mermaid:not([data-lightbox='off'])",
+      tooltips,
+      ...(zoomed ? { zoom: zoomed } : {}),
+    });
     enhancedBody = document.body;
   }
 

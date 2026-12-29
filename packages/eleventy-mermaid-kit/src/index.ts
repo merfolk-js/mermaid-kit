@@ -28,6 +28,7 @@ export type EleventyKitOptions = Pick<
   | 'captions'
   | 'lightbox'
   | 'tooltips'
+  | 'zoom'
   | 'figureClass'
   | 'langs'
   | 'fences'

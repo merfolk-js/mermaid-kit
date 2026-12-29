@@ -43,6 +43,25 @@ describe('createLightbox', () => {
     expect(button.getAttribute('aria-label')).toBe('Enlarge Gantt chart');
   });
 
+  it('has no zoom buttons with zoom off', async () => {
+    document.body.innerHTML = FIGURE;
+    await createLightbox(true, true, false).enhance();
+    click(document.querySelector('.mermaid-enlarge')!);
+    expect(dialog()!.querySelector('.mermaid-lightbox-zoom')).toBeNull();
+  });
+
+  it.each([true, false])('adds the zoom buttons, with tooltips: %s', async (tooltips) => {
+    document.body.innerHTML = FIGURE;
+    await createLightbox(true, tooltips).enhance();
+    click(document.querySelector('.mermaid-enlarge')!);
+    const buttons = [...dialog()!.querySelectorAll('.mermaid-lightbox-zoom > button')];
+    const names = ['Zoom out', 'Fit to view', 'Zoom in'];
+    expect(buttons.map((button) => button.getAttribute('aria-label'))).toEqual(names);
+    expect(buttons.map((button) => button.getAttribute('title'))).toEqual(
+      names.map((name) => (tooltips ? name : null)),
+    );
+  });
+
   describe('on a page with a diagram', () => {
     async function enhanced() {
       document.body.innerHTML = FIGURE;

@@ -57,6 +57,13 @@ describe('the virtual modules', () => {
     );
   });
 
+  it('have no zoom styles, and tell the runtime, with zoom: false', () => {
+    const css = load('virtual:vitepress-mermaid-kit/styles.css', { zoom: false });
+    expect(css.startsWith(coreCss('styles-no-zoom.css'))).toBe(true);
+    expect(css).not.toContain('.mermaid-lightbox-zoom');
+    expect(load('virtual:vitepress-mermaid-kit', { zoom: false })).toContain('"zoom":false');
+  });
+
   it('follow the options', () => {
     const options: VitePressKitOptions = {
       palette: 'rose-teal',

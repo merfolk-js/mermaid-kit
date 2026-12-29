@@ -43,11 +43,18 @@ export interface MermaidKitOptions {
    */
   lightbox?: boolean;
   /**
-   * Whether the lightbox's buttons (Enlarge, source and close) show their names in the browser's
+   * Whether the lightbox's buttons (Enlarge, source, close and zoom) show their names in the browser's
    * own tooltips, from `title`. Default `true`. With `false` they have no `title`, for a site that
    * shows tooltips of its own; each button keeps its `aria-label`.
    */
   tooltips?: boolean;
+  /**
+   * Whether the lightbox zooms: zoom in, zoom out and fit buttons, pinch, drag, double-click and
+   * the `+`, `-` and `0` keys. Default `true`. With `false`, no page loads any of its code, and the
+   * stylesheet a framework package adds is the one without its rules (`styles-no-zoom.css`). Always
+   * off with `lightbox: false`.
+   */
+  zoom?: boolean;
   sourceView?: 'auto' | 'shiki' | 'expressive-code' | false;
   /** Extra class names for the figure and the caption, e.g. `not-prose`. */
   figureClass?: string;
@@ -123,6 +130,8 @@ export interface ResolvedOptions {
   captionWording: CaptionWording;
   lightbox: boolean;
   tooltips: boolean;
+  /** Never `true` without the lightbox. */
+  zoom: boolean;
   sourceView: 'shiki' | 'expressive-code' | 'plain' | false;
   figureClasses: string[];
   langs: string[];
@@ -225,6 +234,7 @@ export function resolveOptions(user: MermaidKitOptions, env: SiteEnv = {}): Reso
     ...resolveCaptions(user.captions),
     lightbox,
     tooltips: resolveBoolean('tooltips', user.tooltips, true),
+    zoom: resolveBoolean('zoom', user.zoom, true) && lightbox,
     // The source view is shown only by the lightbox's </> button, so without the lightbox
     // nothing could show it.
     sourceView: lightbox ? resolveSourceView(user.sourceView, env.highlighter ?? 'shiki') : false,
@@ -326,6 +336,8 @@ export function clientConfig(o: ResolvedOptions): ClientConfig {
     lightbox: o.lightbox,
     // Only when they are off, so a site that sets nothing sends the same config as before.
     ...(o.tooltips ? {} : { tooltips: false as const }),
+    // The same for zoom, which without the lightbox is off anyway.
+    ...(o.lightbox && !o.zoom ? { zoom: false as const } : {}),
     light: mermaidInitConfig(o, 'light'),
     dark: mermaidInitConfig(o, 'dark'),
     // Only with Mermaid's own look, so every other site sends the same config as before.

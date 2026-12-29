@@ -34,6 +34,12 @@ describe('resolveAssets', () => {
     expect(resolveAssets({ tooltips: false }).clientConfig.tooltips).toBe(false);
   });
 
+  it('takes the lightbox zoom, and sends the key only when it alone is off', () => {
+    expect(resolveAssets({ zoom: true }).clientConfig).not.toHaveProperty('zoom');
+    expect(resolveAssets({ zoom: false }).clientConfig.zoom).toBe(false);
+    expect(resolveAssets({ zoom: false, lightbox: false }).clientConfig).not.toHaveProperty('zoom');
+  });
+
   it('takes the palette, the lightbox, the Mermaid config and the icon packs', () => {
     const iconPacks = [{ name: 'logos', url: '/icons/logos.json' }];
     const { clientConfig, paletteCss: css } = resolveAssets({

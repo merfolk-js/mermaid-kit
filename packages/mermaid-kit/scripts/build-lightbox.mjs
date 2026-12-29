@@ -1,4 +1,5 @@
-// Puts the lightbox library in dist/lightbox/ and points dist/lightbox.js and its types there. The
+// Puts the lightbox library and its zoom add-on in dist/lightbox/, and points dist/lightbox.js,
+// dist/lightbox-zoom.js and their types there. The
 // library is a package of this repository that is not on npm, so the kit cannot depend on it. Run
 // by `pnpm build`, after TypeScript has written dist/ and once the library itself is built.
 import { copyFileSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -10,19 +11,20 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const DIST = join(ROOT, 'dist');
 const OUT = join(DIST, 'lightbox');
 const LIBRARY = "'@merfolk-js/mermaid-lightbox'";
+const ZOOM = "'@merfolk-js/mermaid-lightbox/zoom'";
 
 const libraryDist = dirname(
   createRequire(join(ROOT, 'package.json')).resolve('@merfolk-js/mermaid-lightbox/style.css'),
 );
 
-/** `file` in dist/, with its import of the library, which it must have, pointed at `target`. */
-function pointAt(file, target) {
+/** `file` in dist/, with its import of `library`, which it must have, pointed at `target`. */
+function pointAt(file, library, target) {
   const path = join(DIST, file);
   const code = readFileSync(path, 'utf8');
-  if (!code.includes(`from ${LIBRARY}`)) {
-    throw new Error(`build-lightbox: dist/${file} does not import ${LIBRARY}`);
+  if (!code.includes(`from ${library}`)) {
+    throw new Error(`build-lightbox: dist/${file} does not import ${library}`);
   }
-  writeFileSync(path, code.replaceAll(`from ${LIBRARY}`, `from '${target}'`));
+  writeFileSync(path, code.replaceAll(`from ${library}`, `from '${target}'`));
 }
 
 /** Copies a types file and those it names. The library's build leaves out the extensions. */
@@ -42,6 +44,10 @@ function copyTypes(name, done = new Set()) {
 rmSync(OUT, { recursive: true, force: true });
 mkdirSync(OUT, { recursive: true });
 copyFileSync(join(libraryDist, 'mermaid-lightbox.js'), join(OUT, 'index.js'));
+copyFileSync(join(libraryDist, 'zoom.js'), join(OUT, 'zoom.js'));
 copyTypes('index');
-pointAt('lightbox.js', './lightbox/index.js');
-pointAt('lightbox.d.ts', './lightbox/index.js');
+copyTypes('zoom');
+for (const extension of ['js', 'd.ts']) {
+  pointAt(`lightbox.${extension}`, LIBRARY, './lightbox/index.js');
+  pointAt(`lightbox-zoom.${extension}`, ZOOM, './lightbox/zoom.js');
+}

@@ -5,6 +5,22 @@ release may change options or markup.
 
 ## Unreleased
 
+## 0.11.0
+
+`@merfolk-js/mermaid-kit`, the core, is 0.3.0 in this release.
+
+### Added
+
+- The lightbox's dialog zooms: it has zoom in, zoom out and fit buttons, and zooms with a pinch, a
+  double-click and the `+`, `-` and `0` keys. It is on by default. A drag moves the diagram, so text in the
+  dialog can't be selected any more. `zoom: false` leaves out its code and its styles, about 3.8 kB of
+  JavaScript and 1.5 kB of CSS gzipped. The Astro, Starlight, VitePress and Eleventy packages and
+  `resolveAssets()` take it. See "zoom" on the docs site's Options page.
+- `@merfolk-js/astro-mermaid-kit/styles-no-zoom.css`, and the same from `@merfolk-js/mermaid-kit`: the
+  stylesheet without the zoom rules, for a site that sets `zoom: false` and imports the stylesheet itself.
+- `@merfolk-js/astro-mermaid-kit/lightbox/zoom`, and the same from `@merfolk-js/mermaid-kit`, exports
+  `zoom()`, to pass to `enhanceImages()` and `enhanceLightbox()`.
+
 ## 0.10.0
 
 `@merfolk-js/mermaid-kit`, the core, is 0.2.0 in this release.

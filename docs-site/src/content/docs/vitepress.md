@@ -79,6 +79,7 @@ caption. Everywhere else on the page it works as usual.
 | `captions`      | `boolean \| { mermaid?, types?, generated?, order?, separator? }`        | `true`        |
 | `lightbox`      | `boolean`                                                                | `true`        |
 | `tooltips`      | `boolean`                                                                | `true`        |
+| `zoom`          | `boolean`                                                                | `true`        |
 | `sourceView`    | `'highlight' \| 'plain' \| false`                                        | `'highlight'` |
 | `figureClass`   | `string`                                                                 | none          |
 | `langs`         | `string[]`                                                               | `['mermaid']` |

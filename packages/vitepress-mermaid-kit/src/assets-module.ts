@@ -21,9 +21,11 @@ const SOURCE_VIEW_CSS =
 export function assetsModule({ clientConfig, paletteCss }: KitAssets): Plugin {
   const stylesheet = readFileSync(
     fileURLToPath(
-      clientConfig.lightbox
-        ? import.meta.resolve('@merfolk-js/mermaid-kit/styles.css')
-        : import.meta.resolve('@merfolk-js/mermaid-kit/styles-no-lightbox.css'),
+      !clientConfig.lightbox
+        ? import.meta.resolve('@merfolk-js/mermaid-kit/styles-no-lightbox.css')
+        : clientConfig.zoom === false
+          ? import.meta.resolve('@merfolk-js/mermaid-kit/styles-no-zoom.css')
+          : import.meta.resolve('@merfolk-js/mermaid-kit/styles.css'),
     ),
     'utf8',
   );

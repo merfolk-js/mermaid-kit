@@ -26,7 +26,7 @@ pnpm add @merfolk-js/astro-mermaid-kit mermaid
 
 Each version's changes are in its
 [GitHub Release](https://github.com/merfolk-js/mermaid-kit/releases). Before 1.0, a minor version can
-change how the kit behaves, so a `^` range takes only patches: `^0.10.0` takes 0.10.1, not 0.11.0.
+change how the kit behaves, so a `^` range takes only patches: `^0.11.0` takes 0.11.1, not 0.12.0.
 
 ## Set up
 

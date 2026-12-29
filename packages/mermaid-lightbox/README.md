@@ -13,7 +13,7 @@ An Enlarge button and a modal dialog for [Mermaid](https://mermaid.js.org/) diag
 
 **[Try the demo](https://merfolk-mermaid-lightbox.jasonworden.com/)** or read [the post that introduces it](https://jasonworden.com/blog/introducing-mermaid-lightbox/).
 
-> **Status:** part of [mermaid-kit](https://github.com/merfolk-js/mermaid-kit), and no longer published on its own. [`@merfolk-js/mermaid-kit`](https://github.com/merfolk-js/mermaid-kit/tree/main/packages/mermaid-kit) ships a copy of it and exports `enhanceMermaid()`, `enhanceImages()` and `enhanceLightbox()` from `/lightbox`. The kit has neither add-on, zoom or the source panel.
+> **Status:** part of [mermaid-kit](https://github.com/merfolk-js/mermaid-kit), and no longer published on its own. [`@merfolk-js/mermaid-kit`](https://github.com/merfolk-js/mermaid-kit/tree/main/packages/mermaid-kit) ships a copy of it and exports `enhanceMermaid()`, `enhanceImages()` and `enhanceLightbox()` from `/lightbox`. The kit has zoom too, as its `zoom` option and from `/lightbox/zoom`, but not the source panel.
 
 ## Install
 
