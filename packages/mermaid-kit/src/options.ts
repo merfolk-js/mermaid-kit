@@ -67,6 +67,11 @@ export interface MermaidKitOptions {
    * `lightbox: false`. `sourceView` is the source on the page, and each can be off without the other.
    */
   sourcePanel?: boolean;
+  /**
+   * What highlights the diagram source that the `</>` button beside Enlarge shows on the page.
+   * `'auto'` (the default) uses what highlights the site's code blocks. `false` leaves that button
+   * and source out, and so does `lightbox: false`. `sourcePanel` is the source in the dialog.
+   */
   sourceView?: 'auto' | 'shiki' | 'expressive-code' | false;
   /** Extra class names for the figure and the caption, e.g. `not-prose`. */
   figureClass?: string;
@@ -165,6 +170,10 @@ export interface ResolvedOptions {
   zoom: boolean;
   /** Never `true` without the lightbox. */
   sourcePanel: boolean;
+  /**
+   * What highlights the source that a `</>` button shows on the page. `'plain'` is text without
+   * highlighting. `false` leaves that source out.
+   */
   sourceView: 'shiki' | 'expressive-code' | 'plain' | false;
   /** Extra class names for every figure and caption. */
   figureClasses: string[];

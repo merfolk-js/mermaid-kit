@@ -297,12 +297,12 @@ try {
   const LIGHTBOX = '.mermaid-lightbox-image';
   const ZOOM = '.mermaid-lightbox-zoom > button';
   const PANEL = '.mermaid-lightbox-source-panel {';
-  for (const [file, has, lacks] of [
-    ['styles.css', [KIT, LIGHTBOX, ZOOM, PANEL], []],
-    ['styles-no-zoom.css', [KIT, LIGHTBOX, PANEL], [ZOOM]],
-    ['styles-no-source-panel.css', [KIT, LIGHTBOX, ZOOM], [PANEL]],
-    ['styles-no-zoom-no-source-panel.css', [KIT, LIGHTBOX], [ZOOM, PANEL]],
-    ['styles-no-lightbox.css', [KIT], [LIGHTBOX, ZOOM, PANEL]],
+  for (const { file, has, lacks } of [
+    { file: 'styles.css', has: [KIT, LIGHTBOX, ZOOM, PANEL], lacks: [] },
+    { file: 'styles-no-zoom.css', has: [KIT, LIGHTBOX, PANEL], lacks: [ZOOM] },
+    { file: 'styles-no-source-panel.css', has: [KIT, LIGHTBOX, ZOOM], lacks: [PANEL] },
+    { file: 'styles-no-zoom-no-source-panel.css', has: [KIT, LIGHTBOX], lacks: [ZOOM, PANEL] },
+    { file: 'styles-no-lightbox.css', has: [KIT], lacks: [LIGHTBOX, ZOOM, PANEL] },
   ]) {
     const name = `@merfolk-js/astro-mermaid-kit/${file}`;
     const stylesheet = readFileSync(

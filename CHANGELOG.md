@@ -37,6 +37,8 @@ release may change options or markup.
 - A diagram larger than the view runs under the buttons to the dialog's edges, where it used to stop short
   of them. The fade that shows there is more is 1rem, not 3rem. Together these took a third of a phone's
   width.
+- Editors show a description for every option and type the packages export. `sourceView`, `validate`,
+  `feed` and `autoRegister` had none, nor did most types of `/lightbox` and `/palettes`.
 
 ### Fixed
 

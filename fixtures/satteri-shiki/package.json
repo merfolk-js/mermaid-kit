@@ -5,7 +5,8 @@
   "scripts": {
     "build": "astro build --force",
     "build:inject-off": "MERMAID_KIT_INJECT=false MERMAID_KIT_OUT=dist-inject-off MERMAID_KIT_CACHE=node_modules/.astro-inject-off astro build --force",
-    "build:own-look": "MERMAID_KIT_PALETTE=mermaid MERMAID_KIT_FENCES=marked MERMAID_KIT_ZOOM=false MERMAID_KIT_SOURCE_PANEL=false MERMAID_KIT_OUT=dist-own-look MERMAID_KIT_CACHE=node_modules/.astro-own-look astro build --force"
+    "build:own-look": "MERMAID_KIT_PALETTE=mermaid MERMAID_KIT_FENCES=marked MERMAID_KIT_ZOOM=false MERMAID_KIT_SOURCE_PANEL=false MERMAID_KIT_OUT=dist-own-look MERMAID_KIT_CACHE=node_modules/.astro-own-look astro build --force",
+    "typecheck": "astro check"
   },
   "dependencies": {
     "@astrojs/mdx": "8.2.0",
