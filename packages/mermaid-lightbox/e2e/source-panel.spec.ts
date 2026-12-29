@@ -129,13 +129,14 @@ for (const zoom of [false, true]) {
     const [content, source] = [await copyBox(page), await box(page, PANEL)];
     expect(content.right).toBeLessThanOrEqual(source.left);
     expect(content.width).toBeLessThan(before.width);
-    expect(source.width).toBe(352);
+    expect(source.width).toBe(416);
     const outer = await box(page, '.mermaid-lightbox-panel');
-    // Under the buttons, which stay in the corner, with the same space around all of them.
+    // Under the buttons, which stay in the corner with the same space on each side, and out
+    // to the dialog's edges.
     const after = await box(page, CLOSE);
     expect(outer.right - after.right).toBeCloseTo(8, 0);
-    expect(outer.right - source.right).toBeCloseTo(8, 0);
-    expect(outer.bottom - source.bottom).toBeCloseTo(8, 0);
+    expect(source.right).toBeCloseTo(outer.right, 0);
+    expect(source.bottom).toBeCloseTo(outer.bottom, 0);
     expect(source.top - after.bottom).toBeCloseTo(8, 0);
     if (zoom) expect(after).toEqual(close);
   });
@@ -297,7 +298,6 @@ test("the page's custom properties style the box", async ({ page }) => {
       --mermaid-lightbox-source-text: rgb(2, 2, 2);
       --mermaid-lightbox-source-border: rgb(3, 3, 3);
       --mermaid-lightbox-source-border-width: 3px;
-      --mermaid-lightbox-source-radius: 4px;
       --mermaid-lightbox-source-font: 20px/2 serif;
       --mermaid-lightbox-source-padding: 7px;
       --mermaid-lightbox-source-width: 400px;
@@ -310,7 +310,7 @@ test("the page's custom properties style the box", async ({ page }) => {
     'background-color': 'rgb(1, 1, 1)',
     'border-top-color': 'rgb(3, 3, 3)',
     'border-top-width': '3px',
-    'border-top-left-radius': '4px',
+    'border-left-width': '3px',
     width: '400px',
   };
   for (const [name, value] of Object.entries(css)) await expect(panel(page)).toHaveCSS(name, value);

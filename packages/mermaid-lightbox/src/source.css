@@ -9,10 +9,10 @@
  *
  * The source's box has its own, each with a default from the dialog's:
  *
- *   --mermaid-lightbox-source-bg            --mermaid-lightbox-source-radius
- *   --mermaid-lightbox-source-text          --mermaid-lightbox-source-font
- *   --mermaid-lightbox-source-border        --mermaid-lightbox-source-padding
- *   --mermaid-lightbox-source-border-width  --mermaid-lightbox-source-width
+ *   --mermaid-lightbox-source-bg            --mermaid-lightbox-source-font
+ *   --mermaid-lightbox-source-text          --mermaid-lightbox-source-padding
+ *   --mermaid-lightbox-source-border        --mermaid-lightbox-source-width
+ *   --mermaid-lightbox-source-border-width
  */
 
 .mermaid-lightbox-panel {
@@ -74,24 +74,27 @@
     center / contain no-repeat;
 }
 
-/* A sheet over the content, under the row of buttons. The space around it is the buttons'
-   own, 0.5rem, so that its edge lines up with theirs. */
+/* A sheet over the content, from under the row of buttons to the dialog's edges. The
+   buttons have as much space under them as around them, 0.5rem. */
 .mermaid-lightbox-source-panel {
   position: absolute;
-  inset-block: 3.5rem 0.5rem;
-  inset-inline: 0.5rem;
+  inset-block: 3.5rem 0;
+  inset-inline: 0;
   display: flex;
   flex-direction: column;
   box-sizing: border-box;
   margin: 0;
   padding: 0;
-  border: var(--mermaid-lightbox-source-border-width, 1px) solid
+  border: 0 solid
     var(
       --mermaid-lightbox-source-border,
       var(--mermaid-lightbox-border, color-mix(in oklab, currentColor 25%, transparent))
     );
-  border-radius: var(--mermaid-lightbox-source-radius, 0.5rem);
-  /* Keeps the corners round over the code. */
+  border-block-start-width: var(--mermaid-lightbox-source-border-width, 1px);
+  /* The dialog's own corners, kept round over the code. */
+  border-radius: 0;
+  border-end-start-radius: inherit;
+  border-end-end-radius: inherit;
   overflow: hidden;
   background: var(
     --mermaid-lightbox-source-bg,
@@ -118,20 +121,27 @@
 /* Beside the content, with a gap of 2rem that padding makes. The close button reaches
    back over it, and zoom's buttons centre in what is left. */
 .mermaid-lightbox-source-beside {
-  --mermaid-lightbox-source-room: var(--mermaid-lightbox-source-width, 22rem);
+  /* On a wider screen the source gets most of the extra space, as its lines are cut off
+     and a diagram only gets smaller. */
+  --mermaid-lightbox-source-room: var(
+    --mermaid-lightbox-source-width,
+    clamp(22rem, 50vw - 14rem, 44rem)
+  );
 }
 .mermaid-lightbox-source-beside .mermaid-lightbox-source-panel {
   inset-inline-start: auto;
+  border-inline-start-width: var(--mermaid-lightbox-source-border-width, 1px);
+  border-end-start-radius: 0;
   width: var(--mermaid-lightbox-source-room);
 }
 .mermaid-lightbox-source-beside .mermaid-lightbox-panel {
-  padding-inline-end: calc(var(--mermaid-lightbox-source-room) + 2.5rem);
+  padding-inline-end: calc(var(--mermaid-lightbox-source-room) + 2rem);
 }
 .mermaid-lightbox-source-beside .mermaid-lightbox-close {
-  margin-inline-end: calc(-2rem - var(--mermaid-lightbox-source-room));
+  margin-inline-end: calc(-1.5rem - var(--mermaid-lightbox-source-room));
 }
 .mermaid-lightbox-source-beside .mermaid-lightbox-zoom {
-  inset-inline-end: calc(var(--mermaid-lightbox-source-room) + 1.5rem);
+  inset-inline-end: calc(var(--mermaid-lightbox-source-room) + 1rem);
 }
 
 /* Code reads left to right on every page. */

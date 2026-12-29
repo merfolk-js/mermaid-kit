@@ -412,10 +412,9 @@ The copy in the dialog keeps the colours Mermaid drew it with. If your theme tog
 | `--mermaid-lightbox-source-text`         | Text colour                                                                      |
 | `--mermaid-lightbox-source-border`       | Colour of the border, `--mermaid-lightbox-border` by default                     |
 | `--mermaid-lightbox-source-border-width` | Width of the border, `1px` by default                                            |
-| `--mermaid-lightbox-source-radius`       | Corner radius, `0.5rem` by default                                               |
 | `--mermaid-lightbox-source-font`         | Font of the code, as a `font` shorthand: `0.8125rem/1.6 ui-monospace, monospace` |
 | `--mermaid-lightbox-source-padding`      | Space around the code, `0.875rem` by default                                     |
-| `--mermaid-lightbox-source-width`        | Width beside the diagram, `22rem` by default                                     |
+| `--mermaid-lightbox-source-width`        | Width beside the diagram, from `22rem` to `44rem` with the screen's by default   |
 
 Highlighted code keeps the background its highlighter gives it, which its colours are chosen for, and that fills the box. For anything else, the classes are `.mermaid-lightbox-source-panel` for the box and `.mermaid-lightbox-source-body` in it. The button is `.mermaid-lightbox-source-toggle`, with `aria-expanded="true"` while the source shows, when its two colours change places.
 

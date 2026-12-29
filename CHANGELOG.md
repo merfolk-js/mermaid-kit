@@ -17,7 +17,7 @@ release may change options or markup.
   can be off without the other. **A site with `sourceView: false` now has the source in the dialog; add
   `sourcePanel: false` to keep it out.** See "sourcePanel" on the docs site's Options page.
 - Custom properties style that panel to match a site: `--mermaid-lightbox-source-bg`, `-text`, `-border`,
-  `-border-width`, `-radius`, `-font`, `-padding` and `-width`.
+  `-border-width`, `-font`, `-padding` and `-width`.
 - `<MermaidDiagram sourcePanel={false}>` leaves the source out of one diagram's enlarged view. A diagram with
   `sourceView={false}` needs it too, to show its source nowhere.
 - `styles-no-source-panel.css` and `styles-no-zoom-no-source-panel.css`, from
