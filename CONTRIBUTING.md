@@ -20,7 +20,7 @@ Run these from the repository root.
 | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `pnpm build`             | Compiles each package in `packages/` to its `dist/`, the core first: the Astro, VitePress and Eleventy packages are compiled and tested against the core's `dist/`, and the Starlight plugin against the Astro package's.                                                                                                                                                                                                                               |
 | `pnpm typecheck`         | Builds the core and the lightbox it uses, then type-checks the packages, tests included.                                                                                                                                                                                                                                                                                                                                                                |
-| `pnpm test`              | The packages' unit tests (Vitest). Run `pnpm build` first. Then `pnpm test:scripts`, which checks that each published version has its changelog entry, the rules for which CI jobs run, and that one fixture is on each VitePress.                                                                                                                                                                                                                      |
+| `pnpm test`              | The packages' unit tests (Vitest). Run `pnpm build` first. Then `pnpm test:scripts`, which checks that each published version has its changelog entry, the order of the jobs in `release.yml` and what they do with npm's answers, the rules for which CI jobs run, and that one fixture is on each VitePress.                                                                                                                                          |
 | `pnpm build:fixtures`    | Builds every fixture site, satteri-shiki and eleventy again with `inject: false` into `dist-inject-off/`, and satteri-shiki once more with `palette: 'mermaid'`, `fences: 'marked'` and `zoom: false` into `dist-own-look/`. Run `pnpm build` first.                                                                                                                                                                                                    |
 | `pnpm test:build-output` | Checks each fixture's `dist/`. Some tests build fixtures again with other settings.                                                                                                                                                                                                                                                                                                                                                                     |
 | `pnpm test:e2e`          | Browser tests (Playwright) on a preview of each fixture and of the docs site: every spec in Chromium, the smoke spec in Firefox and WebKit on two fixtures, one spec each on the two plain sites, the two VitePress sites and the Eleventy site, and axe on the docs site. Then `pnpm test:dev`.                                                                                                                                                        |
@@ -212,27 +212,35 @@ that is not on npm yet, by npm trusted publishing, so there is no npm token. The
 `ci` tested and creates a [GitHub Release](https://github.com/merfolk-js/mermaid-kit/releases), with
 the changelog's entry as its notes:
 
-| Package                                  | Jobs                                                        | Tag and GitHub Release             |
-| ---------------------------------------- | ----------------------------------------------------------- | ---------------------------------- |
-| The core, `packages/mermaid-kit`         | `build-core`, `publish-core`, `release-core`                | `mermaid-kit-v<version>`           |
-| The kit, `packages/astro-mermaid-kit`    | `build`, `publish`, `release`                               | `v<version>`, marked "Latest"      |
-| The plugin, `packages/starlight-mermaid` | `build-starlight`, `publish-starlight`, `release-starlight` | `starlight-mermaid-v<version>`     |
-| `packages/vitepress-mermaid-kit`         | `build-vitepress`, `publish-vitepress`, `release-vitepress` | `vitepress-mermaid-kit-v<version>` |
+| Package                                  | Jobs                                                                                           | Tag and GitHub Release             |
+| ---------------------------------------- | ---------------------------------------------------------------------------------------------- | ---------------------------------- |
+| The core, `packages/mermaid-kit`         | `build-core`, `publish-core`, `tag-core`, `wait-core`, `release-core`                          | `mermaid-kit-v<version>`           |
+| The kit, `packages/astro-mermaid-kit`    | `build`, `publish`, `tag`, `wait`, `release`                                                   | `v<version>`, marked "Latest"      |
+| The plugin, `packages/starlight-mermaid` | `build-starlight`, `publish-starlight`, `tag-starlight`, `wait-starlight`, `release-starlight` | `starlight-mermaid-v<version>`     |
+| `packages/vitepress-mermaid-kit`         | `build-vitepress`, `publish-vitepress`, `tag-vitepress`, `wait-vitepress`, `release-vitepress` | `vitepress-mermaid-kit-v<version>` |
 
-The first three run in that order, as each package depends on the one above it. The VitePress package
-depends on the core alone, and runs after that. No package's jobs need anything of a later one's, so a
-plugin release that fails does not stop the kit's. Each package has three jobs:
+All four are built first, at the same time, so a build that fails publishes nothing. Then the first
+three are published in that order, as each depends on the one above it. The VitePress package depends on
+the core alone, and is published after that. A plugin whose publish fails does not stop the kit's. Each
+package has five jobs:
 
 - `build` (read-only): checks whether the version is on npm and has a GitHub Release, and stops if it
-  has no changelog entry, or if one of the package's `@merfolk-js/*` dependencies is not on npm. Then
-  it installs, builds and packs the tarball, checks that its `package.json` has no `workspace:` or
-  `catalog:` ranges, and uploads it as an artifact.
+  has no changelog entry. Then it installs, builds and packs the tarball, checks that its
+  `package.json` has no `workspace:` or `catalog:` ranges, and uploads it as an artifact.
 - `publish`: the only job with `id-token: write`, in the `npm` environment. It checks out nothing and
   installs nothing: it downloads the tarball, checks its SHA-256 and runs
   `npm publish --ignore-scripts` on it, so no dependency or build script runs while it can get a
   publish token.
-- `release`: creates the tag and the GitHub Release, with `contents: write` and no `id-token`. It runs
-  too when the version is on npm already and has no GitHub Release, and skips what is there.
+- `tag`: tags the commit as soon as npm has the tarball, with `contents: write` and no `id-token`.
+- `wait`: waits up to an hour for npm to list the version, with no permissions. npm
+  [scans a version](https://github.blog/changelog/2026-07-28-npm-publish-time-malware-scanning-and-dual-use-metadata/)
+  after it accepts it, which takes about five minutes, or 15 and more at busy times. Until npm lists it,
+  nobody can install a package that depends on it, so those are published after this job.
+- `release`: creates the GitHub Release once npm lists the version, with the same permissions as `tag`.
+  It runs too when the version is on npm already and has no GitHub Release. It skips what is there, and
+  creates the tag if there is none.
+
+One release runs at a time, and later ones queue behind it.
 
 The repository variable `NPM_RELEASE_ENABLED` (Settings, Secrets and variables, Actions, Variables)
 is `true`. Any other value turns releases off.
@@ -247,8 +255,13 @@ request is needed.
 gh run rerun <run-id> --failed -R merfolk-js/mermaid-kit
 ```
 
-That works for 7 days, while the run's tarballs are kept. After that, re-run all its jobs, which builds
-them again.
+If `wait` fails, npm has accepted the version and not listed it for an hour: it may be holding it for a
+review, or have blocked it, which it may tell the package's owners by email. The packages that depend on
+it are not published, so nobody gets a broken install. Once `npm view <package>@<version>` finds it, the
+same command goes on from there. It is safe before that too: it waits for another hour.
+
+Re-running works for 7 days, while the run's tarballs are kept. After that, re-run all its jobs, which
+builds them again.
 
 If `publish` fails with E404 or ENEEDAUTH, the cause is almost always the package's trusted publisher:
 there is none, it has expired, or it doesn't match. Add `--debug` to the command above for npm's
@@ -292,8 +305,9 @@ above:
 
 - Take `"private": true` out of the package's `package.json`, and "not on npm yet" out of its README
   and its page on the docs site.
-- Give it three jobs in `release.yml`, copied from the Starlight plugin's, after the packages it
-  depends on.
+- Give it five jobs in `release.yml`, copied from the Starlight plugin's. Its `publish` job needs the
+  `wait` job of the package it depends on, and every `publish` job needs its `build` job.
+  `pnpm test:scripts` checks both.
 - Add it and its changelog to `CHANGELOGS` in `scripts/release-notes.mjs`.
 
 npm only lets you add a trusted publisher to a package that exists, so the first version is published
@@ -304,6 +318,9 @@ to npm with 2FA as an owner of `merfolk-js`. For the Eleventy package:
 pnpm --filter @merfolk-js/eleventy-mermaid-kit... build
 pnpm --filter @merfolk-js/eleventy-mermaid-kit publish --access public --no-git-checks
 ```
+
+Merge once `npm view @merfolk-js/eleventy-mermaid-kit version` finds it, which can take some minutes.
+Otherwise the workflow tries to publish it too, and fails.
 
 After the merge the workflow finds that version on npm, skips the publish, and creates its tag and
 GitHub Release. Add the trusted publisher right before the package's second version merges, not now:

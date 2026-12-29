@@ -8,25 +8,31 @@ name: release
 # after the ci workflow passed on a push to main, and publishes the commit ci tested. Never runs on pull
 # requests.
 #
-# Three jobs per package, so the one that can publish runs no code from the repository or its
+# Five jobs per package, so the one that can publish runs no code from the repository or its
 # dependencies:
 # - build: checks npm and GitHub, then installs, builds and packs the tarball. Read-only.
 # - publish: the only job with `id-token: write`. No checkout, install or build: it downloads the
 #   tarball and hands it to `npm publish --ignore-scripts`.
-# - release: tags the tested commit and creates the GitHub Release. Has `contents: write` but no
-#   `id-token`, and runs no code from the repository either.
+# - tag: tags the tested commit as soon as npm has the tarball. Has `contents: write` but no `id-token`,
+#   and runs no code from the repository either.
+# - wait: waits until npm lists the version. npm scans a version after it accepts it, and lists it
+#   minutes later. No permissions, no checkout and no actions.
+# - release: creates the GitHub Release, and the tag if there is none. Has what the tag job has.
 # A version that is on npm without its tag or GitHub Release gets them on the next run, so the first
 # version of a package, published by hand, needs neither made by hand.
 # Tests and the packed-install check run in ci.yml, without either permission.
 #
-# No package's jobs need anything of a later one's, so a plugin release that fails leaves the core and
-# the kit published and tagged. Every package's jobs run the same steps (the YAML anchors, set in the
-# core's), and take what differs from their `env`.
+# Every package is built before any is published, so a build that fails publishes nothing. The builds
+# need nothing from npm: a package is built against the workspace's copy of the ones it depends on. Only
+# its users need those on npm, so its publish comes after their wait. Past the builds, no package's jobs
+# need anything of a later one's, so a plugin release that fails leaves the core and the kit published
+# and tagged. Every package's jobs run the same steps (the YAML anchors, set in the core's), and take
+# what differs from their `env`. scripts/release-workflow.test.mjs checks the order and the steps.
 #
 # npm lets you add a trusted publisher only to a package that exists, so the first version of a new
 # package is published by hand: see "A package's first release" in CONTRIBUTING.md.
 on:
-  # Fires only for pushes to main in this repository (the build job's `if`), and checks out the
+  # Fires only for pushes to main in this repository (the build jobs' `if`), and checks out the
   # commit ci tested, so no pull request code runs here.
   workflow_run: # zizmor: ignore[dangerous-triggers] only pushes to main in this repo, at the tested SHA
     workflows: [ci]
@@ -36,13 +42,16 @@ on:
 # Nothing by default; each job asks for what it needs.
 permissions: {}
 
+# One release at a time. A run can wait for npm for hours, and without `queue: max` GitHub keeps one run
+# waiting behind it and cancels that one for the next, even for a run that then skips every job.
 concurrency:
   group: npm-release
   cancel-in-progress: false
+  queue: max
 
 jobs:
   build-core:
-    if: >-
+    if: &release-if >-
       ${{ github.repository == 'merfolk-js/mermaid-kit'
       && github.event.workflow_run.conclusion == 'success'
       && github.event.workflow_run.event == 'push'
@@ -60,6 +69,7 @@ jobs:
       ARTIFACT: npm-package-mermaid-kit
     outputs: &build-outputs
       publish: ${{ steps.state.outputs.publish }}
+      name: ${{ steps.state.outputs.name }}
       release: ${{ steps.github.outputs.release }}
       title: ${{ steps.github.outputs.title }}
       notes: ${{ steps.github.outputs.notes }}
@@ -151,48 +161,6 @@ jobs:
             echo "${delimiter}"
           } >> "${GITHUB_OUTPUT}"
 
-      # `pnpm pack` writes a version in place of `workspace:`. If npm does not have it, nobody could
-      # install the release, so stop before building it. Tries for two minutes: npm can take a
-      # moment to list a package the jobs above just published.
-      - name: Check our own dependencies are on npm
-        if: steps.state.outputs.publish == 'true'
-        run: |
-          deps="$(jq -r '[.dependencies, .optionalDependencies, .peerDependencies]
-            | map(select(. != null) | to_entries[]) | .[]
-            | select(.key | startswith("@merfolk-js/")) | "\(.key) \(.value)"' "${PACKAGE_DIR}/package.json")"
-          failed=0
-          while read -r name range; do
-            [[ -n "${name}" ]] || continue
-            if [[ "${range}" == workspace:* ]]; then
-              version="$(jq -r --arg name "${name}" 'select(.name == $name) | .version' packages/*/package.json)"
-              # `npm view "<name>@"` would mean the latest version, and pass.
-              if [[ -z "${version}" || "${version}" == null ]]; then
-                echo "::error::${PACKAGE_DIR} depends on ${name}@${range}, but no packages/*/package.json gives a version for ${name}."
-                failed=1
-                continue
-              fi
-              case "${range#workspace:}" in
-                '*') range="${version}" ;;
-                '^' | '~') range="${range#workspace:}${version}" ;;
-                *) range="${range#workspace:}" ;;
-              esac
-            fi
-            published=""
-            for attempt in 1 2 3 4 5; do
-              # Empty output: the package is on npm, but no version matches.
-              published="$(npm view "${name}@${range}" version --prefer-online --registry="${NPM_REGISTRY}" || true)"
-              [[ -z "${published}" && "${attempt}" != 5 ]] || break
-              sleep 30
-            done
-            if [[ -n "${published}" ]]; then
-              echo "${name}@${range} is on npm."
-            else
-              echo "::error::${PACKAGE_DIR} depends on ${name}@${range}, which npm does not report as published. Publish that version first; if npm failed for another reason, its error is above."
-              failed=1
-            fi
-          done <<<"${deps}"
-          exit "${failed}"
-
       - name: Install dependencies
         if: steps.state.outputs.publish == 'true'
         run: pnpm install --frozen-lockfile
@@ -258,8 +226,9 @@ jobs:
           retention-days: 7
           overwrite: true
 
+  # After every build, though it needs only its own: see the top of this file.
   publish-core:
-    needs: build-core
+    needs: [build-core, build, build-starlight, build-vitepress]
     if: ${{ needs.build-core.outputs.publish == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -316,27 +285,102 @@ jobs:
           if [[ "${RUNNER_DEBUG:-}" == "1" ]]; then
             export NPM_CONFIG_LOGLEVEL=verbose
           fi
+          # Without this, `tee` below would hide that npm failed.
+          set -o pipefail
           # A publish can reach npm and still fail here. Then a re-run has nothing left to do.
           spec="$(tar -xzOf "${TARBALL_DIR}/${TARBALL}" package/package.json | jq -r '.name + "@" + .version')"
           if [[ -n "$(npm view "${spec}" version --prefer-online 2>/dev/null)" ]]; then
             echo "${spec} is already on npm."
             exit 0
           fi
-          if ! npm publish "${TARBALL_DIR}/${TARBALL}" --access public --ignore-scripts; then
+          log="$(mktemp)"
+          if ! npm publish "${TARBALL_DIR}/${TARBALL}" --access public --ignore-scripts 2>&1 | tee "${log}"; then
+            # npm has the version and does not list it yet, so the check above missed it. The wait job
+            # sees to the rest.
+            if grep -q 'cannot publish over the previously published version' "${log}"; then
+              echo "npm accepted ${spec} before, and has not listed it yet."
+              exit 0
+            fi
             echo "::error::npm publish failed. E404 or ENEEDAUTH usually means ${spec%@*} has no trusted publisher on npmjs.com, or one that has expired or does not match: see Trusted publishers in CONTRIBUTING.md. Put it right, then re-run the failed jobs; turn debug logging on to see npm's verbose log."
             exit 1
           fi
 
-  # Separate from publish so the job with `id-token: write` holds no write access to the
-  # repository. Tags the commit ci tested, through the API, so it needs no checkout. Skips what is
-  # already there, so if only this job fails, "Re-run failed jobs" finishes it without publishing.
-  release-core:
+  # Before the wait, not after it. If npm takes over an hour, a later run may be the one that finds the
+  # version listed, at a later commit, and it would tag that one.
+  tag-core:
     needs: [build-core, publish-core]
+    if: ${{ !cancelled() && needs.publish-core.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write # create the tag
+    env:
+      TAG: ${{ needs.build-core.outputs.tag }}
+    steps:
+      - &tag-step
+        name: Tag the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          if gh api "repos/${GITHUB_REPOSITORY}/git/ref/tags/${TAG}" >/dev/null 2>&1; then
+            echo "${TAG} already exists."
+          else
+            gh api "repos/${GITHUB_REPOSITORY}/git/refs" -f ref="refs/tags/${TAG}" -f sha="${HEAD_SHA}"
+          fi
+
+  # npm accepts a version, scans it for malware, and only then lists it: about five minutes by its own
+  # account, 15 or more at busy times, and no limit
+  # (https://github.blog/changelog/2026-07-28-npm-publish-time-malware-scanning-and-dual-use-metadata/).
+  # Until then an install of anything that depends on the version fails, so the packages that do are
+  # published after this job, and the GitHub Release is created after it. If npm takes over an hour, it
+  # may be holding the version for a review: "Re-run failed jobs" waits again and goes on from here.
+  wait-core:
+    needs: [build-core, publish-core]
+    if: ${{ !cancelled() && needs.publish-core.result == 'success' }}
+    runs-on: ubuntu-latest
+    # Over the hour the step waits, so that the step ends first and says what is wrong.
+    timeout-minutes: 75
+    permissions: {}
+    env:
+      NAME: ${{ needs.build-core.outputs.name }}
+      VERSION: ${{ needs.build-core.outputs.version }}
+    steps: &wait-steps
+      - name: Wait for npm to list the version
+        run: |
+          # Looks where an install does: the short form of the package's metadata, then the tarball.
+          # An hour of sleeps. The limit on SECONDS is for requests that hang, which would otherwise
+          # take the job past its own limit, where it could not say what is wrong.
+          for ((attempt = 0; attempt < 240 && SECONDS < 3900; attempt++)); do
+            if ((attempt > 0)); then
+              sleep 15
+            fi
+            # A request that fails is one more "not yet": curl prints why.
+            tarball="$(curl -sSfL --max-time 30 -H 'Accept: application/vnd.npm.install-v1+json' \
+              -H 'Cache-Control: no-cache' "https://registry.npmjs.org/${NAME/\//%2f}" \
+              | jq -r --arg version "${VERSION}" '.versions[$version].dist.tarball // empty' || true)"
+            if [[ -n "${tarball}" ]] && curl -sSfIL --max-time 30 -o /dev/null "${tarball}"; then
+              echo "npm lists ${NAME}@${VERSION}, after about $((attempt * 15)) seconds."
+              exit 0
+            fi
+            if ((attempt % 4 == 0)); then
+              echo "npm does not list ${NAME}@${VERSION} yet ($((attempt / 4)) of 60 minutes)."
+            fi
+          done
+          echo "::error::npm accepted ${NAME}@${VERSION} and has not listed it for an hour. It may be holding the version for a review, or have blocked it: look for an email from npm. Nothing that depends on it was published. Once npm lists it, re-run the failed jobs: see If a release fails in CONTRIBUTING.md."
+          exit 1
+
+  # Separate from publish so the job with `id-token: write` holds no write access to the
+  # repository. Works through the API, so it needs no checkout. Skips what is already there, so if only
+  # this job fails, "Re-run failed jobs" finishes it without publishing. The tag is there already unless
+  # the version was published by hand, or the tag job failed.
+  release-core:
+    needs: [build-core, tag-core, wait-core]
     if: >-
       ${{ !cancelled()
       && needs.build-core.result == 'success'
       && needs.build-core.outputs.release == 'true'
-      && (needs.publish-core.result == 'success' || needs.publish-core.result == 'skipped') }}
+      && (needs.build-core.outputs.publish != 'true' || needs.wait-core.result == 'success') }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -348,16 +392,7 @@ jobs:
       # The repository's "Latest" release is always the kit's.
       LATEST: 'false'
     steps: &release-steps
-      - name: Tag the release
-        env:
-          GH_TOKEN: ${{ github.token }}
-          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
-        run: |
-          if gh api "repos/${GITHUB_REPOSITORY}/git/ref/tags/${TAG}" >/dev/null 2>&1; then
-            echo "${TAG} already exists."
-          else
-            gh api "repos/${GITHUB_REPOSITORY}/git/refs" -f ref="refs/tags/${TAG}" -f sha="${HEAD_SHA}"
-          fi
+      - *tag-step
 
       - name: Create the GitHub Release
         env:
@@ -370,16 +405,12 @@ jobs:
             gh release create "${TAG}" --verify-tag --title "${TITLE}" --notes "${NOTES}" --latest="${LATEST}"
           fi
 
-  # The Astro kit, after the core: when both are released together, the kit's dependency on the core is
-  # on npm by the time it is checked. `build-core` ran, so its conditions hold here too. `if` needs
-  # !cancelled(): without a status function, a job is skipped when any job before it was, and
-  # `publish-core` is whenever the core has no new version.
+  # The Astro kit. Published after the core's wait, or at once if the core has no new version. `if` needs
+  # !cancelled(): without a status function, a job is skipped when any job before it was, and `wait-core`
+  # is whenever the core has no new version. The other two checks on `needs.*.result` stop it when any
+  # build failed.
   build:
-    needs: [build-core, publish-core]
-    if: >-
-      ${{ !cancelled()
-      && needs.build-core.result == 'success'
-      && (needs.publish-core.result == 'success' || needs.publish-core.result == 'skipped') }}
+    if: *release-if
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
@@ -393,11 +424,13 @@ jobs:
     steps: *build-steps
 
   publish:
-    needs: build
+    needs: [build-core, build, build-starlight, build-vitepress, wait-core]
     if: >-
       ${{ !cancelled()
-      && needs.build.result == 'success'
-      && needs.build.outputs.publish == 'true' }}
+      && !contains(needs.*.result, 'failure')
+      && !contains(needs.*.result, 'cancelled')
+      && needs.build.outputs.publish == 'true'
+      && (needs.build-core.outputs.publish != 'true' || needs.wait-core.result == 'success') }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     environment: npm
@@ -411,13 +444,36 @@ jobs:
       SHA256: ${{ needs.build.outputs.sha256 }}
     steps: *publish-steps
 
-  release:
+  tag:
     needs: [build, publish]
+    if: ${{ !cancelled() && needs.publish.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write # create the tag
+    env:
+      TAG: ${{ needs.build.outputs.tag }}
+    steps:
+      - *tag-step
+
+  wait:
+    needs: [build, publish]
+    if: ${{ !cancelled() && needs.publish.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    permissions: {}
+    env:
+      NAME: ${{ needs.build.outputs.name }}
+      VERSION: ${{ needs.build.outputs.version }}
+    steps: *wait-steps
+
+  release:
+    needs: [build, tag, wait]
     if: >-
       ${{ !cancelled()
       && needs.build.result == 'success'
       && needs.build.outputs.release == 'true'
-      && (needs.publish.result == 'success' || needs.publish.result == 'skipped') }}
+      && (needs.build.outputs.publish != 'true' || needs.wait.result == 'success') }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -429,13 +485,9 @@ jobs:
       LATEST: 'true'
     steps: *release-steps
 
-  # The Starlight plugin, after the kit, in the same way.
+  # The Starlight plugin. Published after the kit's wait, in the same way.
   build-starlight:
-    needs: [build, publish]
-    if: >-
-      ${{ !cancelled()
-      && needs.build.result == 'success'
-      && (needs.publish.result == 'success' || needs.publish.result == 'skipped') }}
+    if: *release-if
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
@@ -449,11 +501,13 @@ jobs:
     steps: *build-steps
 
   publish-starlight:
-    needs: build-starlight
+    needs: [build-core, build, build-starlight, build-vitepress, wait]
     if: >-
       ${{ !cancelled()
-      && needs.build-starlight.result == 'success'
-      && needs.build-starlight.outputs.publish == 'true' }}
+      && !contains(needs.*.result, 'failure')
+      && !contains(needs.*.result, 'cancelled')
+      && needs.build-starlight.outputs.publish == 'true'
+      && (needs.build.outputs.publish != 'true' || needs.wait.result == 'success') }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     environment: npm
@@ -467,13 +521,36 @@ jobs:
       SHA256: ${{ needs.build-starlight.outputs.sha256 }}
     steps: *publish-steps
 
-  release-starlight:
+  tag-starlight:
     needs: [build-starlight, publish-starlight]
+    if: ${{ !cancelled() && needs.publish-starlight.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write # create the tag
+    env:
+      TAG: ${{ needs.build-starlight.outputs.tag }}
+    steps:
+      - *tag-step
+
+  wait-starlight:
+    needs: [build-starlight, publish-starlight]
+    if: ${{ !cancelled() && needs.publish-starlight.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    permissions: {}
+    env:
+      NAME: ${{ needs.build-starlight.outputs.name }}
+      VERSION: ${{ needs.build-starlight.outputs.version }}
+    steps: *wait-steps
+
+  release-starlight:
+    needs: [build-starlight, tag-starlight, wait-starlight]
     if: >-
       ${{ !cancelled()
       && needs.build-starlight.result == 'success'
       && needs.build-starlight.outputs.release == 'true'
-      && (needs.publish-starlight.result == 'success' || needs.publish-starlight.result == 'skipped') }}
+      && (needs.build-starlight.outputs.publish != 'true' || needs.wait-starlight.result == 'success') }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -485,13 +562,10 @@ jobs:
       LATEST: 'false'
     steps: *release-steps
 
-  # The VitePress package, after the core, in the same way. It needs nothing of the kit or the plugin.
+  # The VitePress package. Published after the core's wait, in the same way. It needs nothing of the kit
+  # or the plugin.
   build-vitepress:
-    needs: [build-core, publish-core]
-    if: >-
-      ${{ !cancelled()
-      && needs.build-core.result == 'success'
-      && (needs.publish-core.result == 'success' || needs.publish-core.result == 'skipped') }}
+    if: *release-if
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
@@ -505,11 +579,13 @@ jobs:
     steps: *build-steps
 
   publish-vitepress:
-    needs: build-vitepress
+    needs: [build-core, build, build-starlight, build-vitepress, wait-core]
     if: >-
       ${{ !cancelled()
-      && needs.build-vitepress.result == 'success'
-      && needs.build-vitepress.outputs.publish == 'true' }}
+      && !contains(needs.*.result, 'failure')
+      && !contains(needs.*.result, 'cancelled')
+      && needs.build-vitepress.outputs.publish == 'true'
+      && (needs.build-core.outputs.publish != 'true' || needs.wait-core.result == 'success') }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     environment: npm
@@ -523,13 +599,36 @@ jobs:
       SHA256: ${{ needs.build-vitepress.outputs.sha256 }}
     steps: *publish-steps
 
-  release-vitepress:
+  tag-vitepress:
     needs: [build-vitepress, publish-vitepress]
+    if: ${{ !cancelled() && needs.publish-vitepress.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write # create the tag
+    env:
+      TAG: ${{ needs.build-vitepress.outputs.tag }}
+    steps:
+      - *tag-step
+
+  wait-vitepress:
+    needs: [build-vitepress, publish-vitepress]
+    if: ${{ !cancelled() && needs.publish-vitepress.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    permissions: {}
+    env:
+      NAME: ${{ needs.build-vitepress.outputs.name }}
+      VERSION: ${{ needs.build-vitepress.outputs.version }}
+    steps: *wait-steps
+
+  release-vitepress:
+    needs: [build-vitepress, tag-vitepress, wait-vitepress]
     if: >-
       ${{ !cancelled()
       && needs.build-vitepress.result == 'success'
       && needs.build-vitepress.outputs.release == 'true'
-      && (needs.publish-vitepress.result == 'success' || needs.publish-vitepress.result == 'skipped') }}
+      && (needs.build-vitepress.outputs.publish != 'true' || needs.wait-vitepress.result == 'success') }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
