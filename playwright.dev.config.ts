@@ -27,7 +27,7 @@ interface Server {
   env: Record<string, string>;
   /** The only specs the project runs. Without it, every spec that is not another project's. */
   specs?: string[];
-  /** Whether it is the VitePress site, run with `vitepress dev`. */
+  /** Whether it is a VitePress site, run with `vitepress dev`. */
   vitepress?: boolean;
 }
 
@@ -66,6 +66,16 @@ const SERVERS: Server[] = [
     install: 'vitepress-site',
     dir: 'vitepress',
     port: PORT_BASE + 4,
+    env: {},
+    specs: [VITEPRESS_SPEC],
+    vitepress: true,
+  },
+  // The same site, on VitePress 2.
+  {
+    name: 'dev-vitepress-2',
+    install: 'vitepress-2-site',
+    dir: 'vitepress-2',
+    port: PORT_BASE + 5,
     env: {},
     specs: [VITEPRESS_SPEC],
     vitepress: true,

@@ -11,7 +11,7 @@ const KIT = '@merfolk-js/mermaid-kit';
  * have.
  */
 const SOURCE_VIEW_CSS =
-  '.mermaid-figure > .mermaid-source > pre.vp-code{background-color:var(--vp-code-block-bg)}';
+  '.mermaid-figure > .mermaid-source > pre.shiki{background-color:var(--vp-code-block-bg)}';
 
 /**
  * The Vite plugin that hands the theme entry (src/theme.ts) what the config worked out: the

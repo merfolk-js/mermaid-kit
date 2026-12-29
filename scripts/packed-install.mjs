@@ -1,4 +1,4 @@
-// Checks each packed tarball's file list, then installs them into copies of eight fixtures outside
+// Checks each packed tarball's file list, then installs them into copies of nine fixtures outside
 // the workspace, each with its own install, and builds them. This proves what a site installing
 // from npm gets: the `files` and `exports` fields, the licence and README, and that
 // `<MermaidDiagram>`, which ships as source and imports `@merfolk-js/astro-mermaid-kit/internal` and
@@ -10,10 +10,10 @@
 //   `astro-expressive-code`, so under pnpm neither the site nor the kit can import it by name.
 // - starlight-plugin-unified: `@merfolk-js/starlight-mermaid`. The site does not depend on the kit,
 //   so under pnpm it cannot import the kit by name, and the kit has to find its own modules.
-// plain-satteri, plain-markdown-it, vitepress and eleventy have no Astro: they install with strict
-// peer dependencies, which fails if the core requires `astro` or another Markdown processor. The
-// first two depend on the core, @merfolk-js/mermaid-kit, and build with their own script. vitepress
-// depends on @merfolk-js/vitepress-mermaid-kit alone and eleventy on
+// plain-satteri, plain-markdown-it, vitepress, vitepress-2 and eleventy have no Astro: they install
+// with strict peer dependencies, which fails if the core requires `astro` or another Markdown
+// processor. The first two depend on the core, @merfolk-js/mermaid-kit, and build with their own
+// script. The two VitePress sites depend on @merfolk-js/vitepress-mermaid-kit alone and eleventy on
 // @merfolk-js/eleventy-mermaid-kit, and they get the core through it, as the Astro sites do through
 // @merfolk-js/astro-mermaid-kit. The Eleventy build also bundles the browser runtime with esbuild,
 // from the installed packages. No site without Astro gets the Astro package.
@@ -104,18 +104,21 @@ const SITES = [
     expressiveCode: false,
     checks: [{ page: 'flowchart/index.html', needs: [...FIGURE, 'class="mermaid-caption"'] }],
   },
-  {
-    fixture: 'vitepress',
+  // The same site on VitePress 1 and on VitePress 2.
+  ...[
+    // VitePress 1's search asks for it and does not list it. VitePress 2 needs no exception.
+    { fixture: 'vitepress', ignorePeers: ['search-insights'] },
+    { fixture: 'vitepress-2' },
+  ].map((site) => ({
+    ...site,
     astro: false,
-    cli: (site) => run('pnpm', ['exec', 'vitepress', 'build', basename(site)], dirname(site)),
-    // VitePress's search asks for it and does not list it.
-    ignorePeers: ['search-insights'],
+    cli: (folder) => run('pnpm', ['exec', 'vitepress', 'build', basename(folder)], dirname(folder)),
     expressiveCode: false,
     checks: [
-      { page: 'flowchart.html', needs: [...FIGURE, 'class="mermaid-caption"', 'vp-code'] },
+      { page: 'flowchart.html', needs: [...FIGURE, 'class="mermaid-caption"', 'class="shiki '] },
       { page: 'mustache.html', needs: [...FIGURE, 'A{{Prepare}} --&gt; B{{ 1 + 1 }}'] },
     ],
-  },
+  })),
   {
     fixture: 'eleventy',
     astro: false,

@@ -16,20 +16,20 @@ and WebKit are needed by the browser tests only.
 
 Run these from the repository root.
 
-| Script                   | What it does                                                                                                                                                                                                                                                                                                                                                                                                                       |
-| ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `pnpm build`             | Compiles each package in `packages/` to its `dist/`, the core first: the Astro, VitePress and Eleventy packages are compiled and tested against the core's `dist/`, and the Starlight plugin against the Astro package's.                                                                                                                                                                                                          |
-| `pnpm typecheck`         | Builds the core and the lightbox it uses, then type-checks the packages, tests included.                                                                                                                                                                                                                                                                                                                                           |
-| `pnpm test`              | The packages' unit tests (Vitest). Run `pnpm build` first. Then `pnpm test:scripts`, which checks that each published version has its changelog entry, and the rules for which CI jobs run.                                                                                                                                                                                                                                        |
-| `pnpm build:fixtures`    | Builds every fixture site, satteri-shiki and eleventy again with `inject: false` into `dist-inject-off/`, and satteri-shiki once more with `palette: 'mermaid'` and `fences: 'marked'` into `dist-own-look/`. Run `pnpm build` first.                                                                                                                                                                                              |
-| `pnpm test:build-output` | Checks each fixture's `dist/`. Some tests build fixtures again with other settings.                                                                                                                                                                                                                                                                                                                                                |
-| `pnpm test:e2e`          | Browser tests (Playwright) on a preview of each fixture and of the docs site: every spec in Chromium, the smoke spec in Firefox and WebKit on two fixtures, one spec each on the two plain sites, the VitePress site and the Eleventy site, and axe on the docs site. Then `pnpm test:dev`.                                                                                                                                        |
-| `pnpm test:dev`          | Packs the packages, installs them into two copies of satteri-shiki, one of starlight-satteri, one of starlight-plugin-satteri and one of vitepress outside the workspace, and checks in Chromium that a diagram draws in `astro dev` (with the injected runtime, with `<MermaidAssets />`, and from `<MermaidDiagram>` with an Expressive Code source view) and in `vitepress dev`. A workspace link would hide dev-only failures. |
-| `pnpm test:packed`       | Packs the packages, installs the tarballs into copies of satteri-shiki, satteri-ec, starlight-satteri, starlight-plugin-unified, plain-satteri, plain-markdown-it, vitepress and eleventy outside the workspace, each with its own install, and builds them. The installs of the last four have strict peer dependencies on, so they fail if the core requires `astro` or a Markdown processor the site does not use.              |
-| `pnpm format:check`      | Prettier. `pnpm format` rewrites the files.                                                                                                                                                                                                                                                                                                                                                                                        |
-| `pnpm lint:baseline`     | The packages' Baseline check (ESLint): CSS and JavaScript outside their browser support target. See "Browser support" below.                                                                                                                                                                                                                                                                                                       |
-| `pnpm docs:lint`         | The docs site's Baseline check (ESLint): CSS and browser JavaScript outside its browser support target. See "Browser support" below.                                                                                                                                                                                                                                                                                               |
-| `pnpm lint:workflows`    | actionlint and zizmor on `.github`. Neither is on npm: `brew bundle` installs them.                                                                                                                                                                                                                                                                                                                                                |
+| Script                   | What it does                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `pnpm build`             | Compiles each package in `packages/` to its `dist/`, the core first: the Astro, VitePress and Eleventy packages are compiled and tested against the core's `dist/`, and the Starlight plugin against the Astro package's.                                                                                                                                                                                                                               |
+| `pnpm typecheck`         | Builds the core and the lightbox it uses, then type-checks the packages, tests included.                                                                                                                                                                                                                                                                                                                                                                |
+| `pnpm test`              | The packages' unit tests (Vitest). Run `pnpm build` first. Then `pnpm test:scripts`, which checks that each published version has its changelog entry, the rules for which CI jobs run, and that one fixture is on each VitePress.                                                                                                                                                                                                                      |
+| `pnpm build:fixtures`    | Builds every fixture site, satteri-shiki and eleventy again with `inject: false` into `dist-inject-off/`, and satteri-shiki once more with `palette: 'mermaid'` and `fences: 'marked'` into `dist-own-look/`. Run `pnpm build` first.                                                                                                                                                                                                                   |
+| `pnpm test:build-output` | Checks each fixture's `dist/`. Some tests build fixtures again with other settings.                                                                                                                                                                                                                                                                                                                                                                     |
+| `pnpm test:e2e`          | Browser tests (Playwright) on a preview of each fixture and of the docs site: every spec in Chromium, the smoke spec in Firefox and WebKit on two fixtures, one spec each on the two plain sites, the two VitePress sites and the Eleventy site, and axe on the docs site. Then `pnpm test:dev`.                                                                                                                                                        |
+| `pnpm test:dev`          | Packs the packages, installs them into two copies of satteri-shiki, one of starlight-satteri, one of starlight-plugin-satteri and one each of vitepress and vitepress-2 outside the workspace, and checks in Chromium that a diagram draws in `astro dev` (with the injected runtime, with `<MermaidAssets />`, and from `<MermaidDiagram>` with an Expressive Code source view) and in `vitepress dev`. A workspace link would hide dev-only failures. |
+| `pnpm test:packed`       | Packs the packages, installs the tarballs into copies of satteri-shiki, satteri-ec, starlight-satteri, starlight-plugin-unified, plain-satteri, plain-markdown-it, vitepress, vitepress-2 and eleventy outside the workspace, each with its own install, and builds them. The installs of the last five have strict peer dependencies on, so they fail if the core requires `astro` or a Markdown processor the site does not use.                      |
+| `pnpm format:check`      | Prettier. `pnpm format` rewrites the files.                                                                                                                                                                                                                                                                                                                                                                                                             |
+| `pnpm lint:baseline`     | The packages' Baseline check (ESLint): CSS and JavaScript outside their browser support target. See "Browser support" below.                                                                                                                                                                                                                                                                                                                            |
+| `pnpm docs:lint`         | The docs site's Baseline check (ESLint): CSS and browser JavaScript outside its browser support target. See "Browser support" below.                                                                                                                                                                                                                                                                                                                    |
+| `pnpm lint:workflows`    | actionlint and zizmor on `.github`. Neither is on npm: `brew bundle` installs them.                                                                                                                                                                                                                                                                                                                                                                     |
 
 A full local check, in the order CI runs it (`pnpm lint:workflows` needs actionlint and zizmor,
 which `brew bundle` installs):
@@ -101,8 +101,8 @@ In each package, unit tests sit beside the code as `*.test.ts`, and `tsc` compil
   on the core. `src/index.ts` is the plugin; `src/tags.ts` puts the stylesheet and script tags in a
   page; `src/assets.ts` writes those files, bundling the browser runtime with esbuild. Its unit tests
   run Eleventy.
-- `fixtures/`: eleven sites that depend on the packages as `workspace:*`. All but `plain-satteri`,
-  `plain-markdown-it`, `vitepress` and `eleventy` are Astro sites.
+- `fixtures/`: twelve sites that depend on the packages as `workspace:*`. All but `plain-satteri`,
+  `plain-markdown-it`, `vitepress`, `vitepress-2` and `eleventy` are Astro sites.
   - `satteri-shiki`: Astro's defaults. Also built with `inject: false`, where only its `/assets/`
     page uses the layout with `<MermaidAssets />`.
   - `satteri-ec`: Sätteri with Expressive Code, and an RSS feed for the feed tests.
@@ -117,18 +117,18 @@ In each package, unit tests sit beside the code as `*.test.ts`, and `tsc` compil
     `shared/plain/content/` with its Markdown processor, and `shared/plain/build.mjs` bundles the
     browser entry with Vite. plain-markdown-it uses markdown-it 14, the oldest the kit supports; the
     unit tests use 15.
-  - `vitepress`: a VitePress site with pages of its own. It depends on the VitePress package and not
-    on the core, as a real site does.
+  - `vitepress` and `vitepress-2`: a VitePress site with pages of its own, on VitePress 1 and again on
+    VitePress 2. It depends on the VitePress package and not on the core, as a real site does.
   - `eleventy`: a blog with an Atom feed, on the Eleventy package. Also built with `inject: false`,
     where the layout has the `mermaidKitAssets` shortcode.
   - `shared/`: the Markdown pages, layout and `<MermaidDiagram>` page every Astro fixture builds, and
     in `plain/` what the two sites without Astro share.
 - `tests/build-output/`: Vitest suites that read the fixtures' `dist/`. `fixtures.ts` lists the
   fixtures: the Astro ones in `FIXTURES`, which most suites loop over, and the others in
-  `PLAIN_SITES`, `VITEPRESS` and `ELEVENTY`. `INJECT_OFF` and `OWN_LOOK` are satteri-shiki's two
+  `PLAIN_SITES`, `VITEPRESS_SITES` and `ELEVENTY`. `INJECT_OFF` and `OWN_LOOK` are satteri-shiki's two
   other builds.
 - `tests/e2e/`: Playwright specs, one project per Astro fixture, one for each plain site that runs
-  only `plain.spec.ts`, one for the VitePress site that runs only `vitepress.spec.ts`, one for each
+  only `plain.spec.ts`, one for each VitePress site that runs only `vitepress.spec.ts`, one for each
   build of the Eleventy site that runs only `eleventy.spec.ts`, one for satteri-shiki's inject-off
   build that runs only `inject-off.spec.ts`, one for its own-look build (`palette: 'mermaid'` and
   `fences: 'marked'`) that runs only `own-look.spec.ts`, and one for the built docs site that runs
@@ -136,11 +136,44 @@ In each package, unit tests sit beside the code as `*.test.ts`, and `tsc` compil
   header and sidebar, the search dialog with its arrow keys and line of keys, and the boxes under a
   page's title and the footer's line. Those run in Chromium. Four more projects run only
   `smoke.spec.ts`, in Firefox and WebKit, on satteri-shiki and satteri-ec.
+- `scripts/update-vitepress.mjs`: moves the VitePress versions. See "VitePress 1 and 2" below.
 - `scripts/ci-scope.mjs`: decides which CI jobs a change needs, for `ci.yml`.
 - `scripts/release-notes.mjs`: takes a GitHub Release's notes from the changelog, for `release.yml`.
 - `scripts/packed-install.mjs`: the packed-install check. `scripts/packed-copy.mjs` packs and installs
   the copy it and `scripts/dev-check.mjs` use; `tests/e2e-dev/` and `playwright.dev.config.ts` are
   the dev-mode checks.
+
+## VitePress 1 and 2
+
+One package, `@merfolk-js/vitepress-mermaid-kit`, works on VitePress 1 and on the alpha of VitePress
+2, so there is no package, branch or npm tag for VitePress 2. What the package does for one of them
+only says so in a comment.
+
+`fixtures/vitepress-2` is `fixtures/vitepress` again, on VitePress 2, and every check that runs on one
+runs on both. The files are copies, because VitePress 2 finds a page by its real path, not by a link's.
+`pnpm test:scripts` fails when they differ. The package's unit tests and types also run on both.
+
+Both versions are pinned, VitePress 2 to one alpha, because the next one can change anything. To move
+to the newest of each, in the `package.json` files and in the docs that name one:
+
+```bash
+pnpm vitepress:update
+```
+
+Then run `pnpm install` and the checks. Dependabot is told to skip version updates of `vitepress`,
+because it puts one version in both fixtures. `pnpm test:scripts` fails if anything does.
+
+A site can install a newer VitePress before this repository moves to it. So each Monday the `vitepress`
+workflow does the same update and runs the package's checks on it, without changing anything here. If
+it fails, a new VitePress broke the package, and GitHub emails you. GitHub turns a schedule off after 60
+days without a commit to the repository. You can also start it by hand:
+
+```bash
+gh workflow run vitepress.yml
+```
+
+Once VitePress 2 has a stable release, the same command moves to it, and no longer to a prerelease. The
+docs then need new words by hand. After that, it leaves the oldest version that the package allows alone.
 
 ## Commits and releases
 

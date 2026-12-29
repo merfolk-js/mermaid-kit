@@ -5,7 +5,7 @@ import {
   INJECT_OFF,
   OWN_LOOK,
   PLAIN_SITES,
-  VITEPRESS,
+  VITEPRESS_SITES,
 } from './tests/build-output/fixtures.js';
 import type { FixtureOptions } from './tests/e2e/helpers.js';
 import { portBase } from './tests/port-base.js';
@@ -50,17 +50,18 @@ const DOCS_SPEC = 'docs-*.spec.ts';
 /** The sites without Astro, and the one spec that runs against them. */
 const plainPort = (index: number) => port(FIXTURES.length + 2 + index);
 const PLAIN_SPEC = 'plain.spec.ts';
-/** The VitePress site and the one spec that runs against it. */
-const VITEPRESS_PORT = plainPort(PLAIN_SITES.length);
+/** The VitePress sites, and the one spec that runs against them. */
+const vitepressPort = (index: number) => plainPort(PLAIN_SITES.length + index);
 const VITEPRESS_SPEC = 'vitepress.spec.ts';
-/** The Eleventy site, last: its build, its inject-off build, and the one spec that runs on both. */
+/** The Eleventy site: its build, its inject-off build, and the one spec that runs on both. */
+const ELEVENTY_PORT = vitepressPort(VITEPRESS_SITES.length);
 const ELEVENTY_SITES = [
-  { name: ELEVENTY.name, outDir: 'dist', port: VITEPRESS_PORT + 1 },
-  { name: `${ELEVENTY.name}-inject-off`, outDir: ELEVENTY.injectOffDir, port: VITEPRESS_PORT + 2 },
+  { name: ELEVENTY.name, outDir: 'dist', port: ELEVENTY_PORT },
+  { name: `${ELEVENTY.name}-inject-off`, outDir: ELEVENTY.injectOffDir, port: ELEVENTY_PORT + 1 },
 ];
 const ELEVENTY_SPEC = 'eleventy.spec.ts';
 /** satteri-shiki's own-look build, after them all, and the one spec that runs against it. */
-const OWN_LOOK_PORT = VITEPRESS_PORT + 3;
+const OWN_LOOK_PORT = ELEVENTY_PORT + ELEVENTY_SITES.length;
 const OWN_LOOK_SPEC = 'own-look.spec.ts';
 
 // Browser tests for the kit's runtime on every fixture site: rendering, colour modes, the
@@ -116,12 +117,12 @@ export default defineConfig<FixtureOptions>({
       url: `http://localhost:${plainPort(index)}/flowchart/`,
       reuseExistingServer: !CI,
     })),
-    {
-      command: `pnpm exec vitepress preview --port ${VITEPRESS_PORT}`,
-      cwd: VITEPRESS.dir,
-      url: `http://localhost:${VITEPRESS_PORT}/flowchart.html`,
+    ...VITEPRESS_SITES.map((site, index) => ({
+      command: `pnpm exec vitepress preview --port ${vitepressPort(index)}`,
+      cwd: site.dir,
+      url: `http://localhost:${vitepressPort(index)}/flowchart.html`,
       reuseExistingServer: !CI,
-    },
+    })),
     ...ELEVENTY_SITES.map((site) => ({
       // Both servers run in one project, which Vite refuses without --bypass-lock.
       command: `pnpm exec vite preview --outDir ${site.outDir} --port ${site.port} --strictPort --bypass-lock`,
@@ -191,11 +192,11 @@ export default defineConfig<FixtureOptions>({
       testMatch: PLAIN_SPEC,
       use: { ...devices['Desktop Chrome'], baseURL: `http://localhost:${plainPort(index)}` },
     })),
-    {
-      name: VITEPRESS.name,
+    ...VITEPRESS_SITES.map((site, index) => ({
+      name: site.name,
       testMatch: VITEPRESS_SPEC,
-      use: { ...devices['Desktop Chrome'], baseURL: `http://localhost:${VITEPRESS_PORT}` },
-    },
+      use: { ...devices['Desktop Chrome'], baseURL: `http://localhost:${vitepressPort(index)}` },
+    })),
     ...ELEVENTY_SITES.map((site) => ({
       name: site.name,
       testMatch: ELEVENTY_SPEC,

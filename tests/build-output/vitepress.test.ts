@@ -1,16 +1,16 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { figureHtml, parse, VITEPRESS } from './fixtures.js';
+import { figureHtml, parse, VITEPRESS_SITES } from './fixtures.js';
 
-const dist = join(VITEPRESS.dir, 'dist');
-const html = (route: string) => readFileSync(join(dist, `${route}.html`), 'utf8');
+describe.each(VITEPRESS_SITES)('the $name site', ({ name, dir }) => {
+  const dist = join(dir, 'dist');
+  const html = (route: string) => readFileSync(join(dist, `${route}.html`), 'utf8');
 
-/** The body of the page's `mermaid` fence, as written. */
-const sourceOf = (route: string) =>
-  /```mermaid.*\n([^]*?)\n```/.exec(readFileSync(join(VITEPRESS.dir, `${route}.md`), 'utf8'))![1]!;
+  /** The body of the page's `mermaid` fence, as written. */
+  const sourceOf = (route: string) =>
+    /```mermaid.*\n([^]*?)\n```/.exec(readFileSync(join(dir, `${route}.md`), 'utf8'))![1]!;
 
-describe('the VitePress site', () => {
   it.each(['flowchart', 'mustache', 'mindmap', 'elk', 'written-caption'])(
     'has the full figure on /%s, with the source as written',
     (route) => {
@@ -26,7 +26,7 @@ describe('the VitePress site', () => {
       expect(view.hasAttribute('hidden')).toBe(true);
       expect(view.textContent).toBe(source);
       // Highlighted by VitePress, in more than one colour.
-      const colours = [...view.querySelectorAll('pre.vp-code span[style]')].map((span) =>
+      const colours = [...view.querySelectorAll('pre.shiki span[style]')].map((span) =>
         span.getAttribute('style'),
       );
       expect(new Set(colours).size).toBeGreaterThan(1);
@@ -49,17 +49,18 @@ describe('the VitePress site', () => {
     const doc = parse(html('code'));
     const block = doc.querySelector('.vp-doc div.language-js')!;
     expect(block.querySelector('button.copy')).not.toBeNull();
-    expect(block.querySelector('pre.vp-code span[style]')).not.toBeNull();
+    expect(block.querySelector('pre.shiki span[style]')).not.toBeNull();
     expect(doc.querySelector('.mermaid-figure')).toBeNull();
   });
 
   it('leaves a mermaid fence with code to VitePress too, without the word', () => {
     const doc = parse(html('code'));
     const block = doc.querySelector('.vp-doc div.language-mermaid')!;
-    expect(block.className).toBe('language-mermaid vp-adaptive-theme');
+    // VitePress 2 has the second class on a block with one theme for both modes, not on this one.
+    expect(block.className.replace(' vp-adaptive-theme', '')).toBe('language-mermaid');
     expect(block.querySelector('span.lang')!.textContent).toBe('mermaid');
     expect(block.querySelector('button.copy')).not.toBeNull();
-    const pre = block.querySelector('pre.vp-code')!;
+    const pre = block.querySelector('pre.shiki')!;
     expect(pre.textContent).toBe('flowchart LR\n  Shown --> AsCode');
     const colours = [...pre.querySelectorAll('span[style]')].map((span) =>
       span.getAttribute('style'),

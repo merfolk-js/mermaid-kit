@@ -112,15 +112,19 @@ export const PLAIN_SITES = [
 ] as const;
 
 /**
- * The VitePress site, built with `@merfolk-js/vitepress-mermaid-kit`. It has pages of its own and,
- * like `PLAIN_SITES`, its own test file and Playwright project.
+ * The VitePress sites, built with `@merfolk-js/vitepress-mermaid-kit`: the same one on VitePress 1
+ * and on the alpha of VitePress 2. They have pages of their own and, like `PLAIN_SITES`, their own
+ * test file and Playwright projects.
  */
-export const VITEPRESS = { name: 'vitepress', dir: 'fixtures/vitepress' } as const;
+export const VITEPRESS_SITES = [
+  { name: 'vitepress', dir: 'fixtures/vitepress' },
+  { name: 'vitepress-2', dir: 'fixtures/vitepress-2' },
+] as const;
 
 /**
  * The Eleventy blog, built with `@merfolk-js/eleventy-mermaid-kit`. It has posts of its own and,
- * like `VITEPRESS`, its own test file and Playwright project. `pnpm build:fixtures` builds it again
- * with `inject: false` into `dist-inject-off/`, where the layout has the `mermaidKitAssets`
+ * like `VITEPRESS_SITES`, its own test file and Playwright project. `pnpm build:fixtures` builds it
+ * again with `inject: false` into `dist-inject-off/`, where the layout has the `mermaidKitAssets`
  * shortcode instead.
  */
 export const ELEVENTY = {

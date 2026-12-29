@@ -46,7 +46,7 @@ describe('the virtual modules', () => {
 
   it("give the source view the background of VitePress's code blocks", () => {
     expect(load('virtual:vitepress-mermaid-kit/styles.css')).toContain(
-      '.mermaid-source > pre.vp-code{background-color:var(--vp-code-block-bg)}',
+      '.mermaid-source > pre.shiki{background-color:var(--vp-code-block-bg)}',
     );
   });
 
