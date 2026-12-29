@@ -9,7 +9,7 @@ const BUDGETS = {
   'style.css': 3800,
   'zoom.js': 4400,
   'zoom.iife.js': 3950,
-  'zoom.css': 2450,
+  'zoom.css': 2550,
   'source.js': 1650,
   'source.iife.js': 1500,
   'source.css': 2700,

@@ -9,7 +9,7 @@ An Enlarge button and a modal dialog for [Mermaid](https://mermaid.js.org/) diag
 - **Images and anything else, if you want them.** `enhanceImages()` gives photos and screenshots the same button and dialog, and `enhanceLightbox()` does it for any element you select, such as wide tables. Both are off unless you call them.
 - **Zoom, if you want it.** `zoom()` adds pinch, drag, double-click and three buttons to the enlarged view. A page that doesn't import it downloads none of it. See [Zoom](#zoom).
 - **The source in the enlarged view, if you want it.** `sourcePanel()` shows it beside the diagram, highlighted if the page has it highlighted. It is an add-on like zoom. See [Source in the enlarged view](#source-in-the-enlarged-view).
-- **Small.** About 5.6 KB of JavaScript and 3.6 KB of CSS, gzipped, with everything but the two add-ons; a bundler drops `enhanceImages()` and `enhanceLightbox()` if you don’t import them. Zoom adds about 3.8 KB of JavaScript and 2.4 KB of CSS, and the source panel 1.4 KB and 2.6 KB. No dependencies.
+- **Small.** About 5.6 KB of JavaScript and 3.6 KB of CSS, gzipped, with everything but the two add-ons; a bundler drops `enhanceImages()` and `enhanceLightbox()` if you don’t import them. Zoom adds about 3.8 KB of JavaScript and 2.5 KB of CSS, and the source panel 1.4 KB and 2.6 KB. No dependencies.
 
 **[Try the demo](https://merfolk-mermaid-lightbox.jasonworden.com/)** or read [the post that introduces it](https://jasonworden.com/blog/introducing-mermaid-lightbox/).
 
@@ -123,7 +123,7 @@ Images found with `enhanceLightbox({ selector: "img" })` open at the size they h
 
 The buttons sit in a pill at the bottom of the panel, which fills the dialog. Each shows its name above it on hover and keyboard focus. A button with nothing left to do is dimmed. When there is nothing to zoom, as with a small image, there are no buttons and the dialog looks as it does without zoom. HTML content (anything that isn't an `<svg>`, `<img>`, `<canvas>` or `<video>`) zooms in Chrome 128+, Firefox 126+ and Safari 26.4+; in older browsers it opens as it does without zoom.
 
-There are no instructions on screen. Edges with more beyond them fade out, except where scrollbars take up space and show that already. A diagram that opens larger than the view slides a little and back, once. A plain wheel over content with nothing to scroll that way makes the buttons pulse. With reduced motion nothing slides or glides, and the pulse is a ring that fades.
+There are no instructions on screen. Edges with more beyond them fade out, over 5% of the view and at most `3rem`, except where scrollbars take up space and show that already. A diagram that opens larger than the view slides a little and back, once. A plain wheel over content with nothing to scroll that way makes the buttons pulse. With reduced motion nothing slides or glides, and the pulse is a ring that fades.
 
 `zoom()` takes four options:
 

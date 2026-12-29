@@ -369,7 +369,9 @@ export function zoom(options: ZoomOptions = {}): LightboxZoom {
       if (factor !== 1) style.setProperty('zoom', `${factor}`);
       // Small text is wider than its share, so a table could end up past the
       // edge of a view it should fit. Each try gets closer.
-      const mostWidth = Math.max(natural.width * scale, inner.clientWidth);
+      const { paddingLeft, paddingRight } = view.getComputedStyle(inner);
+      const sides = (parseFloat(paddingLeft) || 0) + (parseFloat(paddingRight) || 0);
+      const mostWidth = Math.max(natural.width * scale, inner.clientWidth - sides);
       const mostHeight = Math.max(natural.height * scale, inner.clientHeight - space);
       let last = '';
       for (let tries = 0; factor < 1 && tries < 4; tries++) {

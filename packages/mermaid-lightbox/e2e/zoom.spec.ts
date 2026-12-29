@@ -304,7 +304,8 @@ test.describe('zoom', () => {
     const view = await box(page, '.mermaid-lightbox-inner');
     expect(await copyWidth(page)).toBeGreaterThan(view.width);
     await button(page, 'Fit to view').click();
-    await expectWidth(page, view.width);
+    // The view reaches the edges of the screen, and the diagram keeps 1rem from them.
+    await expectWidth(page, view.width - 32);
     await expect(button(page, 'Zoom out')).toHaveAttribute('aria-disabled', 'true');
   });
 
@@ -864,6 +865,24 @@ test.describe('zoom', () => {
     await expect(inner(page)).toHaveAttribute('data-more', 'left');
     await button(page, 'Fit to view').click();
     await expect(inner(page)).not.toHaveAttribute('data-more');
+  });
+
+  test('on a phone a diagram scrolls to the edges of the screen, with space at its ends', async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.setViewportSize({ width: 390, height: 844 });
+    await openZoomed(page, WIDE_FLOWCHART);
+    const view = await box(page, '.mermaid-lightbox-inner');
+    expect([view.x, view.width]).toEqual([0, 390]);
+    expect((await copyBox(page)).x).toBeCloseTo(16, 0);
+    await inner(page).evaluate((el) => el.scrollBy(el.scrollWidth, 0));
+    const end = await copyBox(page);
+    expect(end.x + end.width).toBeCloseTo(390 - 16, 0);
+    // All of it, the space included.
+    await button(page, 'Fit to view').click();
+    await expectWidth(page, 390 - 2 * 16);
+    expect(await inner(page).evaluate((el) => el.scrollWidth - el.clientWidth)).toBe(0);
   });
 
   test('fades the other edge on a page that reads right to left', async ({ page }) => {

@@ -25,6 +25,8 @@
 .mermaid-lightbox-zoomable .mermaid-lightbox-inner {
   padding-bottom: var(--mermaid-lightbox-zoom-space, 0);
   scroll-padding-bottom: var(--mermaid-lightbox-zoom-space, 0);
+  /* A share of the view, so that a phone doesn't lose much of it. */
+  --mermaid-lightbox-fade: min(3rem, 5%);
   --mermaid-lightbox-fade-left: 0px;
   --mermaid-lightbox-fade-right: 0px;
   --mermaid-lightbox-fade-top: 0px;
@@ -54,16 +56,16 @@
   min-width: 0;
 }
 .mermaid-lightbox-inner[data-more~='left'] {
-  --mermaid-lightbox-fade-left: 3rem;
+  --mermaid-lightbox-fade-left: var(--mermaid-lightbox-fade);
 }
 .mermaid-lightbox-inner[data-more~='right'] {
-  --mermaid-lightbox-fade-right: 3rem;
+  --mermaid-lightbox-fade-right: var(--mermaid-lightbox-fade);
 }
 .mermaid-lightbox-inner[data-more~='top'] {
-  --mermaid-lightbox-fade-top: 3rem;
+  --mermaid-lightbox-fade-top: var(--mermaid-lightbox-fade);
 }
 .mermaid-lightbox-inner[data-more~='bottom'] {
-  --mermaid-lightbox-fade-bottom: 3rem;
+  --mermaid-lightbox-fade-bottom: var(--mermaid-lightbox-fade);
 }
 .mermaid-lightbox-pannable {
   cursor: grab;
@@ -176,6 +178,12 @@
 }
 
 @media (max-width: 639px) {
+  /* Out to the edges of the screen, over the panel's side padding. The content has that
+     space at its ends instead. */
+  .mermaid-lightbox-zoomable .mermaid-lightbox-inner {
+    margin-inline: -1rem;
+    padding-inline: 1rem;
+  }
   .mermaid-lightbox-zoom > button {
     --mermaid-lightbox-icon-box: var(--mermaid-lightbox-icon-size, 1.25rem);
     width: 3rem;
