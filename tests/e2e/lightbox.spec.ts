@@ -55,15 +55,17 @@ test('the dialog has buttons that zoom the diagram in, out and back to fit', asy
   await expect(group).toHaveCSS('position', 'absolute');
 
   const width = async () => (await dialog.locator('svg').first().boundingBox())!.width;
-  await group.getByRole('button', { name: 'Fit to view' }).click();
-  await expect(group.getByRole('button', { name: 'Fit to view' })).toHaveAttribute(
-    'aria-disabled',
-    'true',
-  );
+  const button = (name: string) => group.getByRole('button', { name });
+  // This diagram opens at fit, where the Fit button is dimmed.
+  await expect(button('Fit to view')).toHaveAttribute('aria-disabled', 'true');
   const fit = await width();
-  await group.getByRole('button', { name: 'Zoom in' }).click();
+  await button('Zoom in').click();
   await expect.poll(width).toBeGreaterThan(fit * 1.2);
-  await group.getByRole('button', { name: 'Zoom out' }).click();
+  await button('Zoom out').click();
   await expect.poll(width).toBeLessThan(fit * 1.05);
+  await button('Zoom in').click();
+  await expect.poll(width).toBeGreaterThan(fit * 1.2);
+  await button('Fit to view').click();
+  await expect.poll(async () => Math.abs((await width()) - fit)).toBeLessThan(1);
   expect(errors).toEqual([]);
 });
