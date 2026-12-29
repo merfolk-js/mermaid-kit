@@ -57,6 +57,11 @@ jobs:
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: pnpm exec playwright install --with-deps --only-shell chromium
 
+      # Before the browser tests: Playwright empties the folder of traces when it starts.
+      - name: Dev-server tests
+        if: ${{ !cancelled() && steps.chromium.outcome == 'success' }}
+        run: pnpm test:dev
+
       # Every fixture, because Playwright's config starts a server for each. No spec here checks feed
       # images, so the build skips them.
       - name: Build fixtures
@@ -73,10 +78,6 @@ jobs:
       - name: Browser tests
         if: ${{ !cancelled() && steps.fixtures.outcome == 'success' }}
         run: pnpm exec playwright test --project=vitepress --project=vitepress-2
-
-      - name: Dev-server tests
-        if: ${{ !cancelled() && steps.chromium.outcome == 'success' }}
-        run: pnpm test:dev
 
       - name: Upload traces
         if: ${{ failure() }}

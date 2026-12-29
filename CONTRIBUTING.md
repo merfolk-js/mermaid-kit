@@ -160,8 +160,8 @@ to the newest of each, in the `package.json` files and in the docs that name one
 pnpm vitepress:update
 ```
 
-Then run `pnpm install` and the checks. Dependabot leaves `vitepress` alone, because it would put one
-version in both fixtures. `pnpm test:scripts` fails if anything does.
+Then run `pnpm install` and the checks. Dependabot is told to skip version updates of `vitepress`,
+because it puts one version in both fixtures. `pnpm test:scripts` fails if anything does.
 
 A site can install a newer VitePress before this repository moves to it. So each Monday the `vitepress`
 workflow does the same update and runs the package's checks on it, without changing anything here. If
@@ -172,7 +172,8 @@ days without a commit to the repository. You can also start it by hand:
 gh workflow run vitepress.yml
 ```
 
-Once VitePress 2 has a stable release, the same command moves to it, and no longer to a prerelease.
+Once VitePress 2 has a stable release, the same command moves to it, and no longer to a prerelease. The
+docs then need new words by hand. After that, it leaves the oldest version that the package allows alone.
 
 ## Commits and releases
 

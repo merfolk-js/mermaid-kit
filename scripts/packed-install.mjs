@@ -13,8 +13,8 @@
 // plain-satteri, plain-markdown-it, vitepress, vitepress-2 and eleventy have no Astro: they install
 // with strict peer dependencies, which fails if the core requires `astro` or another Markdown
 // processor. The first two depend on the core, @merfolk-js/mermaid-kit, and build with their own
-// script. The VitePress sites, on VitePress 1 and 2, depend on @merfolk-js/vitepress-mermaid-kit alone
-// and eleventy on @merfolk-js/eleventy-mermaid-kit, and they get the core through it, as the Astro sites do through
+// script. The two VitePress sites depend on @merfolk-js/vitepress-mermaid-kit alone and eleventy on
+// @merfolk-js/eleventy-mermaid-kit, and they get the core through it, as the Astro sites do through
 // @merfolk-js/astro-mermaid-kit. The Eleventy build also bundles the browser runtime with esbuild,
 // from the installed packages. No site without Astro gets the Astro package.
 // Run `pnpm build` first. Set KEEP_PACKED_INSTALL=1 to keep the temp dir.
@@ -104,9 +104,9 @@ const SITES = [
     expressiveCode: false,
     checks: [{ page: 'flowchart/index.html', needs: [...FIGURE, 'class="mermaid-caption"'] }],
   },
-  // On VitePress 1 and on VitePress 2, whose optional peers are all it leaves out.
+  // The same site on VitePress 1 and on VitePress 2.
   ...[
-    // VitePress 1's search asks for it and does not list it.
+    // VitePress 1's search asks for it and does not list it. VitePress 2 needs no exception.
     { fixture: 'vitepress', ignorePeers: ['search-insights'] },
     { fixture: 'vitepress-2' },
   ].map((site) => ({

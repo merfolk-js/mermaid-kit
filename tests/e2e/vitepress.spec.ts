@@ -117,12 +117,13 @@ test('Enlarge opens the lightbox, and the source button shows the highlighted so
   await page.locator('.mermaid-source-toggle').click();
   await expect(source).toBeVisible();
   await expect(source).toContainText('B -->|Yes| C[Ship]');
-  // The keyword's colour in github-light, from VitePress's own highlighter and stylesheet. VitePress 2
-  // darkens it a little.
+  // The keyword's colour in github-light, from VitePress's own highlighter and stylesheet. Not named
+  // here, because VitePress can change the shade.
   const keyword = source.getByText('flowchart', { exact: true });
   const shade = (name: string) =>
     keyword.evaluate((span, property) => span.style.getPropertyValue(property), name);
-  expect(await shade('--shiki-light')).toMatch(/^#(d73a49|c62739)$/i);
+  const plain = () => source.locator('code').evaluate((code) => getComputedStyle(code).color);
+  await expect(keyword).not.toHaveCSS('color', await plain());
   await expect(keyword).toHaveCSS('color', rgb(await shade('--shiki-light')));
   const block = source.locator('pre');
   await expect(block).toHaveCSS('background-color', await codeBackground(page));
@@ -130,6 +131,7 @@ test('Enlarge opens the lightbox, and the source button shows the highlighted so
   // Then github-dark's.
   await page.locator('.VPSwitchAppearance').filter({ visible: true }).click();
   await expect(keyword).toHaveCSS('color', rgb(await shade('--shiki-dark')));
+  await expect(keyword).not.toHaveCSS('color', await plain());
   await expect(block).toHaveCSS('background-color', await codeBackground(page));
 });
 

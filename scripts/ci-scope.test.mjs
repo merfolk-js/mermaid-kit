@@ -77,6 +77,7 @@ test('the other packages, the fixtures and the tests skip only the lightbox jobs
     'fixtures/shared/content/flowchart.md',
     'tests/e2e/smoke.spec.ts',
     'scripts/packed-install.mjs',
+    'scripts/update-vitepress.test.mjs',
   ]) {
     assert.deepEqual(pr(path), { ...EVERYTHING, lightbox: false }, path);
   }

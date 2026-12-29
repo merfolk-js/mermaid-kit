@@ -123,8 +123,8 @@ export const VITEPRESS_SITES = [
 
 /**
  * The Eleventy blog, built with `@merfolk-js/eleventy-mermaid-kit`. It has posts of its own and,
- * like `VITEPRESS_SITES`, its own test file and Playwright project. `pnpm build:fixtures` builds it again
- * with `inject: false` into `dist-inject-off/`, where the layout has the `mermaidKitAssets`
+ * like `VITEPRESS_SITES`, its own test file and Playwright project. `pnpm build:fixtures` builds it
+ * again with `inject: false` into `dist-inject-off/`, where the layout has the `mermaidKitAssets`
  * shortcode instead.
  */
 export const ELEVENTY = {

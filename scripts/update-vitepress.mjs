@@ -19,23 +19,42 @@ const FILES = [
   'docs-site/src/content/docs/vitepress.md',
 ];
 
+/** Sorts versions, the newest last. Only for two releases, or two prereleases. */
+export const byVersion = (/** @type {string} */ a, /** @type {string} */ b) =>
+  a.localeCompare(b, 'en', { numeric: true });
+
 /**
- * The version of a major that came out last, or the last prerelease of a major that has no release
- * yet.
+ * The newest version of a major, or its newest prerelease if it has no release yet.
  *
  * @param {Record<string, string>} published Each version, and when it came out.
  * @param {string} major
  * @param {number} before Leaves out what came out after this time, in milliseconds.
  */
 export function newest(published, major, before) {
-  const versions = Object.entries(published)
-    .filter(([version, time]) => version.startsWith(`${major}.`) && Date.parse(time) <= before)
-    .sort(([, a], [, b]) => Date.parse(a) - Date.parse(b))
-    .map(([version]) => version);
-  const releases = versions.filter((version) => !version.includes('-'));
-  const last = releases.at(-1) ?? versions.at(-1);
+  const versions = Object.keys(published)
+    .filter((version) => version.startsWith(`${major}.`))
+    .filter((version) => Date.parse(published[version] ?? '') <= before)
+    .sort(byVersion);
+  const last = versions.findLast((version) => !version.includes('-')) ?? versions.at(-1);
   if (!last) throw new Error(`npm has no VitePress ${major}.`);
   return last;
+}
+
+/**
+ * A file's text with the pin moved from one version to another.
+ *
+ * A prerelease is also the oldest VitePress 2 that the package allows and the one that the docs name,
+ * so it moves everywhere. A release moves only where it is pinned: a site can stay on an older one.
+ *
+ * @param {string} text
+ * @param {string} now
+ * @param {string} next
+ */
+export function move(text, now, next) {
+  if (now.includes('-')) return text.replaceAll(now, next);
+  return text
+    .replaceAll(`"vitepress": "${now}"`, `"vitepress": "${next}"`)
+    .replaceAll(`"npm:vitepress@${now}"`, `"npm:vitepress@${next}"`);
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
@@ -43,7 +62,8 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
     execFileSync('npm', ['view', 'vitepress', 'time', '--json'], { encoding: 'utf8' }),
   );
   // pnpm refuses to install a version newer than this.
-  const minutes = Number(/^minimumReleaseAge: (\d+)$/m.exec(read('pnpm-workspace.yaml'))?.[1]);
+  const minutes = Number(/^minimumReleaseAge: (\d+)/m.exec(read('pnpm-workspace.yaml'))?.[1]);
+  if (!minutes) throw new Error('pnpm-workspace.yaml has no minimumReleaseAge.');
   const before = Date.now() - minutes * 60_000;
 
   for (const [major, fixture] of Object.entries(FIXTURES)) {
@@ -51,7 +71,7 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
     const next = newest(published, major, before);
     console.log(now === next ? `VitePress ${now} is the newest.` : `VitePress ${now} -> ${next}`);
     for (const file of FILES) {
-      writeFileSync(new URL(file, root), read(file).replaceAll(now, next));
+      writeFileSync(new URL(file, root), move(read(file), now, next));
     }
   }
 }

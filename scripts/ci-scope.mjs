@@ -40,7 +40,7 @@ const DOCS_SITE = /^docs-site\//;
 const NOT_IN_LIGHTBOX = [
   /^packages\/(mermaid-kit|astro-mermaid-kit|starlight-mermaid|vitepress-mermaid-kit|eleventy-mermaid-kit)\//,
   /^(fixtures|tests)\//,
-  /^scripts\/(dev-check|packed-copy|packed-install|release-notes)(\.test)?\.mjs$/,
+  /^scripts\/(dev-check|packed-copy|packed-install|release-notes|update-vitepress)(\.test)?\.mjs$/,
 ];
 
 /**
