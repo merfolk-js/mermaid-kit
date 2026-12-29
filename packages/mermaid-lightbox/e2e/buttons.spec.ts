@@ -285,18 +285,35 @@ for (const [how, target] of [
   ['the diagram', 'pre.mermaid > svg'],
   ['the button', ENLARGE],
 ] as const) {
-  test(`the button is quiet again after a click on ${how} and on Close`, async ({ page }) => {
-    await setup(page);
-    await page.locator(target).click();
-    await page.locator(CLOSE).click();
-    await expect(page.locator(ENLARGE)).toBeFocused();
-    await pointAway(page);
-    await expect
-      .poll(() => look(page, ENLARGE))
-      .toMatchObject({ background: TRANSPARENT, opacity: 0.45 });
-    await expect(page.locator(ENLARGE)).toHaveCSS('outline-style', 'none');
-  });
+  for (const [close, act] of [
+    ['a click on Close', (page: Page) => page.locator(CLOSE).click()],
+    ['Escape', (page: Page) => page.keyboard.press('Escape')],
+  ] as const) {
+    test(`the button is quiet again after a click on ${how} and ${close}`, async ({ page }) => {
+      await setup(page);
+      await page.locator(target).click();
+      await expect(page.locator(CLOSE)).toBeFocused();
+      await act(page);
+      await expect(page.locator(ENLARGE)).toBeFocused();
+      await pointAway(page);
+      await expect
+        .poll(() => look(page, ENLARGE))
+        .toMatchObject({ background: TRANSPARENT, opacity: 0.45 });
+      await expect(page.locator(ENLARGE)).toHaveCSS('outline-style', 'none');
+    });
+  }
 }
+
+test('the button has its ring after a click opened the dialog, Tab moved the focus and Escape closed it', async ({
+  page,
+}) => {
+  await setup(page);
+  await page.locator(ENLARGE).click();
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Escape');
+  await expect(page.locator(ENLARGE)).toBeFocused();
+  await expect(page.locator(ENLARGE)).toHaveCSS('outline-style', 'solid');
+});
 
 for (const key of ['Escape', 'Enter']) {
   test(`the button is solid, with its ring, after Enter opened the dialog and ${key} closed it`, async ({

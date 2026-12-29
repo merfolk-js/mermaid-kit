@@ -1,6 +1,6 @@
 {
   "name": "@merfolk-js/mermaid-kit",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "description": "Mermaid diagrams for sites built with any tool: Markdown plugins, browser runtime, palettes, stylesheet and feed images.",
   "keywords": [
     "mermaid",

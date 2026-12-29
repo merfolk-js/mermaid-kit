@@ -5,6 +5,21 @@ release may change options or markup.
 
 ## Unreleased
 
+## 0.12.1
+
+`@merfolk-js/mermaid-kit`, the core, is 0.4.1 in this release.
+
+### Changed
+
+- A click in the space above or below a diagram opens it too, as a click on the diagram does. With a caption,
+  that is the space down to the caption. `openOnDiagramClick: false` turns off both.
+
+### Fixed
+
+- The Enlarge button no longer lights up, with a ring round it, when a dialog that was opened with the mouse
+  or a finger is closed with Escape. It still takes the focus. It shows the ring for a reader who opened the
+  dialog with the keyboard, or who pressed Tab in it.
+
 ## 0.12.0
 
 `@merfolk-js/mermaid-kit`, the core, is 0.4.0 in this release.

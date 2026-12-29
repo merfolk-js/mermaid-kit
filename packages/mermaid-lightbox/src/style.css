@@ -38,6 +38,8 @@
   position: relative;
   padding-block: var(--mermaid-lightbox-gutter, 2.5rem);
 }
+/* The space above and below the diagram opens it too. */
+.mermaid-lightbox-clickable:where(.mermaid-figure, .mermaid-lightbox-host),
 .mermaid-lightbox-clickable svg {
   cursor: zoom-in;
 }
@@ -159,6 +161,7 @@
 /* The diagram's source, shown under it by the source button. After the figure
    it sits in the gutter below the diagram, the source gap away from it. */
 .mermaid-source {
+  cursor: auto;
   margin: calc(var(--mermaid-lightbox-source-gap, 1.5rem) - var(--mermaid-lightbox-gutter, 2.5rem))
     0 1rem;
 }

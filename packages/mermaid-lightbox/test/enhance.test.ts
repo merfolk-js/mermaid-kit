@@ -443,6 +443,25 @@ describe('enhanceMermaid: the dialog', () => {
     expect(dialog().open).toBe(true);
   });
 
+  it('opens from the space around the diagram, but not from the source shown in it', () => {
+    setup(PAGE);
+    const figure = $('.mermaid-figure');
+    const source = document.createElement('div');
+    source.className = 'mermaid-source';
+    figure.append(source);
+    click(source);
+    expect(dialog().open).toBe(false);
+    click(figure);
+    expect(dialog().open).toBe(true);
+    expect(inner().querySelector('svg')).not.toBeNull();
+  });
+
+  it('does not open from the space around the diagram with openOnDiagramClick: false', () => {
+    setup(PAGE, { openOnDiagramClick: false });
+    click($('.mermaid-figure'));
+    expect(dialog().open).toBe(false);
+  });
+
   it('closes from the close button, empties the copy and returns focus to Enlarge', () => {
     setup(PAGE);
     enlarge().focus();
@@ -958,9 +977,10 @@ describe('enhanceMermaid: zoom', () => {
       .map(([type]) => type);
     // The spy does see the dialog's own listeners.
     expect(onDialog).toContain('close');
-    expect(onDialog.filter((type) => ZOOM_INPUT.test(type))).toEqual([]);
+    // The core's own `keydown` only notes that Tab was pressed.
+    expect(onDialog.filter((type) => ZOOM_INPUT.test(type))).toEqual(['keydown']);
     // The close button's click, and the backdrop's.
-    expect(onDialog.sort()).toEqual(['click', 'click', 'close']);
+    expect(onDialog.sort()).toEqual(['click', 'click', 'close', 'keydown']);
     // The core sizes the diagram again on a resize, opens it on a click of the
     // page, and closes it on `closeOn`. Nothing else.
     expect(listenOnWindow.mock.calls.map(([type]) => type)).toEqual(['resize']);

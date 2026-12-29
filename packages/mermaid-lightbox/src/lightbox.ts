@@ -105,8 +105,9 @@ export function createLightbox(
   // The control that opened the dialog; focus returns to it on close.
   let opener: HTMLElement | null = null;
   let shown: LightboxContent | null = null;
-  // Whether a click of the pointer closed it.
-  let byPointer = false;
+  // Whether the opener shows its focus on close: not for a reader who opened or closed the
+  // dialog with the pointer, unless they tabbed since. Undefined leaves it to the browser.
+  let showFocus: boolean | undefined;
 
   /**
    * Size the content to fill the space the dialog allows, within its scale
@@ -150,16 +151,21 @@ export function createLightbox(
     const returnTarget = opener;
     opener = null;
     if (!returnTarget) return;
-    // A browser can take this focus for the keyboard's, and would leave the button
-    // filled until the reader clicks elsewhere.
-    // The browser may already have put the focus back itself, as the keyboard's:
-    // focusing a focused element changes nothing, so let go of it first.
-    if (byPointer) returnTarget.blur();
-    returnTarget.focus(byPointer ? { focusVisible: false } : undefined);
+    // Left to itself, a browser takes this focus for the keyboard's after Escape, and
+    // leaves the button filled until the reader clicks elsewhere.
+    // It may already have put the focus back: focusing a focused element changes
+    // nothing, so let go of it first.
+    if (showFocus === undefined) return returnTarget.focus();
+    returnTarget.blur();
+    returnTarget.focus({ focusVisible: showFocus });
+  });
+
+  dialog.addEventListener('keydown', (event) => {
+    if (event.key === 'Tab') showFocus = true;
   });
 
   const closeByClick = (event: MouseEvent) => {
-    byPointer = isPointerClick(event);
+    if (isPointerClick(event)) showFocus = false;
     close();
   };
   closeButton.addEventListener('click', closeByClick);
@@ -181,7 +187,7 @@ export function createLightbox(
     open(content, from, clicked = false) {
       if (dialog.open) return;
       opener = from;
-      byPointer = false;
+      showFocus = clicked ? false : undefined;
       shown = content;
       inner.replaceChildren(content.node);
       dialog.setAttribute('aria-label', content.name);

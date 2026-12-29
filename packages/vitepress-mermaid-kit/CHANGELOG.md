@@ -6,6 +6,18 @@ the repository root. The package is on 0.x, so a minor release may change option
 
 ## Unreleased
 
+## 0.3.1
+
+The core it is built on is `@merfolk-js/mermaid-kit` 0.4.1.
+
+### Changed
+
+- A click in the space above or below a diagram opens it too, down to the caption if it has one.
+
+### Fixed
+
+- The Enlarge button no longer lights up when a dialog opened with the mouse or a finger is closed with Escape.
+
 ## 0.3.0
 
 The core it is built on is `@merfolk-js/mermaid-kit` 0.4.0.
