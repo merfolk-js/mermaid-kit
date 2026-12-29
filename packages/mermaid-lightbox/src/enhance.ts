@@ -4,6 +4,7 @@ import { type LightboxPanel, type LightboxZoom, createLightbox } from './lightbo
 import { ICON_CLASS, type LightboxIcons, nameButton, setAttribute, setIcon } from './name';
 import { MAX_SCALE, MIN_SCALE, naturalSize } from './scale';
 
+/** The accessible names `enhanceMermaid()` gives its buttons and dialog. */
 export interface EnhanceText {
   /** Accessible name of the dialog, given the diagram's label. */
   enlarged: (label: string) => string;
@@ -15,11 +16,13 @@ export interface EnhanceText {
   source: (label: string) => string;
 }
 
+/** SVG markup for the icons of the buttons `enhanceMermaid()` adds. */
 export interface EnhanceIcons extends LightboxIcons {
   /** The buttons that show a diagram's source. */
   source?: string;
 }
 
+/** What `enhanceMermaid()` takes. */
 export interface EnhanceOptions {
   /**
    * Selects the elements Mermaid renders diagrams into.
@@ -106,6 +109,7 @@ export interface EnhanceOptions {
   sourcePanel?: LightboxPanel;
 }
 
+/** What `enhanceMermaid()` returns. */
 export interface LightboxHandle {
   /** The dialog element, for styling or tests. */
   readonly dialog: HTMLDialogElement;
@@ -113,6 +117,7 @@ export interface LightboxHandle {
   refresh(): void;
   /** Open the dialog for a diagram element that matches `selector`. */
   open(diagram: Element): void;
+  /** Close the dialog, if it is open. */
   close(): void;
   /** Remove the dialog and everything this call added to the page. */
   destroy(): void;

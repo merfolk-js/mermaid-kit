@@ -13,6 +13,10 @@ import type { Mode, PaletteOption, ResolvedPalette } from './palettes/index.js';
 import { MERMAID_THEMES } from './palettes/mermaid.js';
 import { themeVariables } from './palettes/theme-variables.js';
 
+/**
+ * What a diagram becomes in a feed: an `'image'` drawn at build time, its Mermaid `'source'`,
+ * `'image-and-source'` with the source folded away under the image, or a `'link'` to the post.
+ */
 export type FeedMode = 'image' | 'source' | 'image-and-source' | 'link';
 
 /**
@@ -55,6 +59,11 @@ export interface MermaidKitOptions {
    * off with `lightbox: false`.
    */
   zoom?: boolean;
+  /**
+   * What highlights the diagram source behind the lightbox's `</>` button. `'auto'` (the default)
+   * uses what highlights the site's code blocks. `false` leaves the source view out, and so does
+   * `lightbox: false`.
+   */
   sourceView?: 'auto' | 'shiki' | 'expressive-code' | false;
   /** Extra class names for the figure and the caption, e.g. `not-prose`. */
   figureClass?: string;
@@ -70,12 +79,24 @@ export interface MermaidKitOptions {
    * as code blocks.
    */
   fences?: FenceMode;
+  /**
+   * Whether the build checks that each fence parses. Default `false`. Needs `@mermaid-lint/core`
+   * installed. `'mermaid-lint'` leaves a fence that fails as a code block and logs a warning, the
+   * same as `{ onInvalid: 'code-block' }`. `{ onInvalid: 'error' }` fails the build.
+   */
   validate?: false | 'mermaid-lint' | { onInvalid: 'code-block' | 'error' };
+  /**
+   * What `feedHtml()` and `feedFigure()` put in a feed in place of each diagram. `false` draws
+   * no images, and a diagram becomes its source.
+   */
   feed?:
     | false
     | {
+        /** What each diagram becomes. Default `'image'`. */
         mode?: FeedMode;
+        /** The images' file format. Default `'png'`. */
         format?: 'png' | 'svg';
+        /** The device pixel ratio PNGs are drawn at. Default `2`. */
         scale?: number;
         /**
          * What an image mode does without Playwright's Chromium: `'source'` (the default) puts
@@ -100,6 +121,10 @@ export interface MermaidKitOptions {
    * gets a still diagram, and so does a feed image.
    */
   motion?: boolean;
+  /**
+   * Whether the integration adds the Markdown plugin that draws the fences. Default `true`. With
+   * `false`, add `satteriMermaid()` or `remarkMermaid` to the site's Markdown processor yourself.
+   */
   autoRegister?: boolean;
   /**
    * What the integration adds to every page: the stylesheet (`styles`), the palette's custom
@@ -121,21 +146,30 @@ export interface SiteEnv {
   figureClasses?: string[];
 }
 
+/** The options with every default filled in and every value checked, as `resolveOptions` returns them. */
 export interface ResolvedOptions {
   /** The kit's colours in both modes, or `'mermaid'` when Mermaid draws with its own themes. */
   palette: ResolvedPalette;
   darkSelector: string;
+  /** Whether diagrams have captions. */
   captions: boolean;
   /** The wording table every caption, Enlarge label and feed alt text uses. */
   captionWording: CaptionWording;
+  /** Whether diagrams have an Enlarge button, which opens the lightbox. */
   lightbox: boolean;
   tooltips: boolean;
   /** Never `true` without the lightbox. */
   zoom: boolean;
+  /**
+   * What highlights the source behind the lightbox's `</>` button. `'plain'` is text without
+   * highlighting. `false` leaves the source view out.
+   */
   sourceView: 'shiki' | 'expressive-code' | 'plain' | false;
+  /** Extra class names for every figure and caption. */
   figureClasses: string[];
   langs: string[];
   fences: FenceMode;
+  /** What to do with a fence that does not parse, or `false` to not check. */
   validate: false | { onInvalid: 'code-block' | 'error' };
   feed:
     | false
@@ -215,6 +249,7 @@ function resolveBoolean(name: string, option: unknown, byDefault: boolean): bool
   return option;
 }
 
+/** Fills in the defaults and checks the values. Throws on a bad one, with a message that names the option. */
 export function resolveOptions(user: MermaidKitOptions, env: SiteEnv = {}): ResolvedOptions {
   const darkSelector = user.darkSelector ?? DEFAULT_DARK_SELECTOR;
   checkDarkSelector(darkSelector);

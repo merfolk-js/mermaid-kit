@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url';
 import type { ResolvedOptions } from './options.js';
 import { paletteCss } from './palettes/css.js';
 
+/** The environment variable that holds the state folder's path, set by `initState`. */
 export const STATE_ENV = 'MERMAID_KIT_STATE_DIR';
 
 const CONFIG_FILE = 'config.json';
@@ -40,9 +41,13 @@ export interface SiteState {
   shiki?: ShikiThemeSettings;
 }
 
+/** An image a feed needs, drawn after the build. */
 export interface FeedImageEntry {
+  /** The URL of the page the diagram is on. */
   page: string;
+  /** The diagram's Mermaid source. */
   source: string;
+  /** Where the image goes, relative to the build's output folder. */
   path: string;
 }
 
@@ -89,12 +94,14 @@ export function hasState(): boolean {
   return Boolean(process.env[STATE_ENV]);
 }
 
+/** Reads what `initState` recorded. Throws where `hasState()` is false. */
 export function readState(): SiteState & { options: ResolvedOptions } {
   return JSON.parse(readFileSync(join(stateDir(), CONFIG_FILE), 'utf8')) as SiteState & {
     options: ResolvedOptions;
   };
 }
 
+/** The path of the stylesheet with the palette's custom properties, which `initState` wrote. */
 export function paletteCssPath(): string {
   return join(stateDir(), PALETTE_FILE);
 }
@@ -104,6 +111,7 @@ export function resetManifest(): void {
   writeFileSync(join(stateDir(), MANIFEST_FILE), '');
 }
 
+/** Adds an image to the feed manifest, for `renderFeedImages` to draw after the build. */
 export function recordFeedImage(entry: FeedImageEntry): void {
   appendFileSync(join(stateDir(), MANIFEST_FILE), `${JSON.stringify(entry)}\n`);
 }

@@ -80,6 +80,10 @@ const { $vscodeTextmateLocation: _location, ...repository } = (grammar.repositor
 };
 const mermaid = repository.mermaid ?? {};
 
+/**
+ * The TextMate grammar for Mermaid, for Shiki: Shiki's own, with the diagram types it leaves out.
+ * Register it as a language to highlight Mermaid source.
+ */
 export const mermaidGrammar: LanguageRegistration = {
   ...grammar,
   repository: {

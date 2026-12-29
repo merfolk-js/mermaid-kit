@@ -55,7 +55,7 @@ export const GUIDES = [
 const NOT_IN_LIGHTBOX = [
   /^packages\/(mermaid-kit|astro-mermaid-kit|starlight-mermaid|vitepress-mermaid-kit|eleventy-mermaid-kit)\//,
   /^(fixtures|tests)\//,
-  /^scripts\/(dev-check|packed-copy|packed-install|release-notes|release-workflow|update-vitepress)(\.test)?\.mjs$/,
+  /^scripts\/(dev-check|packed-copy|packed-install|public-docs|release-notes|release-workflow|update-vitepress)(\.test)?\.mjs$/,
 ];
 
 /**

@@ -1,6 +1,7 @@
 // Palette types. Every colour is a hex string: Mermaid's colour engine (khroma)
 // cannot parse oklch() or CSS custom properties.
 
+/** The site's colour mode. */
 export type Mode = 'light' | 'dark';
 
 /**
@@ -18,11 +19,13 @@ export interface MermaidPalette {
   node: string;
   /** Accent border on nodes, subgraphs and Gantt tasks. */
   accent: string;
-  /** Mermaid's secondary fill and border; also the active Gantt task fill. */
+  /** Mermaid's secondary fill; also the active Gantt task fill. */
   secondary: string;
+  /** Border around `secondary`. */
   secondaryBorder: string;
-  /** Mermaid's tertiary fill and border. */
+  /** Mermaid's tertiary fill. */
   tertiary: string;
+  /** Border around `tertiary`. */
   tertiaryBorder: string;
   /** Background behind edge labels. */
   edgeLabel: string;
@@ -34,18 +37,21 @@ export interface MermaidPalette {
    * small uppercase titles need 4.5:1 contrast with the subgraph fill.
    */
   clusterTitle: string;
-  /** Gantt section bands, which alternate. */
+  /** Gantt section bands, which alternate with `bandAlt`. */
   band: string;
+  /** Every other Gantt section band. */
   bandAlt: string;
   /** Gantt grid lines. */
   grid: string;
   /** Gantt done tasks. */
   done: string;
+  /** Border of done Gantt tasks. */
   doneBorder: string;
   /** Border of active Gantt tasks (their fill is `secondary`). */
   activeBorder: string;
   /** Gantt critical tasks. */
   critical: string;
+  /** Border of critical Gantt tasks. */
   criticalBorder: string;
   /** Gantt excluded days, such as weekends. */
   excluded: string;
@@ -53,8 +59,9 @@ export interface MermaidPalette {
   today: string;
   /** Note fill in sequence, state and class diagrams. */
   note: string;
-  /** ER attribute rows, which alternate. */
+  /** ER attribute rows, which alternate with `rowEven`. */
   rowOdd: string;
+  /** Every other ER attribute row. */
   rowEven: string;
   /** Eight distinct hues for pie slices, git branches and xychart plots. */
   series: readonly string[];
@@ -64,10 +71,13 @@ export interface MermaidPalette {
 
 /** Light and dark colours for one palette. */
 export interface PalettePair {
+  /** The colours in light mode. */
   light: MermaidPalette;
+  /** The colours in dark mode. */
   dark: MermaidPalette;
 }
 
+/** The name of one of the kit's palettes. */
 export type PresetName = 'neutral' | 'rose-teal';
 
 /**

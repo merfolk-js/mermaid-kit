@@ -3,6 +3,7 @@ import { type LightboxZoom, createLightbox } from './lightbox';
 import { ICON_CLASS, type LightboxIcons, nameButton, setIcon } from './name';
 import type { Size } from './scale';
 
+/** The accessible names `enhanceLightbox()` gives its buttons and dialog. */
 export interface ContentText {
   /** Accessible name of an element's Enlarge button, given its label. */
   enlarge: (label: string) => string;
@@ -12,6 +13,7 @@ export interface ContentText {
   close: string;
 }
 
+/** What `enhanceLightbox()` takes. */
 export interface ContentOptions<T extends Element = Element> {
   /**
    * Selects the elements to enlarge. Anything inside a Mermaid diagram or in
@@ -83,6 +85,7 @@ export interface ContentOptions<T extends Element = Element> {
   zoom?: LightboxZoom;
 }
 
+/** What `enhanceLightbox()` returns. */
 export interface ContentLightboxHandle<T extends Element = Element> {
   /** The dialog element, for styling or tests. */
   readonly dialog: HTMLDialogElement;
@@ -90,6 +93,7 @@ export interface ContentLightboxHandle<T extends Element = Element> {
   refresh(): void;
   /** Open the dialog for an element. */
   open(el: T): void;
+  /** Close the dialog, if it is open. */
   close(): void;
   /** Remove the dialog and everything this call added to the page. */
   destroy(): void;

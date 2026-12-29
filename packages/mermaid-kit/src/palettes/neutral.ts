@@ -1,7 +1,6 @@
 import type { PalettePair } from './types.js';
 
-// Cool grey surfaces with one indigo accent. The default preset.
-
+/** The `'neutral'` preset, the default: cool grey surfaces with one indigo accent. */
 export const neutral: PalettePair = {
   light: {
     page: '#ffffff',

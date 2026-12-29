@@ -10,6 +10,7 @@ import { warnOnce } from '../warnings.js';
 import { findChromium } from './chromium.js';
 import { diagramImagePath, normaliseBase } from './image-path.js';
 
+/** What `feedHtml()` and `feedFigure()` take. */
 export interface FeedOptions {
   /** The absolute URL of the page the HTML belongs to. Images and links point at it. */
   url: string;

@@ -14,6 +14,7 @@ export type SetupOptions = Pick<
   'palette' | 'darkSelector' | 'lightbox' | 'tooltips' | 'zoom' | 'mermaidConfig' | 'iconPacks'
 >;
 
+/** What `resolveAssets()` returns: the parts of the kit made from a site's options. */
 export interface KitAssets {
   /** What `start()` from `./client` takes. */
   clientConfig: ClientConfig;

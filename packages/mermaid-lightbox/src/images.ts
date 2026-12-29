@@ -4,6 +4,7 @@ import type { LightboxZoom } from './lightbox';
 import type { LightboxIcons } from './name';
 import type { Size } from './scale';
 
+/** The accessible names `enhanceImages()` gives its buttons and dialog. */
 export interface ImageText {
   /** Accessible name of an image's Enlarge button, given its alt text. */
   enlarge: (alt: string) => string;
@@ -13,6 +14,7 @@ export interface ImageText {
   close: string;
 }
 
+/** What `enhanceImages()` takes. */
 export interface ImageOptions {
   /**
    * Selects the images to enlarge. Images inside a link or a Mermaid diagram,
@@ -70,6 +72,7 @@ export interface ImageOptions {
   zoom?: LightboxZoom;
 }
 
+/** What `enhanceImages()` returns. */
 export type ImageLightboxHandle = ContentLightboxHandle<HTMLImageElement>;
 
 const DEFAULT_TEXT: ImageText = {
