@@ -123,7 +123,7 @@ Images found with `enhanceLightbox({ selector: "img" })` open at the size they h
 
 The buttons sit in a pill at the bottom of the panel, which fills the dialog. Each shows its name above it on hover and keyboard focus. A button with nothing left to do is dimmed. When there is nothing to zoom, as with a small image, there are no buttons and the dialog looks as it does without zoom. HTML content (anything that isn't an `<svg>`, `<img>`, `<canvas>` or `<video>`) zooms in Chrome 128+, Firefox 126+ and Safari 26.4+; in older browsers it opens as it does without zoom.
 
-There are no instructions on screen. Edges with more beyond them fade out, over 5% of the view and at most `3rem`, except where scrollbars take up space and show that already. A diagram that opens larger than the view slides a little and back, once. A plain wheel over content with nothing to scroll that way makes the buttons pulse. With reduced motion nothing slides or glides, and the pulse is a ring that fades.
+There are no instructions on screen. A diagram larger than the view runs under the buttons to the dialog's edges, and fades over the last `1rem` where there is more of it, except where scrollbars take up space and show that already. A diagram that opens larger than the view slides a little and back, once. A plain wheel over content with nothing to scroll that way makes the buttons pulse. With reduced motion nothing slides or glides, and the pulse is a ring that fades.
 
 `zoom()` takes four options:
 

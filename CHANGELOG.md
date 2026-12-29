@@ -34,8 +34,9 @@ release may change options or markup.
   to twice its size. The Fit button still fills the dialog, up to `maxScale`. A double-click goes back to
   the size the diagram opened at. If you call `enhanceMermaid()` yourself, `openScale: 2` brings back the
   old size.
-- On a phone, a zoomed or wide diagram scrolls to the edges of the screen, and the fade at each edge is
-  narrower: 5% of the view, up to the 3rem it was. Together they took a third of a phone's width.
+- A diagram larger than the view runs under the buttons to the dialog's edges, where it used to stop short
+  of them. The fade that shows there is more is 1rem, not 3rem. Together these took a third of a phone's
+  width.
 
 ### Fixed
 

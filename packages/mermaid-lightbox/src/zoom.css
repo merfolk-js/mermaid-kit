@@ -16,17 +16,30 @@
   position: relative;
   width: 100%;
   height: 100%;
+  overflow: clip;
+}
+
+/* The content scrolls under these, to the panel's edges. */
+.mermaid-lightbox-zoomable .mermaid-lightbox-close {
+  position: relative;
+}
+.mermaid-lightbox-zoomable :is(.mermaid-lightbox-close, .mermaid-lightbox-source-toggle) {
+  z-index: 1;
 }
 
 /* A drag moves the content, so it can't select it, and two fingers zoom it, not
-   the page. The edges in `data-more` have more beyond them, and fade out. The
-   space is the height of the buttons, which zoom() measures, so that they never
-   cover the end of the content. */
+   the page. The edges in `data-more` have more beyond them, and fade out.
+
+   It reaches the panel's edges: the margins take back the panel's padding and the
+   close button's row, and the padding gives the content the same space at its ends.
+   At the bottom that is also the height of the buttons, which zoom() measures, so
+   that nothing covers an end of the content. */
 .mermaid-lightbox-zoomable .mermaid-lightbox-inner {
-  padding-bottom: var(--mermaid-lightbox-zoom-space, 0);
-  scroll-padding-bottom: var(--mermaid-lightbox-zoom-space, 0);
-  /* A share of the view, so that a phone doesn't lose much of it. */
-  --mermaid-lightbox-fade: min(3rem, 5%);
+  --mermaid-lightbox-ends: 3.25rem 1rem calc(var(--mermaid-lightbox-zoom-space, 0px) + 1rem);
+  margin: -3.25rem -1rem -1rem;
+  padding: var(--mermaid-lightbox-ends);
+  scroll-padding: var(--mermaid-lightbox-ends);
+  --mermaid-lightbox-fade: 1rem;
   --mermaid-lightbox-fade-left: 0px;
   --mermaid-lightbox-fade-right: 0px;
   --mermaid-lightbox-fade-top: 0px;
@@ -178,12 +191,6 @@
 }
 
 @media (max-width: 639px) {
-  /* Out to the edges of the screen, over the panel's side padding. The content has that
-     space at its ends instead. */
-  .mermaid-lightbox-zoomable .mermaid-lightbox-inner {
-    margin-inline: -1rem;
-    padding-inline: 1rem;
-  }
   .mermaid-lightbox-zoom > button {
     --mermaid-lightbox-icon-box: var(--mermaid-lightbox-icon-size, 1.25rem);
     width: 3rem;
