@@ -8,10 +8,6 @@ sidebar:
 `@merfolk-js/vitepress-mermaid-kit` gives a [VitePress](https://vitepress.dev/) site the same figures
 as this kit gives an Astro one. It does not need `astro`.
 
-:::note
-The package is not on npm yet. The install command below works from its first release.
-:::
-
 ## Install
 
 ```bash

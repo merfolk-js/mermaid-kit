@@ -1,11 +1,12 @@
 name: release
 
-# Publishes each package whose version on main is not on npm yet: the core, then the Astro kit, which
-# depends on it, then the Starlight plugin, which depends on that. Bump `version` in a package's
-# package.json to release it. Runs only while the
-# repository variable NPM_RELEASE_ENABLED is `true`. Each package needs a trusted publisher of its own
-# on npmjs.com: see "Trusted publishers" in CONTRIBUTING.md. A package with `"private": true` is never published. Runs only after the ci
-# workflow passed on a push to main, and publishes the commit ci tested. Never runs on pull requests.
+# Publishes each package whose version on main is not on npm yet: the core, then the two that depend on
+# it, the Astro kit and the VitePress package, then the Starlight plugin, which depends on the kit. Bump
+# `version` in a package's package.json to release it. Runs only while the repository variable
+# NPM_RELEASE_ENABLED is `true`. Each package needs a trusted publisher of its own on npmjs.com: see
+# "Trusted publishers" in CONTRIBUTING.md. A package with `"private": true` is never published. Runs only
+# after the ci workflow passed on a push to main, and publishes the commit ci tested. Never runs on pull
+# requests.
 #
 # Three jobs per package, so the one that can publish runs no code from the repository or its
 # dependencies:
@@ -481,5 +482,61 @@ jobs:
       TAG: ${{ needs.build-starlight.outputs.tag }}
       TITLE: ${{ needs.build-starlight.outputs.title }}
       NOTES: ${{ needs.build-starlight.outputs.notes }}
+      LATEST: 'false'
+    steps: *release-steps
+
+  # The VitePress package, after the core, in the same way. It needs nothing of the kit or the plugin.
+  build-vitepress:
+    needs: [build-core, publish-core]
+    if: >-
+      ${{ !cancelled()
+      && needs.build-core.result == 'success'
+      && (needs.publish-core.result == 'success' || needs.publish-core.result == 'skipped') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    env:
+      NPM_REGISTRY: https://registry.npmjs.org
+      PACKAGE_DIR: packages/vitepress-mermaid-kit
+      TAG_PREFIX: vitepress-mermaid-kit-v
+      ARTIFACT: npm-package-vitepress-mermaid-kit
+    outputs: *build-outputs
+    steps: *build-steps
+
+  publish-vitepress:
+    needs: build-vitepress
+    if: >-
+      ${{ !cancelled()
+      && needs.build-vitepress.result == 'success'
+      && needs.build-vitepress.outputs.publish == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: npm
+    permissions:
+      contents: read # download-artifact
+      id-token: write # mint the OIDC token npm trusted publishing exchanges
+    env:
+      ARTIFACT: npm-package-vitepress-mermaid-kit
+      NODE_VERSION: ${{ needs.build-vitepress.outputs.node-version }}
+      TARBALL: ${{ needs.build-vitepress.outputs.tarball }}
+      SHA256: ${{ needs.build-vitepress.outputs.sha256 }}
+    steps: *publish-steps
+
+  release-vitepress:
+    needs: [build-vitepress, publish-vitepress]
+    if: >-
+      ${{ !cancelled()
+      && needs.build-vitepress.result == 'success'
+      && needs.build-vitepress.outputs.release == 'true'
+      && (needs.publish-vitepress.result == 'success' || needs.publish-vitepress.result == 'skipped') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write # create the tag and the GitHub Release
+    env:
+      TAG: ${{ needs.build-vitepress.outputs.tag }}
+      TITLE: ${{ needs.build-vitepress.outputs.title }}
+      NOTES: ${{ needs.build-vitepress.outputs.notes }}
       LATEST: 'false'
     steps: *release-steps

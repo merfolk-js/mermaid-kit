@@ -43,6 +43,7 @@ describe('the release workflow', () => {
   it.each([
     ['build', 'build-core', 'publish-core'],
     ['build-starlight', 'build', 'publish'],
+    ['build-vitepress', 'build-core', 'publish-core'],
   ])('%s waits for %s and %s, also when there was nothing to publish', (job, build, publish) => {
     const code = jobs.get(job)!.replace(/\s+/g, ' ');
     expect(code).toContain(`needs: [${build}, ${publish}]`);
@@ -54,18 +55,24 @@ describe('the release workflow', () => {
 
   // GitHub skips a job without a status function when any job before it was skipped, as
   // `publish-core` is whenever the core has no new version.
-  it.each(['release-core', 'publish', 'release', 'publish-starlight', 'release-starlight'])(
-    '%s runs when an earlier package had nothing to publish',
-    (job) => {
-      expect(/^ {4}if: [^]*?\}\}$/m.exec(jobs.get(job)!)?.[0]).toContain('!cancelled()');
-    },
-  );
+  it.each([
+    'release-core',
+    'publish',
+    'release',
+    'publish-starlight',
+    'release-starlight',
+    'publish-vitepress',
+    'release-vitepress',
+  ])('%s runs when an earlier package had nothing to publish', (job) => {
+    expect(/^ {4}if: [^]*?\}\}$/m.exec(jobs.get(job)!)?.[0]).toContain('!cancelled()');
+  });
 
   // A package's first version is published by hand, so its publish job is skipped.
   it.each([
     ['release-core', 'build-core', 'publish-core'],
     ['release', 'build', 'publish'],
     ['release-starlight', 'build-starlight', 'publish-starlight'],
+    ['release-vitepress', 'build-vitepress', 'publish-vitepress'],
   ])('%s runs once the version is on npm, whoever published it', (job, build, publish) => {
     const code = jobs.get(job)!.replace(/\s+/g, ' ');
     expect(code).toContain(`needs: [${build}, ${publish}]`);
@@ -80,6 +87,7 @@ describe('the release workflow', () => {
       ['release-core', "'false'"],
       ['release', "'true'"],
       ['release-starlight', "'false'"],
+      ['release-vitepress', "'false'"],
     ]);
   });
 
@@ -88,6 +96,7 @@ describe('the release workflow', () => {
       'release-core',
       'release',
       'release-starlight',
+      'release-vitepress',
     ]);
   });
 
@@ -95,7 +104,12 @@ describe('the release workflow', () => {
     // The trusted publisher on npmjs.com names the `npm` environment. A job with `id-token: write`
     // outside it could not publish, and the jobs inside it must be the publish jobs alone.
     const withToken = named(/^ {6}id-token: write/m);
-    expect(withToken).toEqual(['publish-core', 'publish', 'publish-starlight']);
+    expect(withToken).toEqual([
+      'publish-core',
+      'publish',
+      'publish-starlight',
+      'publish-vitepress',
+    ]);
     expect(named(/^ {4}environment: npm$/m)).toEqual(withToken);
   });
 });

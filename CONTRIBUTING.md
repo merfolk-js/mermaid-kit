@@ -93,10 +93,9 @@ In each package, unit tests sit beside the code as `*.test.ts`, and `tsc` compil
   names goes through this package.
 - `packages/starlight-mermaid/`: the Starlight plugin, a thin wrapper that depends on the Astro
   package. Rendering, and the check that the kit runs once, stay in that package.
-- `packages/vitepress-mermaid-kit/`: the VitePress package, private until its first release. It
-  depends on the core. `src/index.ts` is the config side and runs in Node; `src/theme.ts` is the
-  browser side; `src/assets-module.ts` is the Vite plugin that passes the options from one to the
-  other.
+- `packages/vitepress-mermaid-kit/`: the VitePress package. It depends on the core. `src/index.ts` is
+  the config side and runs in Node; `src/theme.ts` is the browser side; `src/assets-module.ts` is the
+  Vite plugin that passes the options from one to the other.
 - `packages/eleventy-mermaid-kit/`: the Eleventy plugin, private until its first release. It depends
   on the core. `src/index.ts` is the plugin; `src/tags.ts` puts the stylesheet and script tags in a
   page; `src/assets.ts` writes those files, bundling the browser runtime with esbuild. Its unit tests
@@ -178,19 +177,20 @@ docs then need new words by hand. After that, it leaves the oldest version that 
 ## Commits and releases
 
 Commits follow [Conventional Commits](https://www.conventionalcommits.org/). Add changes to the
-"Unreleased" section of `CHANGELOG.md`, or of `packages/starlight-mermaid/CHANGELOG.md` for the
-Starlight plugin. `CHANGELOG.md` covers the kit, the core and the lightbox, and its versions are the
+"Unreleased" section of `CHANGELOG.md`, or of the package's own `CHANGELOG.md` for the Starlight plugin
+and the VitePress package. The one at the root covers the kit, the core and the lightbox, and its versions are the
 kit's.
 
 **The packages are not in lockstep.** Each has its own version, and a release bumps only the packages
 that need it. The dependencies between them decide which go together:
 
-| You release      | Also release                                         | Why                                         |
-| ---------------- | ---------------------------------------------------- | ------------------------------------------- |
-| The core         | The kit, and the plugin if the kit's bump is a minor | The kit depends on the core's exact version |
-| The kit, a minor | The plugin                                           | `^0.9.0` does not take 0.10.0               |
-| The kit, a patch | Nothing                                              | The plugin's range takes it                 |
-| The plugin       | Nothing                                              | Nothing depends on it                       |
+| You release           | Also release                                                                   | Why                                     |
+| --------------------- | ------------------------------------------------------------------------------ | --------------------------------------- |
+| The core              | The kit and the VitePress package, and the plugin if the kit's bump is a minor | Both depend on the core's exact version |
+| The kit, a minor      | The plugin                                                                     | `^0.9.0` does not take 0.10.0           |
+| The kit, a patch      | Nothing                                                                        | The plugin's range takes it             |
+| The plugin            | Nothing                                                                        | Nothing depends on it                   |
+| The VitePress package | Nothing                                                                        | Nothing depends on it                   |
 
 To release a package, give it a new `version` in its `package.json` in a pull request:
 
@@ -210,14 +210,16 @@ that is not on npm yet, by npm trusted publishing, so there is no npm token. The
 `ci` tested and creates a [GitHub Release](https://github.com/merfolk-js/mermaid-kit/releases), with
 the changelog's entry as its notes:
 
-| Package                                  | Jobs                                                        | Tag and GitHub Release         |
-| ---------------------------------------- | ----------------------------------------------------------- | ------------------------------ |
-| The core, `packages/mermaid-kit`         | `build-core`, `publish-core`, `release-core`                | `mermaid-kit-v<version>`       |
-| The kit, `packages/astro-mermaid-kit`    | `build`, `publish`, `release`                               | `v<version>`, marked "Latest"  |
-| The plugin, `packages/starlight-mermaid` | `build-starlight`, `publish-starlight`, `release-starlight` | `starlight-mermaid-v<version>` |
+| Package                                  | Jobs                                                        | Tag and GitHub Release             |
+| ---------------------------------------- | ----------------------------------------------------------- | ---------------------------------- |
+| The core, `packages/mermaid-kit`         | `build-core`, `publish-core`, `release-core`                | `mermaid-kit-v<version>`           |
+| The kit, `packages/astro-mermaid-kit`    | `build`, `publish`, `release`                               | `v<version>`, marked "Latest"      |
+| The plugin, `packages/starlight-mermaid` | `build-starlight`, `publish-starlight`, `release-starlight` | `starlight-mermaid-v<version>`     |
+| `packages/vitepress-mermaid-kit`         | `build-vitepress`, `publish-vitepress`, `release-vitepress` | `vitepress-mermaid-kit-v<version>` |
 
-They run in that order, as each package depends on the one above it. No package's jobs need anything of
-a later one's, so a plugin release that fails does not stop the kit's. Each package has three jobs:
+The first three run in that order, as each package depends on the one above it. The VitePress package
+depends on the core alone, and runs after that. No package's jobs need anything of a later one's, so a
+plugin release that fails does not stop the kit's. Each package has three jobs:
 
 - `build` (read-only): checks whether the version is on npm and has a GitHub Release, and stops if it
   has no changelog entry, or if one of the package's `@merfolk-js/*` dependencies is not on npm. Then
@@ -283,8 +285,8 @@ expired one can't be renewed: delete it on npmjs.com and create it again.
 
 ### A package's first release
 
-The VitePress and Eleventy packages have not had theirs. In the release's pull request, besides the
-steps above:
+The Eleventy package has not had its first release. In that release's pull request, besides the steps
+above:
 
 - Take `"private": true` out of the package's `package.json`, and "not on npm yet" out of its README
   and its page on the docs site.
@@ -294,11 +296,11 @@ steps above:
 
 npm only lets you add a trusted publisher to a package that exists, so the first version is published
 by hand. Do it from the release's branch, once `ci` has passed and right before the merge, signed in
-to npm with 2FA as an owner of `merfolk-js`. For the VitePress package:
+to npm with 2FA as an owner of `merfolk-js`. For the Eleventy package:
 
 ```bash
-pnpm --filter @merfolk-js/vitepress-mermaid-kit... build
-pnpm --filter @merfolk-js/vitepress-mermaid-kit publish --access public --no-git-checks
+pnpm --filter @merfolk-js/eleventy-mermaid-kit... build
+pnpm --filter @merfolk-js/eleventy-mermaid-kit publish --access public --no-git-checks
 ```
 
 After the merge the workflow finds that version on npm, skips the publish, and creates its tag and
@@ -307,9 +309,9 @@ an unused one expires. Without it that release fails.
 
 ### When the core needs a release
 
-The kit depends on the core with `workspace:*`, which is packed as the core's exact version. A change
-to the core, or to the lightbox it ships, reaches sites only with a release of both: bump the core and
-the kit in the same pull request.
+The kit and the VitePress package depend on the core with `workspace:*`, which is packed as the core's
+exact version. A change to the core, or to the lightbox it ships, reaches sites only with a release of
+all three: bump the core, the kit and the VitePress package in the same pull request.
 
 ### When the Starlight plugin needs a release
 
