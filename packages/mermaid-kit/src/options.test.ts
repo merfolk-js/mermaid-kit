@@ -40,6 +40,7 @@ describe('resolveOptions', () => {
       iconPacks: [],
       motion: false,
       tooltips: true,
+      zoom: true,
       autoRegister: true,
       inject: { styles: true, palette: true, runtime: true },
     });
@@ -350,6 +351,20 @@ describe("Mermaid's own look (palette: 'mermaid')", () => {
   it('keeps motion and icon packs working beside it', () => {
     const both = resolveOptions({ palette: 'mermaid', motion: true }, plain);
     expect(clientConfig(both)).toMatchObject({ palette: 'mermaid', motion: true });
+  });
+});
+
+describe('zoom', () => {
+  it('is on by default, and never on without the lightbox', () => {
+    expect(resolveOptions({}, plain).zoom).toBe(true);
+    expect(resolveOptions({ zoom: false }, plain).zoom).toBe(false);
+    expect(resolveOptions({ zoom: true, lightbox: false }, plain).zoom).toBe(false);
+  });
+
+  it.each([null, 'true', 1, {}])('throws for %j', (zoom) => {
+    expect(() => resolveOptions({ zoom } as never, plain)).toThrow(
+      `mermaid-kit: zoom must be a boolean (got ${JSON.stringify(zoom)})`,
+    );
   });
 });
 

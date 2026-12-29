@@ -1,5 +1,5 @@
 import { neutral } from '@merfolk-js/astro-mermaid-kit/palettes';
-import { expect, expectDiagramsRendered, rgb, setMode, test } from './helpers.js';
+import { collectErrors, expect, expectDiagramsRendered, rgb, setMode, test } from './helpers.js';
 
 test.beforeEach(async ({ page }) => {
   await page.goto('/flowchart/');
@@ -42,4 +42,28 @@ test('Enlarge still opens the dialog after a mode change redraws the diagram', a
   const dialog = page.getByRole('dialog');
   await expect(dialog).toBeVisible();
   await expect(dialog.locator('svg').first()).toBeVisible();
+});
+
+test('the dialog has buttons that zoom the diagram in, out and back to fit', async ({ page }) => {
+  const errors = collectErrors(page);
+  await page.locator('.mermaid-enlarge').first().click();
+
+  const dialog = page.getByRole('dialog');
+  const group = dialog.getByRole('group', { name: 'Zoom' });
+  await expect(group).toBeVisible();
+  // From the zoom rules in the stylesheet: without them the group is a plain block.
+  await expect(group).toHaveCSS('position', 'absolute');
+
+  const width = async () => (await dialog.locator('svg').first().boundingBox())!.width;
+  await group.getByRole('button', { name: 'Fit to view' }).click();
+  await expect(group.getByRole('button', { name: 'Fit to view' })).toHaveAttribute(
+    'aria-disabled',
+    'true',
+  );
+  const fit = await width();
+  await group.getByRole('button', { name: 'Zoom in' }).click();
+  await expect.poll(width).toBeGreaterThan(fit * 1.2);
+  await group.getByRole('button', { name: 'Zoom out' }).click();
+  await expect.poll(width).toBeLessThan(fit * 1.05);
+  expect(errors).toEqual([]);
 });

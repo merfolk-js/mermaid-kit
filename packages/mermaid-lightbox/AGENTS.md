@@ -44,9 +44,10 @@ To ignore a false positive, do it as narrowly as possible and say why beside it:
 - **There are no releases of its own.** A change here ships with the core. Put it in the
   repository's `CHANGELOG.md`, and bump nothing here: `version` stays at 0.11.0, the last one
   published. `CHANGELOG.md` in this folder covers the versions up to that one.
-- **Zoom and the source panel are not in the kit.** The core copies only `mermaid-lightbox.js`,
-  its types and `style.css`. To ship an add-on, export it in `packages/mermaid-kit/src/lightbox.ts`
-  and copy its files in `scripts/build-lightbox.mjs` there.
+- **Zoom is in the kit, and the source panel is not.** The core copies `mermaid-lightbox.js`,
+  `zoom.js`, their types, `style.css` and `zoom.css`. To ship the source panel, do as
+  `packages/mermaid-kit/src/lightbox-zoom.ts` does, and copy its files in `scripts/build-lightbox.mjs`
+  and `scripts/build-styles.mjs` there.
 - **The Playwright image tag in `ci.yml` tracks `@playwright/test`.** The browser and benchmark
   jobs run in `mcr.microsoft.com/playwright:vX.Y.Z-noble`, whose browsers only work with that
   Playwright version. Dependabot can't update the image, so bump its tag in the PR that bumps

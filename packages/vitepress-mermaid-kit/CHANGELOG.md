@@ -6,6 +6,15 @@ the repository root. The package is on 0.x, so a minor release may change option
 
 ## Unreleased
 
+## 0.2.0
+
+The core it is built on is `@merfolk-js/mermaid-kit` 0.3.0.
+
+### Added
+
+- The enlarged view zooms. `zoom: false` turns that off, and leaves its code and styles out. See
+  [zoom](https://merfolk-astro.jasonworden.com/options/#zoom).
+
 ## 0.1.0
 
 The first release on npm. The core it is built on is `@merfolk-js/mermaid-kit` 0.2.0.

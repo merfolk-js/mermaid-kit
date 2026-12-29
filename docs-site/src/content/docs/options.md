@@ -14,6 +14,7 @@ mermaidKit({
   captions: true,
   lightbox: true,
   tooltips: true,
+  zoom: true,
   sourceView: 'auto',
   figureClass: undefined,
   langs: ['mermaid'],
@@ -234,6 +235,33 @@ Whether the Enlarge, source and close buttons show their names in the browser's 
 no `title` then, and each keeps its `aria-label`, which your tooltip can show.
 
 `enhanceImages()` and `enhanceLightbox()` take a `tooltips` option of their own.
+
+## `zoom`
+
+Type: `boolean`. Default: `true`.
+
+Whether readers can zoom in the lightbox's dialog, for a diagram that is still too small to read there.
+It has zoom in, zoom out and fit buttons, and zooms with a pinch, a double-click and the `+`, `-` and `0`
+keys. A drag moves the diagram, so text in the dialog can't be selected. To leave zoom out:
+
+```ts
+mermaidKit({ zoom: false });
+```
+
+Zoom is about 3.8 kB of JavaScript, on a page with a diagram, and 1.5 kB of CSS, gzipped. With `false`, a
+page loads neither. If you import the stylesheet yourself, import
+`@merfolk-js/astro-mermaid-kit/styles-no-zoom.css` in place of `styles.css`. Zoom is always off with
+`lightbox: false`.
+
+To zoom images too, pass `zoom()` to `enhanceImages()` or `enhanceLightbox()`. It has a `tooltips` option
+of its own:
+
+```ts
+import { enhanceImages } from '@merfolk-js/astro-mermaid-kit/lightbox';
+import { zoom } from '@merfolk-js/astro-mermaid-kit/lightbox/zoom';
+
+enhanceImages({ zoom: zoom() });
+```
 
 ## `sourceView`
 

@@ -17,7 +17,7 @@ you:
 
 Documentation: <https://merfolk-astro.jasonworden.com/outside-astro/>.
 
-> **Status:** 0.2.0. The package stays on 0.x while its options and exports settle, so a minor release
+> **Status:** 0.3.0. The package stays on 0.x while its options and exports settle, so a minor release
 > may change them.
 
 ## Install
@@ -90,8 +90,10 @@ processors, the plugins' options, and content swapped in without a reload.
 | `./client`                 | `start()`, the browser runtime                                                                                                                                      |
 | `./client/dev-deps`        | What the runtime loads on demand, for a dev server's dependency optimiser to name                                                                                   |
 | `./lightbox`               | `enhanceImages()` and `enhanceLightbox()`, which give images and other elements the same Enlarge button and dialog, and `enhanceMermaid()`, which the runtime calls |
+| `./lightbox/zoom`          | `zoom()`, to pass to those functions as their `zoom` option                                                                                                         |
 | `./styles.css`             | The stylesheet                                                                                                                                                      |
 | `./styles-no-lightbox.css` | The stylesheet without the rules of the lightbox and the source view, for a site with `lightbox: false`                                                             |
+| `./styles-no-zoom.css`     | The stylesheet without the zoom rules, for a site with `zoom: false`                                                                                                |
 | `./palettes`               | The presets, `definePalette()`, `checkPalette()` and other palette helpers                                                                                          |
 | `./mermaid-config`         | `resolveMermaidConfig()`: the Mermaid config the kit draws with                                                                                                     |
 | `./grammar`                | `mermaidGrammar` and `mermaidInMarkdown`, for Shiki                                                                                                                 |

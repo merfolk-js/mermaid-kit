@@ -6,6 +6,13 @@ the repository root. The package is on 0.x, so a minor release may change option
 
 ## Unreleased
 
+## 0.3.2
+
+### Changed
+
+- The kit it sets up is 0.11.0 or later. The enlarged view zooms; `zoom: false` turns that off. See
+  [the kit's changelog](https://github.com/merfolk-js/mermaid-kit/blob/main/CHANGELOG.md#0110).
+
 ## 0.3.1
 
 ### Changed

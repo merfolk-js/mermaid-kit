@@ -1,9 +1,10 @@
-// Builds the two stylesheets the package exports from src/styles.css:
+// Builds the three stylesheets the package exports from src/styles.css:
 //
-// - dist/styles.css, with mermaid-lightbox's stylesheet inlined in place of its `@import`. A site
+// - dist/styles.css, with mermaid-lightbox's stylesheets, its own and zoom's, inlined in place of its `@import`. A site
 //   that imports the kit's stylesheet through its own CSS pipeline (Tailwind, say) resolves a bare
 //   `@import` from its own folders, where mermaid-lightbox, a package of this repository that is not
 //   on npm, is missing. The built file has no `@import`, so what the kit ships is what the site gets.
+// - dist/styles-no-zoom.css, the same without zoom's, for a site with `zoom: false`.
 // - dist/styles-no-lightbox.css, the same without what only the lightbox uses, for a site with
 //   `lightbox: false`.
 //
@@ -20,26 +21,29 @@ const LIGHTBOX_IMPORT = "@import '@merfolk-js/mermaid-lightbox/style.css';";
 const LIGHTBOX_IMPORT_WITH_NOTE =
   /(?:\/\*[^]*?in place of this import\. \*\/\n)?@import '@merfolk-js\/mermaid-lightbox\/style\.css';/;
 
-/** The text of dist/styles.css. */
-export function buildStyles() {
+/** The text of a stylesheet of mermaid-lightbox's. */
+function lightboxStyles(name) {
+  const file = createRequire(join(ROOT, 'package.json')).resolve(
+    `@merfolk-js/mermaid-lightbox/${name}`,
+  );
+  const css = readFileSync(file, 'utf8').trim();
+  if (/@import\b/.test(css)) {
+    throw new Error(`build-styles: mermaid-lightbox/${name} has an @import to inline too`);
+  }
+  return `/* mermaid-lightbox, ${name} */\n${css}\n`;
+}
+
+/** The text of dist/styles.css, or with `zoom: false`, of dist/styles-no-zoom.css. */
+export function buildStyles({ zoom = true } = {}) {
   const source = readFileSync(join(ROOT, 'src', 'styles.css'), 'utf8');
   if (source.split(LIGHTBOX_IMPORT).length !== 2) {
     throw new Error(`build-styles: src/styles.css must hold ${LIGHTBOX_IMPORT} exactly once`);
   }
-  const lightboxFile = createRequire(join(ROOT, 'package.json')).resolve(
-    '@merfolk-js/mermaid-lightbox/style.css',
-  );
-  const lightbox = readFileSync(lightboxFile, 'utf8').trim();
-  if (/@import\b/.test(lightbox)) {
-    throw new Error('build-styles: mermaid-lightbox/style.css has an @import to inline too');
-  }
+  const lightbox = lightboxStyles('style.css') + (zoom ? lightboxStyles('zoom.css') : '');
   return (
     `/* @merfolk-js/mermaid-kit's stylesheet, built from its src/styles.css. It inlines mermaid-lightbox's\n` +
-    `   style.css first, where the source imports it, so it loads nothing else. */\n` +
-    source.replace(
-      LIGHTBOX_IMPORT_WITH_NOTE,
-      `/* mermaid-lightbox, style.css */\n${lightbox}\n/* end of mermaid-lightbox */`,
-    )
+    `   styles first, where the source imports them, so it loads nothing else. */\n` +
+    source.replace(LIGHTBOX_IMPORT_WITH_NOTE, `${lightbox}/* end of mermaid-lightbox */`)
   );
 }
 
@@ -55,7 +59,7 @@ const LIGHTBOX_CLASS = /\.mermaid-(?:lightbox|enlarge|source)\b/;
  * rules is the space around a figure, so a page looks the same with either file.
  */
 export function buildStylesNoLightbox() {
-  const root = postcss.parse(buildStyles());
+  const root = postcss.parse(buildStyles({ zoom: false }));
   root.walkComments((comment) => void comment.remove());
   root.walkDecls(/^--mermaid-lightbox-/, (decl) => void decl.remove());
   root.walkRules((rule) => {
@@ -80,8 +84,9 @@ export function buildStylesNoLightbox() {
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   mkdirSync(join(ROOT, 'dist'), { recursive: true });
   writeFileSync(join(ROOT, 'dist', 'styles.css'), buildStyles());
+  writeFileSync(join(ROOT, 'dist', 'styles-no-zoom.css'), buildStyles({ zoom: false }));
   writeFileSync(join(ROOT, 'dist', 'styles-no-lightbox.css'), buildStylesNoLightbox());
   console.log(
-    'build-styles: wrote dist/styles.css with mermaid-lightbox inlined, and dist/styles-no-lightbox.css',
+    'build-styles: wrote dist/styles.css with mermaid-lightbox inlined, dist/styles-no-zoom.css and dist/styles-no-lightbox.css',
   );
 }

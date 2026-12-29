@@ -20,7 +20,7 @@ With another Markdown processor, install that instead of `satteri`.
 ## Resolve the options
 
 `resolveAssets()` from `@merfolk-js/mermaid-kit/setup` takes the `palette`, `darkSelector`,
-`lightbox`, `tooltips`, `mermaidConfig` and `iconPacks` [options](../options/) and returns what a page needs:
+`lightbox`, `tooltips`, `zoom`, `mermaidConfig` and `iconPacks` [options](../options/) and returns what a page needs:
 `clientConfig` for the browser runtime, and `paletteCss`, the palette's custom properties. It uses
 no Node API, so call it from one module that both the build and the browser code import:
 
@@ -97,6 +97,9 @@ const runtime = start(kit.clientConfig);
 
 `start()` draws the page's diagrams, and draws them again when `<html>` starts or stops matching
 `darkSelector`. Mermaid and the lightbox are loaded only on a page that has a diagram.
+
+With `zoom: false`, import `@merfolk-js/mermaid-kit/styles-no-zoom.css` in place of `styles.css`: the same
+stylesheet without the zoom rules.
 
 With `lightbox: false`, import `@merfolk-js/mermaid-kit/styles-no-lightbox.css` in place of
 `styles.css`: the same stylesheet without the lightbox's rules. A page that calls `enhanceImages()` or

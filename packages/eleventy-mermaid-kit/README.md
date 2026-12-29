@@ -76,6 +76,7 @@ If the site already draws Mermaid another way, such as with a script or a highli
 | `captions`      | `boolean \| { mermaid?, types?, generated?, order?, separator? }`        | `true`                      |
 | `lightbox`      | `boolean`                                                                | `true`                      |
 | `tooltips`      | `boolean`                                                                | `true`                      |
+| `zoom`          | `boolean`                                                                | `true`                      |
 | `sourceView`    | `'highlight' \| 'plain' \| false`                                        | `'highlight'`               |
 | `figureClass`   | `string`                                                                 | none                        |
 | `langs`         | `string[]`                                                               | `['mermaid']`               |

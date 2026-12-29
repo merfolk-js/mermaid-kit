@@ -217,9 +217,11 @@ export function mermaidKit(
         const css = [
           ...(resolved.inject.styles
             ? [
-                resolved.lightbox
-                  ? `import '@merfolk-js/astro-mermaid-kit/styles.css';`
-                  : `import '@merfolk-js/astro-mermaid-kit/styles-no-lightbox.css';`,
+                !resolved.lightbox
+                  ? `import '@merfolk-js/astro-mermaid-kit/styles-no-lightbox.css';`
+                  : resolved.zoom
+                    ? `import '@merfolk-js/astro-mermaid-kit/styles.css';`
+                    : `import '@merfolk-js/astro-mermaid-kit/styles-no-zoom.css';`,
               ]
             : []),
           ...(resolved.inject.palette ? [`import ${JSON.stringify(paletteCssPath())};`] : []),

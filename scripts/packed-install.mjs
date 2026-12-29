@@ -261,6 +261,7 @@ try {
   // @import to resolve from the site's folders, and styles.css has mermaid-lightbox's rules inlined.
   for (const [file, hasLightbox] of [
     ['styles.css', true],
+    ['styles-no-zoom.css', true],
     ['styles-no-lightbox.css', false],
   ]) {
     const name = `@merfolk-js/astro-mermaid-kit/${file}`;

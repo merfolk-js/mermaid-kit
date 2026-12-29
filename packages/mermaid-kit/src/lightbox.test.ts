@@ -26,6 +26,9 @@ describe('the bundled lightbox', () => {
   it('is imported by name in no built file', () => {
     expect(built).toContain('lightbox.js');
     for (const file of built) expect(specifiersIn(read(file)), file).not.toContain(LIBRARY);
+    for (const file of built) {
+      expect(specifiersIn(read(file)), file).not.toContain(`${LIBRARY}/zoom`);
+    }
   });
 
   // Node and TypeScript's `nodenext` resolution both need the extension.
@@ -51,5 +54,14 @@ describe('the bundled lightbox', () => {
       'enhanceLightbox',
       'enhanceMermaid',
     ]);
+  });
+
+  it('exports zoom on its own, so a page with zoom: false loads neither its code nor its styles', async () => {
+    const module = await import(/* @vite-ignore */ join(DIST, 'lightbox-zoom.js'));
+    expect(Object.keys(module)).toEqual(['zoom']);
+    expect(read('styles.css')).toContain('.mermaid-lightbox-zoom {');
+    expect(read('styles-no-zoom.css')).toContain('.mermaid-lightbox-panel {');
+    expect(read('styles-no-zoom.css')).not.toContain('.mermaid-lightbox-zoom');
+    expect(read('lightbox/index.js')).not.toContain('mermaid-lightbox-zoom');
   });
 });

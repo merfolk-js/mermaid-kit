@@ -14,6 +14,9 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 function rulesOf(css: string): { selector: string; sets: string[] }[] {
   const found: { selector: string; sets: string[] }[] = [];
   postcss.parse(css).walkRules((rule) => {
+    // Not a step of an animation, such as `35%`.
+    if (rule.parent?.type === 'atrule' && 'name' in rule.parent && rule.parent.name === 'keyframes')
+      return;
     const sets = rule.nodes.filter((node) => node.type === 'decl').map(String);
     for (const selector of rule.selectors) {
       found.push({ selector: selector.replace(/\s+/g, ' '), sets });
