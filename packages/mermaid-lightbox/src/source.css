@@ -24,6 +24,8 @@
 .mermaid-lightbox-source-toggle {
   --mermaid-lightbox-icon-box: var(--mermaid-lightbox-icon-size, 1.125rem);
   position: absolute;
+  /* Zoomed content scrolls under it. */
+  z-index: 1;
   top: 0.5rem;
   inset-inline-end: 3.5rem;
   display: inline-flex;

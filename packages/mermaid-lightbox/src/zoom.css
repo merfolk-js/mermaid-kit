@@ -19,11 +19,9 @@
   overflow: clip;
 }
 
-/* The content scrolls under these, to the panel's edges. */
+/* The content scrolls under it, to the panel's edges. */
 .mermaid-lightbox-zoomable .mermaid-lightbox-close {
   position: relative;
-}
-.mermaid-lightbox-zoomable :is(.mermaid-lightbox-close, .mermaid-lightbox-source-toggle) {
   z-index: 1;
 }
 
