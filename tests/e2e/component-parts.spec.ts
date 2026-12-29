@@ -28,3 +28,21 @@ test('sourceView={false}: no source button appears', async ({ page }) => {
     await expect(page.locator(`#${id} .mermaid-source-toggle`)).toHaveCount(0);
   }
 });
+
+test('the source on the page and in the dialog can each be off without the other', async ({
+  page,
+}) => {
+  const inDialog = page.getByRole('dialog').getByRole('button', { name: 'Show source' });
+  for (const [id, onPage, enlarged] of [
+    ['no-caption', 1, 1],
+    ['no-source-view', 0, 1],
+    ['no-source-panel', 1, 0],
+  ] as const) {
+    await expect(page.locator(`#${id} .mermaid-source-toggle`)).toHaveCount(onPage);
+    await page.locator(`#${id} .mermaid-enlarge`).click();
+    await expect(page.getByRole('dialog')).toBeVisible();
+    await expect(inDialog).toHaveCount(enlarged);
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('dialog')).toBeHidden();
+  }
+});

@@ -107,6 +107,13 @@ describe.each(FIXTURES)('<MermaidDiagram> on $name', (fixture) => {
       expect(caption('no-source-view')?.matches('p.mermaid-caption')).toBe(true);
     });
 
+    it('sourcePanel={false}: only the mark the runtime reads', () => {
+      const pre = figure('no-source-panel').querySelector<HTMLElement>('pre.mermaid')!;
+      expect(pre.dataset.sourcePanel).toBe('off');
+      expect(figure('no-source-panel').querySelector('.mermaid-source')).not.toBeNull();
+      expect(figure('no-source-view').querySelector('[data-source-panel]')).toBeNull();
+    });
+
     it('lightbox={false}: no Enlarge button and no source view, which only the lightbox shows', () => {
       expect(figure('no-lightbox').querySelector('.mermaid-enlarge')).toBeNull();
       expect(

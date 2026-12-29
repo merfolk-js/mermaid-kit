@@ -18,20 +18,14 @@ const SOURCE_VIEW_CSS =
  * runtime's config, and the CSS, which is the kit's stylesheet and the palette, as two virtual
  * modules.
  */
-export function assetsModule({ clientConfig, paletteCss }: KitAssets): Plugin {
-  const stylesheet = readFileSync(
-    fileURLToPath(
-      !clientConfig.lightbox
-        ? import.meta.resolve('@merfolk-js/mermaid-kit/styles-no-lightbox.css')
-        : clientConfig.zoom === false
-          ? import.meta.resolve('@merfolk-js/mermaid-kit/styles-no-zoom.css')
-          : import.meta.resolve('@merfolk-js/mermaid-kit/styles.css'),
-    ),
+export function assetsModule({ clientConfig, paletteCss, stylesheet }: KitAssets): Plugin {
+  const css = readFileSync(
+    fileURLToPath(import.meta.resolve(`@merfolk-js/mermaid-kit/${stylesheet}`)),
     'utf8',
   );
   const modules: Record<string, string> = {
     'virtual:vitepress-mermaid-kit': `export const clientConfig = ${JSON.stringify(clientConfig)};`,
-    'virtual:vitepress-mermaid-kit/styles.css': `${stylesheet}\n${paletteCss}\n${clientConfig.lightbox ? `${SOURCE_VIEW_CSS}\n` : ''}`,
+    'virtual:vitepress-mermaid-kit/styles.css': `${css}\n${paletteCss}\n${clientConfig.lightbox ? `${SOURCE_VIEW_CSS}\n` : ''}`,
   };
   return {
     name: 'vitepress-mermaid-kit',

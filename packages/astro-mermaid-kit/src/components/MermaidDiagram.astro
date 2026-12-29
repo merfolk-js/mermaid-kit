@@ -35,8 +35,16 @@ interface Props {
   width?: number | string;
   /** The side the figure and its caption sit on. Default: centred. */
   align?: 'left' | 'center' | 'right';
-  /** `false` leaves out this diagram's source view. It cannot add one the site turned off. */
+  /**
+   * `false` leaves out this diagram's source view, the source on the page. It cannot add one the site
+   * turned off. The enlarged view can still show the source: see `sourcePanel`.
+   */
   sourceView?: boolean;
+  /**
+   * `false` leaves the source out of this diagram's enlarged view. It cannot add it on a site that
+   * turned it off.
+   */
+  sourcePanel?: boolean;
   /**
    * `false` leaves out this diagram's Enlarge button, and with it the source view, which only the
    * lightbox's button shows. It cannot add one the site turned off.
@@ -44,7 +52,15 @@ interface Props {
   lightbox?: boolean;
 }
 
-const { code, caption = true, sourceView = true, lightbox = true, width, align } = Astro.props;
+const {
+  code,
+  caption = true,
+  sourceView = true,
+  sourcePanel = true,
+  lightbox = true,
+  width,
+  align,
+} = Astro.props;
 // The same attributes `buildFigure` puts on the figure and the caption.
 const layout = layoutAttributes({ width, align });
 const { options, shiki } = readState();
@@ -79,7 +95,13 @@ const usesShiki =
   !(options.sourceView === 'expressive-code' && ExpressiveCode);
 const shikiProps = usesShiki ? await codeThemeProps(shiki) : undefined;
 // The runtime's lightbox skips a diagram marked off, so it adds no button of its own.
-const diagramAttributes = options.lightbox && !showLightbox ? { 'data-lightbox': 'off' } : {};
+const diagramAttributes = {
+  ...(options.lightbox && !showLightbox ? { 'data-lightbox': 'off' } : {}),
+  // The runtime then leaves the source out of its enlarged view.
+  ...(options.sourcePanel && showLightbox && sourcePanel === false
+    ? { 'data-source-panel': 'off' }
+    : {}),
+};
 // The name the runtime gives the drawn diagram when its source has no `accTitle`: the type, after
 // the written caption when it shows.
 const name = diagramName(label, showWritten ? writtenText : '');

@@ -1,7 +1,7 @@
 import { MERMAID_FIGURE } from '../../packages/mermaid-kit/src/palettes/mermaid.js';
 import { collectErrors, expect, expectDiagramsRendered, rgb, setMode, test } from './helpers.js';
 
-// satteri-shiki built with `palette: 'mermaid'`, `fences: 'marked'` and `zoom: false` (`OWN_LOOK` in
+// satteri-shiki built with `palette: 'mermaid'`, `fences: 'marked'`, `zoom: false` and `sourcePanel: false` (`OWN_LOOK` in
 // tests/build-output/fixtures.ts). On /fence-flags/ only the fence with `diagram` is drawn: a
 // flowchart with a subgraph.
 
@@ -158,7 +158,7 @@ test("<MermaidDiagram> still draws, in Mermaid's theme", async ({ page }) => {
   await expect(node).toHaveCSS('fill', rgb(THEME.light.node));
 });
 
-test('with zoom off, the dialog has no zoom buttons and the page none of its styles', async ({
+test('with zoom and sourcePanel off, the dialog has no buttons for them and the page none of their styles', async ({
   page,
 }) => {
   await page.goto('/fence-flags/');
@@ -167,9 +167,11 @@ test('with zoom off, the dialog has no zoom buttons and the page none of its sty
   const dialog = page.getByRole('dialog');
   await expect(dialog.locator('svg').first()).toBeVisible();
   await expect(dialog.getByRole('group', { name: 'Zoom' })).toHaveCount(0);
+  await expect(dialog.getByRole('button', { name: 'Show source' })).toHaveCount(0);
   const css = await page.evaluate(() =>
     [...document.styleSheets].flatMap((sheet) => [...sheet.cssRules]).map((rule) => rule.cssText),
   );
   expect(css.join('\n')).toContain('.mermaid-lightbox-panel');
   expect(css.join('\n')).not.toContain('mermaid-lightbox-zoom');
+  expect(css.join('\n')).not.toContain('mermaid-lightbox-source-panel');
 });

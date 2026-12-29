@@ -21,10 +21,37 @@ export interface Lightbox {
 }
 
 /**
- * `tooltips`: whether the buttons show their names in the browser's tooltips. `withZoom`: whether
- * the dialog zooms. Without it, its code is not loaded.
+ * Tells the library each diagram's exact source. The panel in the dialog shows the highlighted copy
+ * on the page, but with the source view off there is none, and by the time the library loads, the
+ * drawing has replaced the text. `<MermaidDiagram sourcePanel={false}>` marks its diagram, which gets
+ * an empty source, and so no button in the dialog.
  */
-export function createLightbox(enabled: boolean, tooltips = true, withZoom = true): Lightbox {
+function nameSources(): void {
+  for (const diagram of document.querySelectorAll('.mermaid-figure > pre.mermaid')) {
+    const off = diagram.getAttribute('data-source-panel') === 'off';
+    diagram.setAttribute(
+      'data-mermaid-source-text',
+      off ? '' : (diagram.getAttribute('data-diagram') ?? ''),
+    );
+    // The library makes a source view of its own from that text. The kit's is the only one wanted.
+    if (!diagram.closest('[data-mermaid-source]')) {
+      const onPage = diagram.parentElement!.querySelector(':scope > .mermaid-source');
+      if (onPage) diagram.setAttribute('data-mermaid-source', 'on');
+    }
+  }
+}
+
+/**
+ * `tooltips`: whether the buttons show their names in the browser's tooltips. `withZoom`: whether
+ * the dialog zooms. `withSourcePanel`: whether it can show the diagram's source. The code of
+ * either is not loaded without it.
+ */
+export function createLightbox(
+  enabled: boolean,
+  tooltips = true,
+  withZoom = true,
+  withSourcePanel = true,
+): Lightbox {
   let handle: LightboxHandle | undefined;
   // Astro's view transitions swap in a new <body>, which takes the dialog with it. A
   // new body is how a new page is told apart from the one already enhanced.
@@ -42,11 +69,16 @@ export function createLightbox(enabled: boolean, tooltips = true, withZoom = tru
   }
 
   async function enhanceOnce() {
+    // Every time: diagrams can be added to a page that is enhanced already.
+    if (withSourcePanel) nameSources();
     if (enhancedBody === document.body) return;
     // One at a time and with the names in the pattern: through Promise.all, a bundler keeps every
     // export of the library, and pages download more.
     const { enhanceMermaid } = await import('../lightbox.js');
     const zoomed = withZoom ? (await import('../lightbox-zoom.js')).zoom({ tooltips }) : undefined;
+    const panel = withSourcePanel
+      ? (await import('../lightbox-source.js')).sourcePanel({ tooltips })
+      : undefined;
     if (enhancedBody === document.body) return;
     handle?.destroy();
     // `<MermaidDiagram lightbox={false}>` marks its diagram, which gets no Enlarge button.
@@ -54,6 +86,8 @@ export function createLightbox(enabled: boolean, tooltips = true, withZoom = tru
       selector: "pre.mermaid:not([data-lightbox='off'])",
       tooltips,
       ...(zoomed ? { zoom: zoomed } : {}),
+      // `source: false`: a source button on the page only where `nameSources` marked the diagram.
+      ...(panel ? { sourcePanel: panel, source: false } : {}),
     });
     enhancedBody = document.body;
   }

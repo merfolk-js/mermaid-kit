@@ -8,5 +8,5 @@ export type { LightboxPanel, LightboxShown, LightboxZoom } from './lightbox';
 export type { LightboxIcons } from './name';
 export { cloneForLightbox, copyWithUniqueIds } from './clone';
 export { diagramLabel } from './labels';
-export { MAX_SCALE, MIN_SCALE, lightboxScale, naturalSize } from './scale';
+export { MAX_SCALE, MIN_SCALE, OPEN_SCALE, lightboxScale, naturalSize } from './scale';
 export type { ScaleLimits, Size } from './scale';

@@ -276,6 +276,16 @@ describe('injecting the runtime and the stylesheet', () => {
     expect(script).not.toContain('/styles.css');
   });
 
+  it.each([
+    [{ sourcePanel: false }, 'styles-no-source-panel.css'],
+    [{ sourcePanel: false, zoom: false }, 'styles-no-zoom-no-source-panel.css'],
+  ])('injects the stylesheet without the rules %j turns off', async (options, file) => {
+    const { injectScript } = await setup(options);
+    const script = String(injectScript.mock.calls.find(([stage]) => stage === 'page-ssr')![1]);
+    expect(script).toContain(`import '@merfolk-js/astro-mermaid-kit/${file}';`);
+    expect(script).not.toContain('/styles.css');
+  });
+
   it("injects the stylesheet without zoom's rules with zoom: false", async () => {
     const { injectScript } = await setup({ zoom: false });
     const script = String(injectScript.mock.calls.find(([stage]) => stage === 'page-ssr')![1]);

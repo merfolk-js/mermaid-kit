@@ -42,15 +42,29 @@ async function pointIn(page: Page, fx: number, fy: number): Promise<Point> {
   return { x: Math.round(view.x + view.width * fx), y: Math.round(view.y + view.height * fy) };
 }
 
-/** The height that the scrolling element keeps clear of content, under the buttons. */
-const underButtons = (page: Page) =>
-  inner(page).evaluate((el) => parseFloat(getComputedStyle(el).paddingBottom));
+/** The scrolling element's box inside its padding, which is clear of the buttons. */
+const clearBox = (page: Page) =>
+  inner(page).evaluate((el) => {
+    const box = el.getBoundingClientRect();
+    const style = getComputedStyle(el);
+    const [top, right, bottom, left] = [
+      style.paddingTop,
+      style.paddingRight,
+      style.paddingBottom,
+      style.paddingLeft,
+    ].map(parseFloat) as [number, number, number, number];
+    return {
+      x: box.x + left,
+      y: box.y + top,
+      width: box.width - left - right,
+      height: box.height - top - bottom,
+    };
+  });
 
-/** The client point at the middle of the scrolling element, above the buttons. */
+/** The client point at the middle of the space that is clear of the buttons. */
 async function middle(page: Page) {
-  const view = await box(page, '.mermaid-lightbox-inner');
-  const height = view.height - (await underButtons(page));
-  return { x: view.x + view.width / 2, y: view.y + height / 2 };
+  const { x, y, width, height } = await clearBox(page);
+  return { x: x + width / 2, y: y + height / 2 };
 }
 
 /** The point of the diagram at a client point, as fractions of its width and height. */
@@ -158,14 +172,12 @@ test.describe('zoom', () => {
     });
     await enhanceWithZoom(page);
     await page.locator('.mermaid-enlarge').click();
-    const view = await box(page, '.mermaid-lightbox-inner');
     // The view goes on under the buttons, where fitted content doesn't.
+    const view = await clearBox(page);
     const viewport = page.viewportSize()!;
     await page.setViewportSize({
       width: Math.ceil(viewport.width - view.width + natural.width),
-      height: Math.ceil(
-        viewport.height - view.height + natural.height + (await underButtons(page)),
-      ),
+      height: Math.ceil(viewport.height - view.height + natural.height),
     });
     await expectWidth(page, natural.width);
     await expect(button(page, 'Fit to view')).toHaveAttribute('aria-disabled', 'true');
@@ -225,9 +237,28 @@ test.describe('zoom', () => {
     await expectZoomInKeepsMiddle(page);
   });
 
-  test('keeps the focus on a button that dims, and the keys working', async ({ page }) => {
+  test('opens at a readable size, and fills the view with Fit', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.setViewportSize({ width: 1728, height: 965 });
     await openZoomed(page);
     const opening = await copyWidth(page);
+    const fit = button(page, 'Fit to view');
+    await expect(fit).not.toHaveAttribute('aria-disabled');
+    await fit.click();
+    await expect(fit).toHaveAttribute('aria-disabled', 'true');
+    expect(await copyWidth(page)).toBeGreaterThan(opening * 1.1);
+    // A double-click goes back to the size it opened at, not to fit.
+    const { x, y } = await middle(page);
+    await page.mouse.dblclick(x, y);
+    await expectWidth(page, opening);
+    await page.mouse.dblclick(x, y);
+    await expectWidth(page, opening * 2);
+    await page.mouse.dblclick(x, y);
+    await expectWidth(page, opening);
+  });
+
+  test('keeps the focus on a button that dims, and the keys working', async ({ page }) => {
+    const { width: opening } = await openFilling(page);
     const fit = button(page, 'Fit to view');
     await fit.focus();
     await page.keyboard.press('+');
@@ -285,7 +316,8 @@ test.describe('zoom', () => {
     const view = await box(page, '.mermaid-lightbox-inner');
     expect(await copyWidth(page)).toBeGreaterThan(view.width);
     await button(page, 'Fit to view').click();
-    await expectWidth(page, view.width);
+    // The view reaches the edges of the screen, and the diagram keeps 1rem from them.
+    await expectWidth(page, view.width - 32);
     await expect(button(page, 'Zoom out')).toHaveAttribute('aria-disabled', 'true');
   });
 
@@ -529,11 +561,12 @@ test.describe('zoom', () => {
     await openPannable(page);
     const before = await scrolled(page);
     const view = await box(page, '.mermaid-lightbox-inner');
-    // Too short to be a drag, so nothing has captured the pointer.
-    const x = Math.round(view.x + view.width / 2);
-    await page.mouse.move(x, Math.ceil(view.y) + 1);
+    // Over the buttons, and too short to be a drag, so nothing has captured the pointer.
+    const pill = await box(page, '.mermaid-lightbox-zoom');
+    const x = Math.round(pill.x + pill.width / 2);
+    await page.mouse.move(x, Math.floor(pill.y) - 2);
     await page.mouse.down();
-    await page.mouse.move(x, Math.floor(view.y) - 2);
+    await page.mouse.move(x, Math.ceil(pill.y) + 1);
     await page.mouse.up();
     await page.mouse.move(x, Math.round(view.y + view.height / 2));
     await page.mouse.move(x + 30, Math.round(view.y + view.height / 2) + 30);
@@ -845,6 +878,57 @@ test.describe('zoom', () => {
     await expect(inner(page)).toHaveAttribute('data-more', 'left');
     await button(page, 'Fit to view').click();
     await expect(inner(page)).not.toHaveAttribute('data-more');
+  });
+
+  for (const viewport of [
+    { width: 390, height: 844 },
+    { width: 1280, height: 720 },
+  ]) {
+    test(`a diagram scrolls to the panel's edges, and clear of the buttons at its ends: ${viewport.width}px`, async ({
+      page,
+    }) => {
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      await page.setViewportSize(viewport);
+      await openZoomed(page, GRID);
+      while ((await button(page, 'Zoom in').getAttribute('aria-disabled')) !== 'true') {
+        await button(page, 'Zoom in').click();
+      }
+      const panel = await box(page, '.mermaid-lightbox-panel');
+      expect(await box(page, '.mermaid-lightbox-inner')).toEqual(panel);
+
+      // Its ends keep 1rem from the sides, and from the buttons what they had of a row of their own.
+      const close = dialog(page).getByRole('button', { name: 'Close enlarged diagram' });
+      const closeBox = (await close.boundingBox())!;
+      await inner(page).evaluate((el) => el.scrollTo(0, 0));
+      const start = await copyBox(page);
+      // Within a pixel, as the browser rounds how far it scrolls.
+      expect(Math.abs(start.x - (panel.x + 16))).toBeLessThanOrEqual(1);
+      expect(Math.abs(start.y - (closeBox.y + closeBox.height + 4))).toBeLessThanOrEqual(1);
+      await inner(page).evaluate((el) => el.scrollTo(el.scrollWidth, el.scrollHeight));
+      const end = await copyBox(page);
+      expect(Math.abs(end.x + end.width - (panel.x + panel.width - 16))).toBeLessThanOrEqual(1);
+      expect(end.y + end.height).toBeLessThanOrEqual(await buttonsTop(page));
+
+      // In between it goes on under the close button, which still takes the click.
+      await inner(page).evaluate((el) => el.scrollTo(200, 100));
+      expect((await copyBox(page)).y).toBeLessThan(closeBox.y);
+      await close.click();
+      await expect(dialog(page)).toBeHidden();
+    });
+  }
+
+  test('the fit button leaves nothing to scroll to on a phone', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.setViewportSize({ width: 390, height: 844 });
+    await openZoomed(page, WIDE_FLOWCHART);
+    await button(page, 'Fit to view').click();
+    await expectWidth(page, 390 - 2 * 16);
+    expect(
+      await inner(page).evaluate((el) => [
+        el.scrollWidth - el.clientWidth,
+        el.scrollHeight - el.clientHeight,
+      ]),
+    ).toEqual([0, 0]);
   });
 
   test('fades the other edge on a page that reads right to left', async ({ page }) => {

@@ -1,5 +1,5 @@
-// Puts the lightbox library and its zoom add-on in dist/lightbox/, and points dist/lightbox.js,
-// dist/lightbox-zoom.js and their types there. The
+// Puts the lightbox library and its two add-ons, zoom and the source panel, in dist/lightbox/, and
+// points dist/lightbox.js, dist/lightbox-zoom.js, dist/lightbox-source.js and their types there. The
 // library is a package of this repository that is not on npm, so the kit cannot depend on it. Run
 // by `pnpm build`, after TypeScript has written dist/ and once the library itself is built.
 import { copyFileSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -12,6 +12,7 @@ const DIST = join(ROOT, 'dist');
 const OUT = join(DIST, 'lightbox');
 const LIBRARY = "'@merfolk-js/mermaid-lightbox'";
 const ZOOM = "'@merfolk-js/mermaid-lightbox/zoom'";
+const SOURCE = "'@merfolk-js/mermaid-lightbox/source'";
 
 const libraryDist = dirname(
   createRequire(join(ROOT, 'package.json')).resolve('@merfolk-js/mermaid-lightbox/style.css'),
@@ -56,9 +57,12 @@ rmSync(OUT, { recursive: true, force: true });
 mkdirSync(OUT, { recursive: true });
 copyFileSync(join(libraryDist, 'mermaid-lightbox.js'), join(OUT, 'index.js'));
 copyFileSync(join(libraryDist, 'zoom.js'), join(OUT, 'zoom.js'));
+copyFileSync(join(libraryDist, 'source.js'), join(OUT, 'source.js'));
 copyTypes('index');
 copyTypes('zoom');
+copyTypes('source');
 for (const extension of ['js', 'd.ts']) {
   pointAt(`lightbox.${extension}`, LIBRARY, './lightbox/index.js');
   pointAt(`lightbox-zoom.${extension}`, ZOOM, './lightbox/zoom.js');
+  pointAt(`lightbox-source.${extension}`, SOURCE, './lightbox/source.js');
 }

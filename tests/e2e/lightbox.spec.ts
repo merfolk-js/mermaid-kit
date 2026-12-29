@@ -46,6 +46,8 @@ test('Enlarge still opens the dialog after a mode change redraws the diagram', a
 
 test('the dialog has buttons that zoom the diagram in, out and back to fit', async ({ page }) => {
   const errors = collectErrors(page);
+  // Without the glide, so that a width is the one it ends at.
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.locator('.mermaid-enlarge').first().click();
 
   const dialog = page.getByRole('dialog');
@@ -56,9 +58,12 @@ test('the dialog has buttons that zoom the diagram in, out and back to fit', asy
 
   const width = async () => (await dialog.locator('svg').first().boundingBox())!.width;
   const button = (name: string) => group.getByRole('button', { name });
-  // This diagram opens at fit, where the Fit button is dimmed.
+  // This diagram opens smaller than fit. At fit the button is dimmed.
+  const opening = await width();
+  await button('Fit to view').click();
   await expect(button('Fit to view')).toHaveAttribute('aria-disabled', 'true');
   const fit = await width();
+  expect(fit).toBeGreaterThan(opening * 1.1);
   await button('Zoom in').click();
   await expect.poll(width).toBeGreaterThan(fit * 1.2);
   await button('Zoom out').click();
@@ -68,4 +73,27 @@ test('the dialog has buttons that zoom the diagram in, out and back to fit', asy
   await button('Fit to view').click();
   await expect.poll(async () => Math.abs((await width()) - fit)).toBeLessThan(1);
   expect(errors).toEqual([]);
+});
+
+test('the dialog shows the source, line breaks included, and hides it', async ({ page }) => {
+  await page.goto('/flowchart/');
+  await expectDiagramsRendered(page);
+  await page.locator('.mermaid-enlarge').first().click();
+  const dialog = page.getByRole('dialog');
+  const panel = dialog.getByRole('region', { name: 'Mermaid source' });
+  await expect(panel).toBeHidden();
+
+  await dialog.getByRole('button', { name: 'Show source' }).click();
+  await expect(panel).toBeVisible();
+  // From the stylesheet: without the panel's rules it is a plain block.
+  await expect(panel).toHaveCSS('position', 'absolute');
+  // The highlighted code from the page, without the copy button some highlighters put beside it.
+  await expect(panel.getByRole('button')).toHaveCount(0);
+  // Not `toHaveText`, which ignores line breaks. As it is seen: Expressive Code has a `<div>` a line.
+  const source = await page.locator('pre.mermaid').first().getAttribute('data-diagram');
+  expect(source).toContain('\n');
+  expect((await panel.locator('pre').innerText()).trim()).toBe(source!.trim());
+
+  await dialog.getByRole('button', { name: 'Hide source' }).click();
+  await expect(panel).toBeHidden();
 });

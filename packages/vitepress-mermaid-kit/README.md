@@ -11,7 +11,7 @@ It does not need `astro`.
 
 Documentation: <https://merfolk-astro.jasonworden.com/vitepress/>.
 
-> **Status:** 0.2.0. The package stays on 0.x while its options settle, so a minor release may change them.
+> **Status:** 0.3.0. The package stays on 0.x while its options settle, so a minor release may change them.
 
 ## Install
 
@@ -85,6 +85,7 @@ caption. Everywhere else on the page it works as usual.
 | `lightbox`      | `boolean`                                                                | `true`        |
 | `tooltips`      | `boolean`                                                                | `true`        |
 | `zoom`          | `boolean`                                                                | `true`        |
+| `sourcePanel`   | `boolean`                                                                | `true`        |
 | `sourceView`    | `'highlight' \| 'plain' \| false`                                        | `'highlight'` |
 | `figureClass`   | `string`                                                                 | none          |
 | `langs`         | `string[]`                                                               | `['mermaid']` |
