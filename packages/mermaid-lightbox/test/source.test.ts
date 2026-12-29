@@ -58,8 +58,7 @@ describe('sourcePanel: the button and panel', () => {
     expect($('.mermaid-lightbox-panel').innerHTML).toBe(
       `<button class="mermaid-lightbox-source-toggle" type="button" aria-controls="${id}" aria-expanded="false" aria-label="Show source" title="Show source" hidden=""></button>` +
         '<button type="button" class="mermaid-lightbox-close" aria-label="Close enlarged diagram" title="Close enlarged diagram" autofocus=""></button>' +
-        `<section class="mermaid-lightbox-source-panel" id="${id}" aria-labelledby="${id}-label" hidden="">` +
-        `<div class="mermaid-lightbox-source-header"><span id="${id}-label">Mermaid source</span></div>` +
+        `<section class="mermaid-lightbox-source-panel" id="${id}" aria-label="Mermaid source" hidden="">` +
         '<div class="mermaid-lightbox-source-body" tabindex="0"><pre><code></code></pre></div></section>' +
         '<div class="mermaid-lightbox-inner"></div>',
     );
@@ -337,9 +336,7 @@ describe('sourcePanel: options', () => {
     setup(undefined, { text: { show: 'Voir la source', label: 'Source Mermaid' } });
     open();
     expect(toggle().getAttribute('aria-label')).toBe('Voir la source');
-    const label = document.getElementById(section().getAttribute('aria-labelledby')!)!;
-    expect(section().contains(label)).toBe(true);
-    expect(label.textContent).toBe('Source Mermaid');
+    expect(section().getAttribute('aria-label')).toBe('Source Mermaid');
     toggle().click();
     expect(toggle().getAttribute('aria-label')).toBe('Hide source');
   });

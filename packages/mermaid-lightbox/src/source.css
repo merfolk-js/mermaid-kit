@@ -9,11 +9,10 @@
  *
  * The source's box has its own, each with a default from the dialog's:
  *
- *   --mermaid-lightbox-source-bg            --mermaid-lightbox-source-header-bg
- *   --mermaid-lightbox-source-text          --mermaid-lightbox-source-header-text
- *   --mermaid-lightbox-source-border        --mermaid-lightbox-source-font
- *   --mermaid-lightbox-source-border-width  --mermaid-lightbox-source-padding
- *   --mermaid-lightbox-source-radius        --mermaid-lightbox-source-width
+ *   --mermaid-lightbox-source-bg            --mermaid-lightbox-source-radius
+ *   --mermaid-lightbox-source-text          --mermaid-lightbox-source-font
+ *   --mermaid-lightbox-source-border        --mermaid-lightbox-source-padding
+ *   --mermaid-lightbox-source-border-width  --mermaid-lightbox-source-width
  */
 
 .mermaid-lightbox-panel {
@@ -26,7 +25,7 @@
   --mermaid-lightbox-icon-box: var(--mermaid-lightbox-icon-size, 1.125rem);
   position: absolute;
   top: 0.5rem;
-  inset-inline-end: 3.375rem;
+  inset-inline-end: 3.5rem;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -49,8 +48,13 @@
   font: inherit;
   cursor: pointer;
 }
-.mermaid-lightbox-source-toggle:hover,
+/* While the source shows, the button's colors change places, so that it looks pressed
+   and is plainly the one that hides it again. */
 .mermaid-lightbox-source-toggle[aria-expanded='true'] {
+  background: var(--mermaid-lightbox-control-text, var(--mermaid-lightbox-text, CanvasText));
+  color: var(--mermaid-lightbox-control-bg, var(--mermaid-lightbox-bg, Canvas));
+}
+.mermaid-lightbox-source-toggle:hover {
   background-image: linear-gradient(color-mix(in oklab, currentColor 18%, transparent) 0 0);
 }
 .mermaid-lightbox-source-toggle:focus-visible {
@@ -70,11 +74,12 @@
     center / contain no-repeat;
 }
 
-/* A sheet over the content, under the row of buttons. */
+/* A sheet over the content, under the row of buttons. The space around it is the buttons'
+   own, 0.5rem, so that its edge lines up with theirs. */
 .mermaid-lightbox-source-panel {
   position: absolute;
-  inset-block: 3.25rem 1rem;
-  inset-inline: 1rem;
+  inset-block: 3.5rem 0.5rem;
+  inset-inline: 0.5rem;
   display: flex;
   flex-direction: column;
   box-sizing: border-box;
@@ -86,7 +91,7 @@
       var(--mermaid-lightbox-border, color-mix(in oklab, currentColor 25%, transparent))
     );
   border-radius: var(--mermaid-lightbox-source-radius, 0.5rem);
-  /* Keeps the corners round over the header and the code. */
+  /* Keeps the corners round over the code. */
   overflow: hidden;
   background: var(
     --mermaid-lightbox-source-bg,
@@ -94,7 +99,6 @@
       var(--mermaid-lightbox-bg, Canvas)
   );
   color: var(--mermaid-lightbox-source-text, inherit);
-  font-size: 0.8125rem;
 }
 .mermaid-lightbox-source-toggle[hidden],
 .mermaid-lightbox-source-panel[hidden] {
@@ -121,23 +125,15 @@
   width: var(--mermaid-lightbox-source-room);
 }
 .mermaid-lightbox-source-beside .mermaid-lightbox-panel {
-  padding-inline-end: calc(var(--mermaid-lightbox-source-room) + 3rem);
+  padding-inline-end: calc(var(--mermaid-lightbox-source-room) + 2.5rem);
 }
 .mermaid-lightbox-source-beside .mermaid-lightbox-close {
-  margin-inline-end: calc(-2.5rem - var(--mermaid-lightbox-source-room));
+  margin-inline-end: calc(-2rem - var(--mermaid-lightbox-source-room));
 }
 .mermaid-lightbox-source-beside .mermaid-lightbox-zoom {
-  inset-inline-end: calc(var(--mermaid-lightbox-source-room) + 2rem);
+  inset-inline-end: calc(var(--mermaid-lightbox-source-room) + 1.5rem);
 }
 
-.mermaid-lightbox-source-header {
-  padding: 0.625rem 0.875rem;
-  border-bottom: inherit;
-  border-radius: 0;
-  background: var(--mermaid-lightbox-source-header-bg, none);
-  color: var(--mermaid-lightbox-source-header-text, inherit);
-  font-weight: 600;
-}
 /* Code reads left to right on every page. */
 .mermaid-lightbox-source-body {
   display: flex;
@@ -212,5 +208,11 @@
     /* eslint-disable-next-line css/use-baseline -- Limited availability; without it, the icon keeps a color the browser picks. */
     forced-color-adjust: none;
     background-color: ButtonText;
+  }
+  .mermaid-lightbox-source-toggle[aria-expanded='true'] {
+    background: ButtonText;
+  }
+  .mermaid-lightbox-source-toggle[aria-expanded='true']::before {
+    background-color: Canvas;
   }
 }

@@ -190,7 +190,7 @@ The source is the same text as the [source button](#source) on the page shows, f
 | ---------- | ------------------ | --------------------------------------------- |
 | `show`     | `'Show source'`    | The button's name while the source is hidden. |
 | `hide`     | `'Hide source'`    | The button's name while the source shows.     |
-| `label`    | `'Mermaid source'` | The panel's heading and accessible name.      |
+| `label`    | `'Mermaid source'` | The panel's accessible name.                  |
 
 ## How it works
 
@@ -406,20 +406,18 @@ The copy in the dialog keeps the colours Mermaid drew it with. If your theme tog
 
 `source.css` has more, for the box that [`sourcePanel()`](#source-in-the-enlarged-view) shows the source in:
 
-| Property                                 | Styles                                                                                      |
-| ---------------------------------------- | ------------------------------------------------------------------------------------------- |
-| `--mermaid-lightbox-source-bg`           | Background, a 5% tint of the dialog's by default                                            |
-| `--mermaid-lightbox-source-text`         | Text colour                                                                                 |
-| `--mermaid-lightbox-source-border`       | Colour of the border and the line under the heading, `--mermaid-lightbox-border` by default |
-| `--mermaid-lightbox-source-border-width` | Width of both, `1px` by default                                                             |
-| `--mermaid-lightbox-source-radius`       | Corner radius, `0.5rem` by default                                                          |
-| `--mermaid-lightbox-source-header-bg`    | Background of the heading                                                                   |
-| `--mermaid-lightbox-source-header-text`  | Text colour of the heading                                                                  |
-| `--mermaid-lightbox-source-font`         | Font of the code, as a `font` shorthand: `0.8125rem/1.6 ui-monospace, monospace`            |
-| `--mermaid-lightbox-source-padding`      | Space around the code, `0.875rem` by default                                                |
-| `--mermaid-lightbox-source-width`        | Width beside the diagram, `22rem` by default                                                |
+| Property                                 | Styles                                                                           |
+| ---------------------------------------- | -------------------------------------------------------------------------------- |
+| `--mermaid-lightbox-source-bg`           | Background, a 5% tint of the dialog's by default                                 |
+| `--mermaid-lightbox-source-text`         | Text colour                                                                      |
+| `--mermaid-lightbox-source-border`       | Colour of the border, `--mermaid-lightbox-border` by default                     |
+| `--mermaid-lightbox-source-border-width` | Width of the border, `1px` by default                                            |
+| `--mermaid-lightbox-source-radius`       | Corner radius, `0.5rem` by default                                               |
+| `--mermaid-lightbox-source-font`         | Font of the code, as a `font` shorthand: `0.8125rem/1.6 ui-monospace, monospace` |
+| `--mermaid-lightbox-source-padding`      | Space around the code, `0.875rem` by default                                     |
+| `--mermaid-lightbox-source-width`        | Width beside the diagram, `22rem` by default                                     |
 
-Highlighted code keeps the background its highlighter gives it, which its colours are chosen for, and that fills the box under the heading. For anything else, the classes are `.mermaid-lightbox-source-panel` for the box, and `.mermaid-lightbox-source-header` and `.mermaid-lightbox-source-body` in it. `display: none` on the header takes the heading away.
+Highlighted code keeps the background its highlighter gives it, which its colours are chosen for, and that fills the box. For anything else, the classes are `.mermaid-lightbox-source-panel` for the box and `.mermaid-lightbox-source-body` in it. The button is `.mermaid-lightbox-source-toggle`, with `aria-expanded="true"` while the source shows, when its two colours change places.
 
 ### Your own icons
 

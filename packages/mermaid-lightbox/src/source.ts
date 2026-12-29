@@ -6,7 +6,7 @@ export interface SourcePanelText {
   show: string;
   /** Name of the button while the source shows. */
   hide: string;
-  /** Heading of the panel, which also names it. */
+  /** Name of the source's box, for assistive technology. */
   label: string;
 }
 
@@ -111,16 +111,11 @@ export function sourcePanel(options: SourcePanelOptions = {}): LightboxPanel {
     const section = create('section', PANEL_CLASS);
     section.id = `${PANEL_CLASS}-${++count}`;
     toggle.setAttribute('aria-controls', section.id);
-    const header = create('div', 'mermaid-lightbox-source-header');
-    const label = create('span', '');
-    label.id = `${section.id}-label`;
-    label.textContent = text.label;
-    section.setAttribute('aria-labelledby', label.id);
-    header.append(label);
+    section.setAttribute('aria-label', text.label);
     const body = create('div', 'mermaid-lightbox-source-body');
     // So that the keyboard can scroll it.
     body.tabIndex = 0;
-    section.append(header, body);
+    section.append(body);
 
     let shown: LightboxShown | undefined;
     /** The limits the content came with. */

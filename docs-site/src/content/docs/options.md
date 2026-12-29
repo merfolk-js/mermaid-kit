@@ -297,8 +297,6 @@ one theme:
   --mermaid-lightbox-source-border: #d1d9e0;
   --mermaid-lightbox-source-border-width: 1px;
   --mermaid-lightbox-source-radius: 0.5rem;
-  --mermaid-lightbox-source-header-bg: #eaeef2;
-  --mermaid-lightbox-source-header-text: #59636e;
   --mermaid-lightbox-source-font: 0.875rem/1.6 ui-monospace, monospace;
   --mermaid-lightbox-source-padding: 1rem;
   --mermaid-lightbox-source-width: 24rem;
@@ -306,7 +304,7 @@ one theme:
 ```
 
 Highlighted code keeps the background its highlighter gives it. For anything the properties don't cover, style
-`.mermaid-lightbox-source-panel`, `.mermaid-lightbox-source-header` and `.mermaid-lightbox-source-body`.
+`.mermaid-lightbox-source-panel` and `.mermaid-lightbox-source-body`.
 
 ## `sourceView`
 

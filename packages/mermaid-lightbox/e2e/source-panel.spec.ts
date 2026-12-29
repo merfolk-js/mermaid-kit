@@ -97,11 +97,24 @@ test('focus starts on the close button, and the button is beside it', async ({ p
   const [button, close] = [await box(page, TOGGLE), await box(page, CLOSE)];
   expect(button.top).toBe(close.top);
   expect([button.width, button.height]).toEqual([close.width, close.height]);
-  expect(close.left - button.right).toBeCloseTo(6, 0);
+  expect(close.left - button.right).toBeCloseTo(8, 0);
   await expect(toggle(page)).toHaveCSS(
     'background-color',
     await page.locator(CLOSE).evaluate((el) => getComputedStyle(el).backgroundColor),
   );
+});
+
+test("the button's colors change places while the source shows", async ({ page }) => {
+  await openEnlarged(page);
+  const color = await page
+    .locator('.mermaid-lightbox-panel')
+    .evaluate((el) => getComputedStyle(el).color);
+  await expect(toggle(page)).not.toHaveCSS('background-color', color);
+  await toggle(page).click();
+  await expect(toggle(page)).toHaveCSS('background-color', color);
+  await expect(toggle(page)).not.toHaveCSS('color', color);
+  await toggle(page).click();
+  await expect(toggle(page)).not.toHaveCSS('background-color', color);
 });
 
 for (const zoom of [false, true]) {
@@ -118,12 +131,12 @@ for (const zoom of [false, true]) {
     expect(content.width).toBeLessThan(before.width);
     expect(source.width).toBe(352);
     const outer = await box(page, '.mermaid-lightbox-panel');
-    expect(outer.right - source.right).toBeCloseTo(16, 0);
-    expect(outer.bottom - source.bottom).toBeCloseTo(16, 0);
-    // Under the buttons, which stay in the corner.
+    // Under the buttons, which stay in the corner, with the same space around all of them.
     const after = await box(page, CLOSE);
     expect(outer.right - after.right).toBeCloseTo(8, 0);
-    expect(source.top).toBeGreaterThanOrEqual(after.bottom);
+    expect(outer.right - source.right).toBeCloseTo(8, 0);
+    expect(outer.bottom - source.bottom).toBeCloseTo(8, 0);
+    expect(source.top - after.bottom).toBeCloseTo(8, 0);
     if (zoom) expect(after).toEqual(close);
   });
 }
@@ -285,8 +298,6 @@ test("the page's custom properties style the box", async ({ page }) => {
       --mermaid-lightbox-source-border: rgb(3, 3, 3);
       --mermaid-lightbox-source-border-width: 3px;
       --mermaid-lightbox-source-radius: 4px;
-      --mermaid-lightbox-source-header-bg: rgb(5, 5, 5);
-      --mermaid-lightbox-source-header-text: rgb(6, 6, 6);
       --mermaid-lightbox-source-font: 20px/2 serif;
       --mermaid-lightbox-source-padding: 7px;
       --mermaid-lightbox-source-width: 400px;
@@ -303,9 +314,6 @@ test("the page's custom properties style the box", async ({ page }) => {
     width: '400px',
   };
   for (const [name, value] of Object.entries(css)) await expect(panel(page)).toHaveCSS(name, value);
-  const header = page.locator('.mermaid-lightbox-source-header');
-  await expect(header).toHaveCSS('background-color', 'rgb(5, 5, 5)');
-  await expect(header).toHaveCSS('color', 'rgb(6, 6, 6)');
   await expect(code(page)).toHaveCSS('color', 'rgb(2, 2, 2)');
   await expect(code(page)).toHaveCSS('font-size', '20px');
   await expect(code(page)).toHaveCSS('padding-top', '7px');
@@ -433,7 +441,7 @@ test('a page that reads right to left mirrors it', async ({ page }) => {
   await page.evaluate(() => (document.documentElement.dir = 'rtl'));
   await openEnlarged(page, { zoom: true });
   const [button, close] = [await box(page, TOGGLE), await box(page, CLOSE)];
-  expect(button.left - close.right).toBeCloseTo(6, 0);
+  expect(button.left - close.right).toBeCloseTo(8, 0);
   await toggle(page).click();
   const [content, source] = [await copyBox(page), await box(page, PANEL)];
   expect(source.right).toBeLessThanOrEqual(content.left);
