@@ -18,20 +18,26 @@ function hint() {
   return message;
 }
 
-/** `mermaid.run(options)`, with a reload hint in place of the error graphic of a failed load. */
+/**
+ * `mermaid.run(options)`, with a reload hint in place of the error graphic of a failed load.
+ *
+ * @param {import('mermaid').Mermaid} mermaid
+ * @param {import('mermaid').RunOptions} options
+ */
 export async function runMermaid(mermaid, options) {
   try {
     await mermaid.run(options);
   } catch (error) {
     // Anything else is a real error in a diagram, which Mermaid's own graphic describes.
-    if (!LOAD_FAILURE.test(error?.message ?? '')) throw error;
-    const nodes = options.nodes ?? document.querySelectorAll(options.querySelector);
-    for (const node of nodes) {
+    const { message = '' } = /** @type {{ message?: string }} */ (error ?? {});
+    if (!LOAD_FAILURE.test(message)) throw error;
+    const nodes = options.nodes ?? document.querySelectorAll(options.querySelector ?? '.mermaid');
+    for (const node of Array.from(nodes)) {
       const graphic = node.querySelector('svg[aria-roledescription="error"]');
       if (!graphic) continue;
       // Mermaid 11 and 12 leave the graphic inside the element they drew it in.
       let drawn = graphic;
-      while (drawn.parentElement !== node) drawn = drawn.parentElement;
+      while (drawn.parentElement && drawn.parentElement !== node) drawn = drawn.parentElement;
       drawn.replaceWith(hint());
     }
   }

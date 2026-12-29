@@ -1,0 +1,17 @@
+{
+  // Whole, not extending the repository's: scripts/packed-copy.mjs copies the fixture out of it.
+  "compilerOptions": {
+    "target": "ES2023",
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "types": ["node"],
+    "strict": true,
+    "exactOptionalPropertyTypes": true,
+    "skipLibCheck": true,
+    "noEmit": true,
+    // This site's VitePress for the package too, which is linked here and has VitePress 1 of its own.
+    "paths": { "vitepress": ["./node_modules/vitepress"] }
+  },
+  "include": [".vitepress/*.ts", ".vitepress/theme"]
+}

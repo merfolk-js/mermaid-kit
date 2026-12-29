@@ -7,7 +7,12 @@ import { kit } from './kit.js';
 
 const content = join(import.meta.dirname, 'content');
 
-/** Builds the site in the folder `root`. `compile` turns a Markdown file's text into HTML. */
+/**
+ * Builds the site in the folder `root`. `compile` turns a Markdown file's text into HTML.
+ *
+ * @param {string} root
+ * @param {(markdown: string) => string | Promise<string>} compile
+ */
 export async function buildSite(root, compile) {
   const dist = join(root, 'dist');
 
@@ -26,12 +31,18 @@ export async function buildSite(root, compile) {
 
   for (const file of readdirSync(content)) {
     const route = file.replace(/\.md$/, '');
-    const html = compile(readFileSync(join(content, file), 'utf8'));
+    const html = await compile(readFileSync(join(content, file), 'utf8'));
     mkdirSync(join(dist, route), { recursive: true });
     writeFileSync(join(dist, route, 'index.html'), page(route, html));
   }
 }
 
+/**
+ * A page with the HTML `body`, linked to the bundle.
+ *
+ * @param {string} title
+ * @param {string} body
+ */
 function page(title, body) {
   return `<!doctype html>
 <html lang="en">

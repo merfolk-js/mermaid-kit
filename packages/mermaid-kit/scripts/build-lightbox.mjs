@@ -17,7 +17,13 @@ const libraryDist = dirname(
   createRequire(join(ROOT, 'package.json')).resolve('@merfolk-js/mermaid-lightbox/style.css'),
 );
 
-/** `file` in dist/, with its import of `library`, which it must have, pointed at `target`. */
+/**
+ * Rewrites `file` in dist/, with its import of `library`, which it must have, pointed at `target`.
+ *
+ * @param {string} file
+ * @param {string} library
+ * @param {string} target
+ */
 function pointAt(file, library, target) {
   const path = join(DIST, file);
   const code = readFileSync(path, 'utf8');
@@ -27,7 +33,12 @@ function pointAt(file, library, target) {
   writeFileSync(path, code.replaceAll(`from ${library}`, `from '${target}'`));
 }
 
-/** Copies a types file and those it names. The library's build leaves out the extensions. */
+/**
+ * Copies a types file and those it names. The library's build leaves out the extensions.
+ *
+ * @param {string} name
+ * @param {Set<string>} [done] The files copied already.
+ */
 function copyTypes(name, done = new Set()) {
   if (done.has(name)) return;
   done.add(name);

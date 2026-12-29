@@ -1,0 +1,26 @@
+{
+  // What has no project of its own: the tests and configs at the root, every script, and the
+  // fixtures without Astro or VitePress. `pnpm typecheck` runs this one and all the others.
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "allowJs": true,
+    "checkJs": true,
+    "allowImportingTsExtensions": true
+  },
+  "include": [
+    "*.ts",
+    "*.mjs",
+    "scripts",
+    "tests",
+    "docs-site/*.mjs",
+    "packages/*/*.mjs",
+    "packages/*/scripts",
+    "packages/mermaid-lightbox/demo/*.js",
+    "packages/mermaid-lightbox/e2e/*.mjs",
+    "fixtures/eleventy/*",
+    "fixtures/plain-*/*",
+    "fixtures/shared/plain/*"
+  ],
+  "exclude": ["**/node_modules", "**/dist*"]
+}

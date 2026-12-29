@@ -42,7 +42,7 @@ jobs:
       # One step per check, each run even if an earlier one failed, so one run reports every failure.
       - name: Typecheck
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
-        run: pnpm --filter @merfolk-js/vitepress-mermaid-kit typecheck
+        run: pnpm --filter "./packages/vitepress*" --filter "./fixtures/vitepress*" typecheck
 
       - name: Unit tests
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}

@@ -10,9 +10,41 @@ import test from 'node:test';
 import { parse } from 'yaml';
 
 const root = new URL('../', import.meta.url);
+/**
+ * A step of a job in release.yml, as far as the tests read it.
+ *
+ * @typedef {{ name?: string, uses?: string, run?: string }} Step
+ */
+/**
+ * A job in release.yml, as far as the tests read it.
+ *
+ * @typedef {object} Job
+ * @property {string | string[]} [needs]
+ * @property {string | boolean} [if]
+ * @property {Record<string, string>} [env]
+ * @property {Record<string, string>} [permissions]
+ * @property {string} [environment]
+ * @property {number} timeout-minutes
+ * @property {Step[]} steps
+ */
+/**
+ * A package's package.json, as far as the tests read it, and its folder.
+ *
+ * @typedef {object} Manifest
+ * @property {string} dir
+ * @property {string} name
+ * @property {boolean} [private]
+ * @property {Record<string, string>} [dependencies]
+ * @property {Record<string, string>} [optionalDependencies]
+ * @property {Record<string, string>} [peerDependencies]
+ */
+
+/** @param {string} path */
 const read = (path) => readFileSync(new URL(path, root), 'utf8');
+/** @type {{ concurrency: unknown, jobs: Record<string, Job> }} */
 const { concurrency, jobs } = parse(read('.github/workflows/release.yml'), { merge: true });
 
+/** @type {Manifest[]} */
 const manifests = readdirSync(new URL('packages/', root), { withFileTypes: true })
   .filter((entry) => entry.isDirectory())
   .map((entry) => ({
@@ -23,18 +55,27 @@ const manifests = readdirSync(new URL('packages/', root), { withFileTypes: true 
 const packages = manifests
   .filter((manifest) => !manifest.private)
   .map((manifest) => {
-    const build = Object.keys(jobs).find((id) => jobs[id].env?.PACKAGE_DIR === manifest.dir);
+    const build = Object.keys(jobs).find((id) => jobs[id]?.env?.PACKAGE_DIR === manifest.dir);
     assert.ok(build, `release.yml has no build job for ${manifest.dir}`);
     return { ...manifest, suffix: build.replace(/^build/, '') };
   });
 const builds = packages.map(({ suffix }) => `build${suffix}`);
-const needsOf = (id) => [jobs[id].needs ?? []].flat();
+/** @param {string} id */
+const needsOf = (id) => [jobs[id]?.needs ?? []].flat();
 
-/** The packages of this repository that `manifest` installs. */
+/**
+ * The packages of this repository that `manifest` installs.
+ *
+ * @param {Manifest} manifest
+ */
 const ownDependencies = ({ dependencies, optionalDependencies, peerDependencies }) =>
   Object.keys({ ...dependencies, ...optionalDependencies, ...peerDependencies })
     .filter((name) => name.startsWith('@merfolk-js/'))
-    .map((name) => manifests.find((manifest) => manifest.name === name));
+    .map((name) => {
+      const own = manifests.find((manifest) => manifest.name === name);
+      assert.ok(own, `${name} is not in packages/`);
+      return own;
+    });
 
 // --- The jobs' order ---
 
@@ -50,7 +91,8 @@ test('a package is published after the wait for each package it depends on', () 
   for (const manifest of packages) {
     for (const dependency of ownDependencies(manifest)) {
       assert.ok(!dependency.private, `${manifest.name} depends on ${dependency.name}, private`);
-      const { suffix } = packages.find(({ name }) => name === dependency.name);
+      const suffix = packages.find(({ name }) => name === dependency.name)?.suffix;
+      assert.ok(suffix !== undefined, `${dependency.name} is not published`);
       const needs = needsOf(`publish${manifest.suffix}`);
       assert.ok(needs.includes(`wait${suffix}`), `publish${manifest.suffix} lacks wait${suffix}`);
     }
@@ -58,22 +100,25 @@ test('a package is published after the wait for each package it depends on', () 
 });
 
 test('a job that can publish runs nothing from the repository or its dependencies', () => {
-  const canPublish = Object.keys(jobs).filter((id) => jobs[id].permissions?.['id-token']);
-  assert.deepEqual(canPublish.sort(), packages.map(({ suffix }) => `publish${suffix}`).sort());
-  for (const id of canPublish) {
-    const actions = jobs[id].steps.flatMap(({ uses }) => (uses ? [uses.split('@')[0]] : []));
+  const canPublish = Object.entries(jobs).filter(([, job]) => job.permissions?.['id-token']);
+  assert.deepEqual(
+    canPublish.map(([id]) => id).sort(),
+    packages.map(({ suffix }) => `publish${suffix}`).sort(),
+  );
+  for (const [, job] of canPublish) {
+    const actions = job.steps.flatMap(({ uses }) => (uses ? [uses.split('@')[0]] : []));
     assert.deepEqual(actions, ['actions/setup-node', 'actions/download-artifact']);
-    for (const { run = '' } of jobs[id].steps)
+    for (const { run = '' } of job.steps)
       assert.doesNotMatch(run, /\b(pnpm|npx|npm (ci|i|install|run))\b/);
-    assert.equal(jobs[id].environment, 'npm');
+    assert.equal(job.environment, 'npm');
   }
 });
 
 test('a wait has no permissions and runs no action', () => {
   for (const { suffix } of packages) {
-    const { permissions, steps } = jobs[`wait${suffix}`] ?? {};
-    assert.deepEqual(permissions, {});
-    assert.ok(steps.every(({ uses }) => !uses));
+    const job = jobs[`wait${suffix}`];
+    assert.deepEqual(job?.permissions, {});
+    assert.ok(job.steps.every(({ uses }) => !uses));
   }
 });
 
@@ -93,18 +138,30 @@ test('a run that waits for another release is not cancelled by the next run', ()
  * Runs the workflow's `if` conditions as GitHub does, and returns each job's result. `publish` and
  * `release` list the packages (by suffix) whose build says so, `fail` the jobs that fail, and `cancel` the
  * ones that end as cancelled, as a job that reaches its time limit may.
+ *
+ * @typedef {object} Run
+ * @property {string[]} [publish]
+ * @property {string[]} [release]
+ * @property {string[]} [fail]
+ * @property {string[]} [cancel]
+ * @property {boolean} [enabled]
+ *
+ * @param {Run} run
  */
 function simulate({ publish = [], release = publish, fail = [], cancel = [], enabled = true }) {
+  /** @type {Record<string, string>} */
   const results = {};
+  /** @type {Record<string, { publish?: string, release?: string }>} */
   const outputs = {};
+  /** @type {(id: string) => string[]} */
   const ancestors = (id) => needsOf(id).flatMap((need) => [need, ...ancestors(need)]);
-  const runJob = (id) => {
+  const runJob = (/** @type {string} */ id) => {
     if (id in results) return;
     needsOf(id).forEach(runJob);
     const needs = Object.fromEntries(
       needsOf(id).map((need) => [need, { result: results[need], outputs: outputs[need] }]),
     );
-    const condition = String(jobs[id].if ?? '')
+    const condition = String(jobs[id]?.if ?? '')
       .trim()
       .replace(/^\$\{\{|\}\}$/g, '');
     // A condition without a status function also needs every job before it to have succeeded.
@@ -135,7 +192,7 @@ function simulate({ publish = [], release = publish, fail = [], cancel = [], ena
         github,
         { NPM_RELEASE_ENABLED: String(enabled) },
         () => false,
-        (list, item) => list.includes(item),
+        (/** @type {string[]} */ list, /** @type {string} */ item) => list.includes(item),
       ) &&
       (!implicit || ancestors(id).every((need) => results[need] === 'success'));
     if (!runs) results[id] = 'skipped';
@@ -152,13 +209,18 @@ function simulate({ publish = [], release = publish, fail = [], cancel = [], ena
   return results;
 }
 
-/** The jobs that ran, without the builds. */
+/**
+ * The jobs that ran, without the builds.
+ *
+ * @param {Run} options
+ */
 const ran = (options) => {
   const results = simulate(options);
   return Object.keys(results)
     .filter((id) => !builds.includes(id) && results[id] !== 'skipped')
     .sort();
 };
+/** @param {string[]} suffixes */
 const jobsOf = (...suffixes) =>
   suffixes
     .flatMap((suffix) => ['publish', 'tag', 'wait', 'release'].map((job) => `${job}${suffix}`))
@@ -237,10 +299,18 @@ for (const suffix of ALL) {
 
 // --- What the steps do with npm's answers ---
 
-/** Runs a step's script with `commands` (name to Bash) in place of the real ones. */
+/**
+ * Runs a step's script with `commands` (name to Bash) in place of the real ones.
+ *
+ * @param {string} job
+ * @param {string} name
+ * @param {Record<string, string>} commands
+ * @param {(dir: string) => Record<string, string>} env
+ * @param {Record<string, string>} [files]
+ */
 function runStep(job, name, commands, env, files = {}) {
   const step = jobs[job]?.steps.find((candidate) => candidate.name === name);
-  assert.ok(step, `${job} has no step "${name}"`);
+  assert.ok(step?.run, `${job} has no step "${name}" with a script`);
   const dir = mkdtempSync(join(tmpdir(), 'release-workflow-'));
   try {
     const bin = join(dir, 'bin');
@@ -270,7 +340,12 @@ function runStep(job, name, commands, env, files = {}) {
 }
 
 const TARBALL = 'https://registry.npmjs.org/@merfolk-js/mermaid-kit/-/mermaid-kit-1.2.3.tgz';
-/** A registry that lists 1.2.3 from request `listed` on, and serves its tarball from `served` on. */
+/**
+ * A registry that lists 1.2.3 from request `listed` on, and serves its tarball from `served` on.
+ *
+ * @param {number} listed
+ * @param {number} [served]
+ */
 const registry = (listed, served = listed) => `
 count=$(($(cat "$DIR/count" 2>/dev/null || echo 0) + 1))
 case "$*" in
@@ -283,16 +358,26 @@ case "$*" in
       echo '{"versions":{"1.2.2":{"dist":{"tarball":"old"}}}}'
     fi ;;
 esac`;
+/**
+ * Runs the step that waits for npm.
+ *
+ * @param {string} curl
+ * @param {Record<string, string>} [env]
+ */
 const wait = (curl, env = {}) =>
   runStep('wait-core', 'Wait for npm to list the version', { curl, sleep: '' }, () => ({
     NAME: '@merfolk-js/mermaid-kit',
     VERSION: '1.2.3',
     ...env,
   }));
+/** @param {string[]} calls */
 const slept = (calls) =>
   calls
     .filter((call) => call.startsWith('sleep '))
     .reduce((total, call) => total + Number(call.split(' ')[1]), 0);
+
+/** The wait's time limit, in minutes. */
+const waitLimit = jobs['wait-core']?.['timeout-minutes'] ?? 0;
 
 test('the wait ends as soon as npm lists the version and serves its tarball', () => {
   const { status, calls, output } = wait(registry(1, 0));
@@ -325,19 +410,24 @@ test('a version npm never lists fails the wait after an hour, within the job lim
   assert.equal(status, 1);
   assert.match(output, /::error::.*@merfolk-js\/mermaid-kit@1\.2\.3/);
   assert.ok(slept(calls) >= 3600 - 60 && slept(calls) <= 3600, `${slept(calls)} seconds`);
-  assert.ok(jobs['wait-core']['timeout-minutes'] > 60);
+  assert.ok(waitLimit > 60);
 });
 
 // Bash counts on from the SECONDS it is given.
 test('a registry that hangs ends the wait before the job limit does', () => {
-  const limit = jobs['wait-core']['timeout-minutes'] * 60;
+  const limit = waitLimit * 60;
   const { status, calls, output } = wait(registry(100_000), { SECONDS: String(limit - 120) });
   assert.equal(status, 1);
   assert.match(output, /::error::/);
   assert.ok(calls.length <= 2, `${calls.length} calls`);
 });
 
-/** Runs the publish step on a real tarball. `npm view` finds no version unless `viewed`. */
+/**
+ * Runs the publish step on a real tarball. `npm view` finds no version unless `viewed`.
+ *
+ * @param {string} npmPublish
+ * @param {{ viewed?: string }} [options]
+ */
 const publish = (npmPublish, { viewed = '' } = {}) =>
   runStep(
     'publish-core',
@@ -353,16 +443,14 @@ const publish = (npmPublish, { viewed = '' } = {}) =>
       return { TARBALL_DIR: dir, TARBALL: 'kit.tgz' };
     },
   );
+/** @param {string[]} calls */
 const published = (calls) => calls.filter((call) => call.startsWith('npm publish')).length;
 
 test('a version npm does not have is published, without scripts', () => {
   const { status, calls, output } = publish('echo "+ @merfolk-js/mermaid-kit@1.2.3"');
   assert.equal(status, 0, output);
   assert.equal(published(calls), 1);
-  assert.match(
-    calls.find((call) => call.startsWith('npm publish')),
-    /--ignore-scripts/,
-  );
+  assert.match(calls.find((call) => call.startsWith('npm publish')) ?? '', /--ignore-scripts/);
 });
 
 test('a version npm lists is not published again', () => {

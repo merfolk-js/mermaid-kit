@@ -1,7 +1,9 @@
 {
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
-    "noEmit": true
+    "noEmit": true,
+    // MermaidDiagram.astro, which ships as source, imports a `.ts` file by its real name.
+    "allowImportingTsExtensions": true
   },
   "include": ["src", "vitest.config.ts"]
 }

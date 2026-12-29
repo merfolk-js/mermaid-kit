@@ -1,6 +1,7 @@
 // The site's config as CommonJS. One test builds with it, by `--config`.
 const mermaidKit = require('@merfolk-js/eleventy-mermaid-kit');
 
+/** @param {SiteConfig} eleventyConfig */
 module.exports = function (eleventyConfig) {
   eleventyConfig.addPlugin(mermaidKit);
   eleventyConfig.addGlobalData('inject', true);

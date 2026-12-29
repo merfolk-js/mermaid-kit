@@ -5,8 +5,10 @@ import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { ALL_NODES, GUIDES, outputs, PR_NODES, scope } from './ci-scope.mjs';
 
+/** @param {string} path */
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
 const node = read('.nvmrc').trim();
+/** @param {string[]} paths */
 const pr = (...paths) => scope(paths, { node });
 
 const EVERYTHING = {
@@ -122,6 +124,7 @@ test('mermaid-lightbox runs its own jobs, and everything that uses its build', (
 });
 
 test('a push to main skips only the lightbox jobs', () => {
+  /** @param {string[]} paths */
   const main = (...paths) => scope(paths, { node, main: true });
   const all = { ...EVERYTHING, nodes: ALL_NODES };
   for (const path of ['README.md', 'docs-site/src/a.md', 'packages/mermaid-kit/src/index.ts']) {
@@ -152,7 +155,7 @@ test('ci.yml passes on every output', () => {
 
 test('the script reads paths and prints outputs', () => {
   const script = fileURLToPath(new URL('ci-scope.mjs', import.meta.url));
-  const run = (input, ...args) =>
+  const run = (/** @type {string} */ input, /** @type {string[]} */ ...args) =>
     execFileSync(process.execPath, [script, ...args], { input, encoding: 'utf8' }).trim();
   assert.equal(run('README.md\n'), outputs(pr('README.md')));
   assert.match(run('README.md\n'), /^full=true\nnodes=\[\]\ne2e=false\n/);

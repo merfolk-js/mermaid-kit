@@ -6,7 +6,9 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 const root = new URL('../', import.meta.url);
+/** @param {string} path */
 const read = (path) => readFileSync(new URL(path, root), 'utf8');
+/** @param {string} dir */
 const versionOf = (dir) => JSON.parse(read(`${dir}/package.json`)).version;
 
 const KIT = 'packages/astro-mermaid-kit';
@@ -16,6 +18,8 @@ const VITEPRESS = 'packages/vitepress-mermaid-kit';
 /**
  * Where each published package's changes are listed. The core has no list of its own: the kit's covers
  * it, under the kit's version, and the two are released together.
+ *
+ * @type {Record<string, { file: string, versionFrom: string }>}
  */
 const CHANGELOGS = {
   'packages/mermaid-kit': { file: 'CHANGELOG.md', versionFrom: KIT },
@@ -24,10 +28,15 @@ const CHANGELOGS = {
   [VITEPRESS]: { file: `${VITEPRESS}/CHANGELOG.md`, versionFrom: VITEPRESS },
 };
 
-/** The text under `## <version>`, up to the next `## `. Throws if there is none. */
+/**
+ * The text under `## <version>`, up to the next `## `. Throws if there is none.
+ *
+ * @param {string} changelog
+ * @param {string} version
+ */
 export function changelogSection(changelog, version) {
   const [, ...sections] = changelog.split(/^## /m);
-  const section = sections.find((text) => text.split('\n', 1)[0].trim() === version);
+  const section = sections.find((text) => text.split('\n', 1)[0]?.trim() === version);
   const body = section?.slice(section.indexOf('\n')).trim();
   if (!body) throw new Error(`The changelog has no entry for ${version}.`);
   return body;
@@ -36,8 +45,11 @@ export function changelogSection(changelog, version) {
 /**
  * Joins the lines of each paragraph and list item. GitHub shows a line break in a release's notes as
  * one, and the changelogs are wrapped at 100 columns. Code blocks stay as they are.
+ *
+ * @param {string} markdown
  */
 export function unwrap(markdown) {
+  /** @type {string[]} */
   const out = [];
   let fence = false;
   let open = false;
@@ -55,7 +67,11 @@ export function unwrap(markdown) {
   return out.join('\n');
 }
 
-/** The release notes of the package in `dir`, at the version its package.json has. */
+/**
+ * The release notes of the package in `dir`, at the version its package.json has.
+ *
+ * @param {string} dir
+ */
 export function releaseNotes(dir) {
   const source = CHANGELOGS[dir];
   if (!source) throw new Error(`${dir} has no changelog in scripts/release-notes.mjs.`);
@@ -67,5 +83,5 @@ export function releaseNotes(dir) {
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  process.stdout.write(`${releaseNotes(process.argv[2])}\n`);
+  process.stdout.write(`${releaseNotes(process.argv[2] ?? '')}\n`);
 }

@@ -5,7 +5,8 @@
   "scripts": {
     "build": "vitepress build",
     "dev": "vitepress dev",
-    "preview": "vitepress preview"
+    "preview": "vitepress preview",
+    "typecheck": "tsc"
   },
   "dependencies": {
     "@merfolk-js/vitepress-mermaid-kit": "workspace:*",

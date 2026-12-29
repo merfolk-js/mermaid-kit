@@ -109,7 +109,9 @@ describe.each(FIXTURES)('<MermaidDiagram> on $name', (fixture) => {
 
     it('lightbox={false}: no Enlarge button and no source view, which only the lightbox shows', () => {
       expect(figure('no-lightbox').querySelector('.mermaid-enlarge')).toBeNull();
-      expect(figure('no-lightbox').querySelector('pre.mermaid')!.dataset.lightbox).toBe('off');
+      expect(
+        figure('no-lightbox').querySelector<HTMLElement>('pre.mermaid')!.dataset.lightbox,
+      ).toBe('off');
       expect(figure('no-lightbox').querySelector('.mermaid-source')).toBeNull();
       expect(caption('no-lightbox')?.matches('p.mermaid-caption')).toBe(true);
     });
