@@ -28,8 +28,7 @@ For VitePress sites there is
 [`packages/vitepress-mermaid-kit`](packages/vitepress-mermaid-kit/README.md), and for Eleventy sites
 [`packages/eleventy-mermaid-kit`](packages/eleventy-mermaid-kit/README.md). All are built on
 [`packages/mermaid-kit`](packages/mermaid-kit/README.md), which has the Markdown plugins, the browser
-runtime and the stylesheet for a site built with any other tool. The VitePress and Eleventy packages
-are not on npm yet.
+runtime and the stylesheet for a site built with any other tool. The Eleventy package is not on npm yet.
 
 ## In this repository
 

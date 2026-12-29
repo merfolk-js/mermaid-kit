@@ -11,7 +11,7 @@ It does not need `astro`.
 
 Documentation: <https://merfolk-astro.jasonworden.com/vitepress/>.
 
-> **Status:** not on npm yet. The install command below works from the first release.
+> **Status:** 0.1.0. The package stays on 0.x while its options settle, so a minor release may change them.
 
 ## Install
 

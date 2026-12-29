@@ -1,0 +1,21 @@
+# Changelog
+
+All notable changes to `@merfolk-js/vitepress-mermaid-kit` are listed here. The core it is built on is
+in the kit's list, [CHANGELOG.md](https://github.com/merfolk-js/mermaid-kit/blob/main/CHANGELOG.md) at
+the repository root. The package is on 0.x, so a minor release may change options.
+
+## Unreleased
+
+## 0.1.0
+
+The first release on npm. The core it is built on is `@merfolk-js/mermaid-kit` 0.2.0.
+
+### Added
+
+- `withMermaidKit()`, which wraps a VitePress config, and `enhanceAppWithMermaidKit()` from
+  `@merfolk-js/vitepress-mermaid-kit/theme`. Every `mermaid` fence becomes a figure, with a caption, an
+  Enlarge button and a source view. Diagrams follow VitePress's appearance switch, draw after
+  client-side navigation, and may contain `{{ }}`. See
+  [VitePress](https://merfolk-astro.jasonworden.com/vitepress/) for the setup.
+- It is one package for VitePress 1.6 and for the alpha of VitePress 2, from 2.0.0-alpha.21. A site that
+  moves up changes nothing. A later alpha can break it.

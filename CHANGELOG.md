@@ -5,11 +5,6 @@ release may change options or markup.
 
 ## Unreleased
 
-### Added
-
-- `@merfolk-js/vitepress-mermaid-kit` works on the alpha of VitePress 2 too, from 2.0.0-alpha.21. It is
-  one package for VitePress 1 and 2, and a site that moves up changes nothing. It is not on npm yet.
-
 ## 0.10.0
 
 `@merfolk-js/mermaid-kit`, the core, is 0.2.0 in this release.

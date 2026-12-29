@@ -11,6 +11,7 @@ const versionOf = (dir) => JSON.parse(read(`${dir}/package.json`)).version;
 
 const KIT = 'packages/astro-mermaid-kit';
 const STARLIGHT = 'packages/starlight-mermaid';
+const VITEPRESS = 'packages/vitepress-mermaid-kit';
 
 /**
  * Where each published package's changes are listed. The core has no list of its own: the kit's covers
@@ -20,6 +21,7 @@ const CHANGELOGS = {
   'packages/mermaid-kit': { file: 'CHANGELOG.md', versionFrom: KIT },
   [KIT]: { file: 'CHANGELOG.md', versionFrom: KIT },
   [STARLIGHT]: { file: `${STARLIGHT}/CHANGELOG.md`, versionFrom: STARLIGHT },
+  [VITEPRESS]: { file: `${VITEPRESS}/CHANGELOG.md`, versionFrom: VITEPRESS },
 };
 
 /** The text under `## <version>`, up to the next `## `. Throws if there is none. */

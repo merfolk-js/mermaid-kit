@@ -11,7 +11,7 @@ you:
 - [`@merfolk-js/astro-mermaid-kit`](https://github.com/merfolk-js/mermaid-kit/tree/main/packages/astro-mermaid-kit)
   for Astro
 - [`@merfolk-js/vitepress-mermaid-kit`](https://github.com/merfolk-js/mermaid-kit/tree/main/packages/vitepress-mermaid-kit)
-  for VitePress (not on npm yet)
+  for VitePress
 - [`@merfolk-js/eleventy-mermaid-kit`](https://github.com/merfolk-js/mermaid-kit/tree/main/packages/eleventy-mermaid-kit)
   for Eleventy (not on npm yet)
 
