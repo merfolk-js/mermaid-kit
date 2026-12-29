@@ -74,8 +74,8 @@
     center / contain no-repeat;
 }
 
-/* A sheet over the content, from under the row of buttons to the dialog's edges. The
-   buttons have as much space under them as around them, 0.5rem. */
+/* A sheet over the content, on a narrow screen: from under the row of buttons to the
+   dialog's edges. */
 .mermaid-lightbox-source-panel {
   position: absolute;
   inset-block: 3.5rem 0;
@@ -118,8 +118,8 @@
   visibility: hidden;
 }
 
-/* Beside the content, with a gap of 2rem that padding makes. The close button reaches
-   back over it, and zoom's buttons centre in what is left. */
+/* Beside the content, on the side away from the buttons, so it can take the dialog's whole
+   height. Zoom's buttons centre in what is left. */
 .mermaid-lightbox-source-beside {
   /* On a wider screen the source gets most of the extra space, as its lines are cut off
      and a diagram only gets smaller. */
@@ -129,19 +129,19 @@
   );
 }
 .mermaid-lightbox-source-beside .mermaid-lightbox-source-panel {
-  inset-inline-start: auto;
-  border-inline-start-width: var(--mermaid-lightbox-source-border-width, 1px);
-  border-end-start-radius: 0;
+  inset-block-start: 0;
+  inset-inline-end: auto;
   width: var(--mermaid-lightbox-source-room);
+  border-width: 0;
+  border-inline-end-width: var(--mermaid-lightbox-source-border-width, 1px);
+  border-start-start-radius: inherit;
+  border-end-end-radius: 0;
 }
 .mermaid-lightbox-source-beside .mermaid-lightbox-panel {
-  padding-inline-end: calc(var(--mermaid-lightbox-source-room) + 2rem);
-}
-.mermaid-lightbox-source-beside .mermaid-lightbox-close {
-  margin-inline-end: calc(-1.5rem - var(--mermaid-lightbox-source-room));
+  padding-inline-start: calc(var(--mermaid-lightbox-source-room) + 1rem);
 }
 .mermaid-lightbox-source-beside .mermaid-lightbox-zoom {
-  inset-inline-end: calc(var(--mermaid-lightbox-source-room) + 1rem);
+  inset-inline-start: var(--mermaid-lightbox-source-room);
 }
 
 /* Code reads left to right on every page. */
@@ -158,6 +158,21 @@
 .mermaid-lightbox-source-body:focus-visible {
   outline: 2px solid currentColor;
   outline-offset: -2px;
+}
+/* A selection dragged out of the source ends in the source. The source reaches the dialog's
+   edge, and past that Chromium and Firefox would end it elsewhere in the dialog, with
+   nothing selected. */
+.mermaid-lightbox:has(.mermaid-lightbox-source-body:active),
+.mermaid-lightbox:has(.mermaid-lightbox-source-body:active)
+  :is(.mermaid-lightbox-panel, .mermaid-lightbox-panel > *) {
+  -webkit-user-select: none;
+  /* eslint-disable-next-line css/use-baseline -- Limited availability: Safari has the prefixed one. */
+  user-select: none;
+}
+.mermaid-lightbox .mermaid-lightbox-panel > .mermaid-lightbox-source-panel {
+  -webkit-user-select: text !important;
+  /* eslint-disable-next-line css/use-baseline -- Limited availability: Safari has the prefixed one. */
+  user-select: text !important;
 }
 /* The code fills the box, and so does the background a highlighter gives it. Its frame
    goes, and what it puts around the code. These are !important because a page can load

@@ -9,7 +9,7 @@ An Enlarge button and a modal dialog for [Mermaid](https://mermaid.js.org/) diag
 - **Images and anything else, if you want them.** `enhanceImages()` gives photos and screenshots the same button and dialog, and `enhanceLightbox()` does it for any element you select, such as wide tables. Both are off unless you call them.
 - **Zoom, if you want it.** `zoom()` adds pinch, drag, double-click and three buttons to the enlarged view. A page that doesn't import it downloads none of it. See [Zoom](#zoom).
 - **The source in the enlarged view, if you want it.** `sourcePanel()` shows it beside the diagram, highlighted if the page has it highlighted. It is an add-on like zoom. See [Source in the enlarged view](#source-in-the-enlarged-view).
-- **Small.** About 5.6 KB of JavaScript and 3.6 KB of CSS, gzipped, with everything but the two add-ons; a bundler drops `enhanceImages()` and `enhanceLightbox()` if you don’t import them. Zoom adds about 3.8 KB of JavaScript and 2.4 KB of CSS, and the source panel 1.4 KB and 2.4 KB. No dependencies.
+- **Small.** About 5.6 KB of JavaScript and 3.6 KB of CSS, gzipped, with everything but the two add-ons; a bundler drops `enhanceImages()` and `enhanceLightbox()` if you don’t import them. Zoom adds about 3.8 KB of JavaScript and 2.4 KB of CSS, and the source panel 1.4 KB and 2.6 KB. No dependencies.
 
 **[Try the demo](https://merfolk-mermaid-lightbox.jasonworden.com/)** or read [the post that introduces it](https://jasonworden.com/blog/introducing-mermaid-lightbox/).
 
@@ -167,9 +167,9 @@ Without a bundler:
 </script>
 ```
 
-It works with or without `zoom`; to have both, pass both. Only `enhanceMermaid()` takes it, as an image or a table has no Mermaid source. It adds about 1.4 KB of JavaScript and 2.4 KB of CSS, gzipped.
+It works with or without `zoom`; to have both, pass both. Only `enhanceMermaid()` takes it, as an image or a table has no Mermaid source. It adds about 1.4 KB of JavaScript and 2.6 KB of CSS, gzipped.
 
-A `</>` button beside the close button shows and hides the source. Where the dialog's panel is at least 56rem wide, the source opens beside the diagram, which shrinks to fit the space that is left. A wide diagram can go below `minScale` for that, to half of it, and scrolls if it is wider still. On a narrower panel, such as on a phone, the source covers the diagram until you hide it. Every opening starts with the source hidden.
+A `</>` button beside the close button shows and hides the source. Where the dialog's panel is at least 56rem wide, the source opens on the left of the diagram, which shrinks to fit the space that is left. A wide diagram can go below `minScale` for that, to half of it, and scrolls if it is wider still. On a narrower panel, such as on a phone, the source covers the diagram until you hide it. Every opening starts with the source hidden.
 
 The source is the same text as the [source button](#source) on the page shows, found in the same way, and a diagram whose source isn't known gets no button here either. If the page has [its own source block](#your-own-source-block), this panel shows a copy of the first `<pre>` in it, with its highlighting. The copy keeps the elements around that `<pre>`, as a highlighter's styles can depend on them, and leaves out the rest of the block, such as a copy button. Styles that depend on an element outside the block don't reach it. Without such a block, or without a `<pre>` in it, the panel shows plain text. The two buttons turn off separately:
 

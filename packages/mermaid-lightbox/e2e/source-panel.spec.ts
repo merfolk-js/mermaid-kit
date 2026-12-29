@@ -127,17 +127,17 @@ for (const zoom of [false, true]) {
     await expect(code(page)).toHaveText(FLOWCHART, { useInnerText: true });
 
     const [content, source] = [await copyBox(page), await box(page, PANEL)];
-    expect(content.right).toBeLessThanOrEqual(source.left);
+    expect(content.left).toBeGreaterThanOrEqual(source.right);
     expect(content.width).toBeLessThan(before.width);
     expect(source.width).toBe(416);
     const outer = await box(page, '.mermaid-lightbox-panel');
-    // Under the buttons, which stay in the corner with the same space on each side, and out
-    // to the dialog's edges.
+    // As tall as the dialog, and clear of the buttons, which stay in the other corner.
+    for (const edge of ['left', 'top', 'bottom'] as const) {
+      expect(source[edge]).toBeCloseTo(outer[edge], 0);
+    }
     const after = await box(page, CLOSE);
     expect(outer.right - after.right).toBeCloseTo(8, 0);
-    expect(source.right).toBeCloseTo(outer.right, 0);
-    expect(source.bottom).toBeCloseTo(outer.bottom, 0);
-    expect(source.top - after.bottom).toBeCloseTo(8, 0);
+    expect((await box(page, TOGGLE)).left).toBeGreaterThan(source.right);
     if (zoom) expect(after).toEqual(close);
   });
 }
@@ -146,7 +146,7 @@ test('the source has room beside a diagram much smaller than the screen', async 
   await openEnlarged(page, { source: 'flowchart LR\n  A' });
   await toggle(page).click();
   const [content, source] = [await copyBox(page), await box(page, PANEL)];
-  expect(content.right).toBeLessThanOrEqual(source.left);
+  expect(content.left).toBeGreaterThanOrEqual(source.right);
   expect(source.height).toBeGreaterThan(500);
 });
 
@@ -159,23 +159,25 @@ test('the zoom buttons centre under the content, and still zoom', async ({ page 
   await page.getByRole('button', { name: 'Zoom in' }).click();
   await expect.poll(async () => (await copyBox(page)).width / before.width).toBeCloseTo(1.25, 2);
   // Zoomed past the view, it is still not under the source.
-  expect((await box(page, INNER)).right).toBeLessThanOrEqual((await box(page, PANEL)).left);
+  expect((await box(page, INNER)).left).toBeGreaterThanOrEqual((await box(page, PANEL)).right);
 });
 
 test('on a phone the source covers the content and the zoom buttons', async ({ page }) => {
   await page.setViewportSize(PHONE);
   await openEnlarged(page, { zoom: true });
-  const [content, view] = [await copyBox(page), await box(page, INNER)];
+  const [content, outer] = [await copyBox(page), await box(page, '.mermaid-lightbox-panel')];
   await expect(page.locator(PILL)).toBeVisible();
   await toggle(page).click();
   await expect(panel(page)).toBeVisible();
   await expect(page.locator(PILL)).toBeHidden();
   await expect(page.locator(INNER)).toBeHidden();
   const source = await box(page, PANEL);
-  expect(source.left).toBeLessThanOrEqual(view.left);
-  expect(source.right).toBeGreaterThanOrEqual(view.right);
-  expect(source.top).toBeLessThanOrEqual(view.top);
-  expect(source.bottom).toBeGreaterThanOrEqual(view.bottom);
+  expect([source.left, source.right, source.bottom]).toEqual([
+    outer.left,
+    outer.right,
+    outer.bottom,
+  ]);
+  expect(source.top - (await box(page, CLOSE)).bottom).toBeCloseTo(8, 0);
   // Underneath it stays as it was.
   expect(await copyBox(page)).toEqual(content);
   await toggle(page).click();
@@ -308,9 +310,8 @@ test("the page's custom properties style the box", async ({ page }) => {
   await toggle(page).click();
   const css = {
     'background-color': 'rgb(1, 1, 1)',
-    'border-top-color': 'rgb(3, 3, 3)',
-    'border-top-width': '3px',
-    'border-left-width': '3px',
+    'border-right-color': 'rgb(3, 3, 3)',
+    'border-right-width': '3px',
     width: '400px',
   };
   for (const [name, value] of Object.entries(css)) await expect(panel(page)).toHaveCSS(name, value);
@@ -318,7 +319,7 @@ test("the page's custom properties style the box", async ({ page }) => {
   await expect(code(page)).toHaveCSS('font-size', '20px');
   await expect(code(page)).toHaveCSS('padding-top', '7px');
   // The rest makes room for the width it has.
-  expect((await copyBox(page)).right).toBeLessThanOrEqual((await box(page, PANEL)).left);
+  expect((await copyBox(page)).left).toBeGreaterThanOrEqual((await box(page, PANEL)).right);
   expect(await box(page, CLOSE)).toEqual(close);
 });
 
@@ -326,7 +327,7 @@ test('a resize while it is open changes the layout at 56rem', async ({ page }) =
   // Free to shrink, so that only the width of the panel decides.
   await openEnlarged(page, { zoom: true, minScale: 0.1 });
   await toggle(page).click();
-  const beside = async () => (await box(page, INNER)).right <= (await box(page, PANEL)).left;
+  const beside = async () => (await box(page, INNER)).left >= (await box(page, PANEL)).right;
   expect(await beside()).toBe(true);
   // The dialog's padding is 24px a side, and 56rem is 896px.
   await page.setViewportSize({ width: 943, height: 720 });
@@ -367,7 +368,7 @@ test('a diagram far too wide stays beside its source, and scrolls', async ({ pag
   await toggle(page).click();
   await expect(dialog(page)).toHaveClass(/mermaid-lightbox-source-beside/);
   expect(await page.locator(INNER).evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(true);
-  expect((await box(page, INNER)).right).toBeLessThanOrEqual((await box(page, PANEL)).left);
+  expect((await box(page, INNER)).left).toBeGreaterThanOrEqual((await box(page, PANEL)).right);
 });
 
 test('Tab goes from the buttons to the source', async ({ page }) => {
@@ -409,21 +410,33 @@ test('keys pressed in the source scroll it, and leave a zoomed diagram alone', a
   expect(await copyBox(page)).toEqual(content);
 });
 
-test('selecting the source out past the panel does not close the dialog', async ({ page }) => {
-  await openEnlarged(page, { zoom: true });
-  await toggle(page).click();
-  const start = await box(page, `${BODY} pre`);
-  await page.mouse.move(start.left + 5, start.top + 5);
-  await page.mouse.down();
-  await page.mouse.move(start.left + 60, start.top + 40);
-  await page.mouse.move(WIDE.width - 5, start.top + 60);
-  await page.mouse.up();
-  expect(await page.evaluate(() => getSelection()!.toString())).not.toBe('');
-  await expect(dialog(page)).toBeVisible();
-  // A click there still closes it.
-  await page.mouse.click(WIDE.width - 5, 300);
-  await expect(dialog(page)).toBeHidden();
-});
+for (const [edge, x] of [
+  ['over', WIDE.width - 5],
+  ['back past', 5],
+] as const) {
+  test(`a selection dragged ${edge} the dialog's edge is kept, and the dialog stays open`, async ({
+    page,
+    browserName,
+  }) => {
+    await openEnlarged(page, { zoom: true });
+    await toggle(page).click();
+    const start = await box(page, `${BODY} pre`);
+    await page.mouse.move(start.left + 20, start.top + 20);
+    await page.mouse.down();
+    // In steps, as a hand moves it: each one inside the source moves the selection's end.
+    await page.mouse.move(start.left + 60, start.top + 60, { steps: 5 });
+    await page.mouse.move(x, start.top + 65, { steps: 20 });
+    await page.mouse.up();
+    const selected = await page.evaluate(() => getSelection()!.toString());
+    // Firefox looks past the source, which is out of the layout, and ends this one at its start.
+    if (browserName === 'firefox' && x === 5) expect(selected).not.toBe('');
+    else expect(selected).toContain('Cache?');
+    await expect(dialog(page)).toBeVisible();
+    // A click there still closes it.
+    await page.mouse.click(x, 300);
+    await expect(dialog(page)).toBeHidden();
+  });
+}
 
 test('every opening starts with the source closed', async ({ page }) => {
   await openEnlarged(page, { zoom: true });
@@ -444,7 +457,7 @@ test('a page that reads right to left mirrors it', async ({ page }) => {
   expect(button.left - close.right).toBeCloseTo(8, 0);
   await toggle(page).click();
   const [content, source] = [await copyBox(page), await box(page, PANEL)];
-  expect(source.right).toBeLessThanOrEqual(content.left);
+  expect(source.left).toBeGreaterThanOrEqual(content.right);
   expect(Math.abs((await box(page, PILL)).middle - content.middle)).toBeLessThan(1);
   expect(await box(page, CLOSE)).toEqual(close);
   await expect(page.locator(BODY)).toHaveCSS('direction', 'ltr');
@@ -459,7 +472,7 @@ test('forced colours draw an edge around the button and the panel', async ({
   await openEnlarged(page);
   await toggle(page).click();
   for (const element of [toggle(page), panel(page)]) {
-    await expect(element).toHaveCSS('border-top-width', '1px');
-    await expect(element).toHaveCSS('border-top-style', 'solid');
+    await expect(element).toHaveCSS('border-right-width', '1px');
+    await expect(element).toHaveCSS('border-right-style', 'solid');
   }
 });

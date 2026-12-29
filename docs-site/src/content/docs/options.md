@@ -269,7 +269,7 @@ enhanceImages({ zoom: zoom() });
 Type: `boolean`. Default: `true`.
 
 Lets readers see a diagram's source in the lightbox's dialog. A `</>` button beside the close button opens
-a panel with the source. On a wide screen the source is beside the diagram, which shrinks to fit. On a narrow
+a panel with the source. On a wide screen the source is on the left of the diagram, which shrinks to fit. On a narrow
 one it covers the diagram until the reader hides it. The source is highlighted as it is on the page. With
 `sourceView: false` there is no highlighted source to show, and it is plain text.
 
@@ -281,7 +281,7 @@ mermaidKit({ sourcePanel: false }); // source on the page only
 mermaidKit({ sourceView: false }); // source in the dialog only
 ```
 
-It adds about 1.4 kB of JavaScript, on a page with a diagram, and 1.3 kB of CSS, gzipped. With `false`, a
+It adds about 1.4 kB of JavaScript, on a page with a diagram, and 1.4 kB of CSS, gzipped. With `false`, a
 page loads neither. If you import the stylesheet yourself, then import
 `@merfolk-js/astro-mermaid-kit/styles-no-source-panel.css` in place of `styles.css`, or
 `styles-no-zoom-no-source-panel.css` with `zoom: false` too. The panel is always off with
