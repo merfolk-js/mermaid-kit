@@ -26,10 +26,12 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
+      full: ${{ steps.scope.outputs.full }}
       nodes: ${{ steps.scope.outputs.nodes }}
       e2e: ${{ steps.scope.outputs.e2e }}
       e2e-dev: ${{ steps.scope.outputs.e2e-dev }}
       lightbox: ${{ steps.scope.outputs.lightbox }}
+      lightbox-browsers: ${{ steps.scope.outputs.lightbox-browsers }}
       benchmarks: ${{ steps.scope.outputs.benchmarks }}
     steps:
       # A pull request is checked out as its merge into the base branch, and a push to main is one
@@ -56,9 +58,11 @@ jobs:
           tee -a "$GITHUB_OUTPUT" < "$RUNNER_TEMP/scope.txt"
           echo "::endgroup::"
 
-  # Checks that do not depend on the Node version, run once on .nvmrc's Node.
+  # Checks that do not depend on the Node version, run once on .nvmrc's Node. A pull request that
+  # changes only guides for contributors (`full` is false) skips the steps that read none of them.
   quality:
     name: quality
+    needs: changes
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -100,7 +104,9 @@ jobs:
         run: pnpm lint:workflows
 
       - name: Typecheck
-        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        if: >-
+          ${{ !cancelled() && steps.setup.outcome == 'success'
+          && needs.changes.outputs.full != 'false' }}
         run: pnpm typecheck
 
       - name: Format (Prettier)
@@ -109,17 +115,23 @@ jobs:
 
       # Features outside the packages' browser support target (Baseline Widely available).
       - name: Packages lint (Baseline)
-        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        if: >-
+          ${{ !cancelled() && steps.setup.outcome == 'success'
+          && needs.changes.outputs.full != 'false' }}
         run: pnpm lint:baseline
 
       # Features outside the docs site's browser support target (Baseline 2025).
       - name: Docs lint (Baseline)
-        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        if: >-
+          ${{ !cancelled() && steps.setup.outcome == 'success'
+          && needs.changes.outputs.full != 'false' }}
         run: pnpm docs:lint
 
       - name: Build
         id: build
-        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        if: >-
+          ${{ !cancelled() && steps.setup.outcome == 'success'
+          && needs.changes.outputs.full != 'false' }}
         run: pnpm build
 
       # The docs site is built with the kit, so this also builds a Starlight site from the package.
@@ -128,7 +140,9 @@ jobs:
         run: pnpm docs:build
 
       - name: Unit tests
-        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        if: >-
+          ${{ !cancelled() && steps.setup.outcome == 'success'
+          && needs.changes.outputs.full != 'false' }}
         run: pnpm test
 
       # Installs the packed tarball into a copy of a fixture outside the workspace and builds it.
@@ -304,7 +318,7 @@ jobs:
   lightbox-browsers:
     name: lightbox browsers (${{ matrix.browser }}, mermaid ${{ matrix.mermaid }})
     needs: changes
-    if: ${{ needs.changes.outputs.lightbox == 'true' }}
+    if: ${{ needs.changes.outputs.lightbox-browsers == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     container:
@@ -388,8 +402,7 @@ jobs:
             # The changes output that says whether to run the job, and its value for "skip".
             case "$job" in
               test) output=nodes skip='[]' ;;
-              e2e | e2e-dev | lightbox) output=$job skip=false ;;
-              lightbox-browsers) output=lightbox skip=false ;;
+              e2e | e2e-dev | lightbox | lightbox-browsers) output=$job skip=false ;;
               *) output='' skip='' ;;
             esac
             if [ "$result" = skipped ] && [ -n "$output" ]; then
