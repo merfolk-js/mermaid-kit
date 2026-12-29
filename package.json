@@ -10,7 +10,7 @@
   "scripts": {
     "build": "pnpm --filter \"./packages/*\" build",
     "test": "pnpm --filter \"./packages/*\" test && pnpm test:scripts",
-    "test:scripts": "node --test scripts/ci-scope.test.mjs scripts/release-notes.test.mjs scripts/update-vitepress.test.mjs",
+    "test:scripts": "node --test scripts/ci-scope.test.mjs scripts/release-notes.test.mjs scripts/release-workflow.test.mjs scripts/update-vitepress.test.mjs",
     "typecheck": "pnpm --filter \"@merfolk-js/mermaid-kit...\" build && pnpm --filter \"./packages/*\" typecheck",
     "build:fixtures": "pnpm clean:fixtures && pnpm --filter \"./fixtures/*\" build && pnpm --filter fixture-satteri-shiki --filter fixture-eleventy build:inject-off && pnpm --filter fixture-satteri-shiki build:own-look && pnpm docs:build",
     "clean:fixtures": "pnpm --filter \"./fixtures/*\" exec node -e \"for (const d of ['dist', 'dist-inject-off', 'dist-own-look']) fs.rmSync(d, { recursive: true, force: true })\"",
@@ -41,6 +41,7 @@
     "prettier": "^3.9.10",
     "typescript": "^6.0.3",
     "vitest": "^4.1.12",
-    "wrangler": "4.173.1"
+    "wrangler": "4.173.1",
+    "yaml": "^2.9.1"
   }
 }
