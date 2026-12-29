@@ -24,8 +24,8 @@ what users read.
   one-line exception comment, and use `@supports` only when the CSS without it must differ, as
   "Browser support" in CONTRIBUTING.md says.
 - **Changelog.** Add each change to the "Unreleased" section of `CHANGELOG.md`, which covers the
-  core, the kit and the lightbox, or of `packages/starlight-mermaid/CHANGELOG.md` for the Starlight
-  plugin.
+  core, the kit and the lightbox, or of the package's own: `packages/starlight-mermaid/CHANGELOG.md` or
+  `packages/vitepress-mermaid-kit/CHANGELOG.md`.
 - **A version bump on `main` is a release.** `release.yml` publishes it to npm once `ci` passes, then
   creates the tag and the GitHub Release. Bump a `version` only to release it, and never fix a failed
   release with an npm token. See "Commits and releases" in CONTRIBUTING.md.

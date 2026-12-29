@@ -177,19 +177,20 @@ docs then need new words by hand. After that, it leaves the oldest version that 
 ## Commits and releases
 
 Commits follow [Conventional Commits](https://www.conventionalcommits.org/). Add changes to the
-"Unreleased" section of `CHANGELOG.md`, or of `packages/starlight-mermaid/CHANGELOG.md` for the
-Starlight plugin. `CHANGELOG.md` covers the kit, the core and the lightbox, and its versions are the
+"Unreleased" section of `CHANGELOG.md`, or of the package's own `CHANGELOG.md` for the Starlight plugin
+and the VitePress package. The one at the root covers the kit, the core and the lightbox, and its versions are the
 kit's.
 
 **The packages are not in lockstep.** Each has its own version, and a release bumps only the packages
 that need it. The dependencies between them decide which go together:
 
-| You release      | Also release                                         | Why                                         |
-| ---------------- | ---------------------------------------------------- | ------------------------------------------- |
-| The core         | The kit, and the plugin if the kit's bump is a minor | The kit depends on the core's exact version |
-| The kit, a minor | The plugin                                           | `^0.9.0` does not take 0.10.0               |
-| The kit, a patch | Nothing                                              | The plugin's range takes it                 |
-| The plugin       | Nothing                                              | Nothing depends on it                       |
+| You release           | Also release                                                                   | Why                                     |
+| --------------------- | ------------------------------------------------------------------------------ | --------------------------------------- |
+| The core              | The kit and the VitePress package, and the plugin if the kit's bump is a minor | Both depend on the core's exact version |
+| The kit, a minor      | The plugin                                                                     | `^0.9.0` does not take 0.10.0           |
+| The kit, a patch      | Nothing                                                                        | The plugin's range takes it             |
+| The plugin            | Nothing                                                                        | Nothing depends on it                   |
+| The VitePress package | Nothing                                                                        | Nothing depends on it                   |
 
 To release a package, give it a new `version` in its `package.json` in a pull request:
 
