@@ -36,7 +36,10 @@ export interface ZoomIcons {
 
 /** What `zoom()` takes. */
 export interface ZoomOptions {
-  /** The largest scale the reader can zoom to. An image stops at 1. Default 4. */
+  /**
+   * The largest scale the reader can zoom to. The default is 4, and 1 for an image,
+   * which blurs past its own size.
+   */
   max?: number;
   /** Show the buttons' names in the browser's tooltips, from `title`. Default `true`. */
   tooltips?: boolean;
@@ -110,6 +113,9 @@ const HAS_ICON_CLASS = 'mermaid-lightbox-has-icon';
 /** The height that the buttons take from the content, which zoom.css pads it by. */
 const SPACE_PROPERTY = '--mermaid-lightbox-zoom-space';
 
+/** How far the caption is from the bottom of the space, for an image that doesn't fill it. */
+const LIFT_PROPERTY = '--mermaid-lightbox-zoom-lift';
+
 /** What scales with its width and height. A larger box alone leaves other content's text as it was. */
 const SCALES_WITH_BOX = /^(svg|img|canvas|video)$/i;
 
@@ -154,6 +160,8 @@ export function zoom(options: ZoomOptions = {}): LightboxZoom {
     const view = doc.defaultView ?? globalThis;
     const panel = dialog.querySelector<HTMLElement>('.mermaid-lightbox-panel')!;
     const inner = dialog.querySelector<HTMLElement>('.mermaid-lightbox-inner')!;
+    // With no frame the buttons are beside the close button, and only the caption is below.
+    const bare = dialog.classList.contains('mermaid-lightbox-bare');
 
     // What is open, and what the reader has done to it. `scale` is the scale on
     // screen; `goal` is the one being glided to, and the same when nothing glides.
@@ -705,6 +713,13 @@ export function zoom(options: ZoomOptions = {}): LightboxZoom {
     /** The height from the top of the buttons down, by the layout, as they may be rising in. */
     const buttonsHeight = () => Math.max(0, panel.clientHeight - group.offsetTop);
 
+    /** The caption's height, with the gap above it. The core has taken it off already. */
+    const captionHeight = () => {
+      const caption = panel.querySelector<HTMLElement>('.mermaid-lightbox-caption');
+      const gap = parseFloat(view.getComputedStyle(panel).rowGap) || 0;
+      return caption ? caption.offsetHeight + gap : 0;
+    };
+
     return (content, available, given) => {
       stopGlide();
       // The core passes a new object each time it opens, and the same one on a resize.
@@ -714,7 +729,7 @@ export function zoom(options: ZoomOptions = {}): LightboxZoom {
         nudgeTimer = view.setTimeout(nudge, NUDGE_DELAY);
       }
       const { node, natural, limits } = content;
-      const cap = node.tagName === 'IMG' ? 1 : (options.max ?? DEFAULT_MAX);
+      const cap = options.max ?? (node.tagName === 'IMG' ? 1 : DEFAULT_MAX);
       const fitted = zoomed && range !== null && atFit(goal, range);
       let opening = given;
       coreScale = given;
@@ -723,11 +738,15 @@ export function zoom(options: ZoomOptions = {}): LightboxZoom {
       range = scalable ? zoomRange(natural, available, limits, opening, cap) : null;
       showButtons();
       if (canZoomNow()) {
-        const space = buttonsHeight();
+        const space = bare ? captionHeight() : buttonsHeight();
         inner.style.setProperty(SPACE_PROPERTY, `${space}px`);
-        const clear = { width: available.width, height: available.height - space };
+        const height = bare ? available.height : available.height - space;
+        const clear = { width: available.width, height };
         opening = openingScale(natural, clear, limits, given);
         range = zoomRange(natural, clear, limits, opening, cap);
+        // The view fills the screen, so the caption comes up to the image it is about.
+        const lift = Math.max(0, (height - natural.height * range.home) / 2);
+        if (bare) panel.style.setProperty(LIFT_PROPERTY, `${lift}px`);
       } else {
         zoomed = false;
         endPress();

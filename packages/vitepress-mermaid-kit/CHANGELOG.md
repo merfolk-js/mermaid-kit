@@ -6,6 +6,12 @@ the repository root. The package is on 0.x, so a minor release may change option
 
 ## Unreleased
 
+## 0.4.0
+
+The core it is built on is `@merfolk-js/mermaid-kit` 0.5.0. Diagrams are as they were: its changes are to
+images enlarged with `enhanceImages()`. See
+[the kit's changelog](https://github.com/merfolk-js/mermaid-kit/blob/main/CHANGELOG.md#0130).
+
 ## 0.3.1
 
 The core it is built on is `@merfolk-js/mermaid-kit` 0.4.1.

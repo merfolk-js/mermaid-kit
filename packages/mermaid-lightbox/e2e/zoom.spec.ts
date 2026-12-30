@@ -99,6 +99,12 @@ async function dragBy(page: Page, from: Point, dx: number, dy: number) {
   await page.mouse.move(from.x + dx, from.y + dy);
 }
 
+/** Wait for what opens the dialog to end, such as an image growing out of the page. */
+const stillness = (page: Page) =>
+  dialog(page).evaluate((el) =>
+    Promise.all(el.getAnimations({ subtree: true }).map(({ finished }) => finished)),
+  );
+
 /** Count the animations that start on the buttons from now on, by name. */
 const watchAnimations = (page: Page) =>
   group(page).evaluate((el) => {
@@ -353,6 +359,7 @@ test.describe('zoom', () => {
       }, withZoom);
       await page.getByRole('button', { name: 'Enlarge image: A small square' }).click();
       await expect(dialog(page)).toBeVisible();
+      await stillness(page);
       return { panel: await box(page, '.mermaid-lightbox-panel'), copy: await copyBox(page) };
     };
 
@@ -1140,6 +1147,65 @@ test.describe('zoom', () => {
     await page.keyboard.up('Control');
     await expectWidth(page, 1600);
     await expect(button(page, 'Zoom in')).toHaveAttribute('aria-disabled', 'true');
+  });
+
+  test("an image zooms past its natural size to the reader's `max`", async ({ page }) => {
+    await page.evaluate(async () => {
+      const globals = window as unknown as {
+        MermaidLightbox: { enhanceImages(options?: object): unknown };
+        MermaidLightboxZoom: { zoom(options?: object): unknown };
+        images?: unknown;
+      };
+      const figure = document.createElement('figure');
+      const img = document.createElement('img');
+      img.alt = 'A teal square';
+      img.src = `data:image/svg+xml,${encodeURIComponent(
+        '<svg xmlns="http://www.w3.org/2000/svg" width="600" height="300"><rect width="600" height="300" fill="teal"/></svg>',
+      )}`;
+      figure.append(img, document.createElement('figcaption'));
+      figure.lastElementChild!.textContent = 'Teal';
+      document.getElementById('main')!.replaceChildren(figure);
+      await img.decode();
+      globals.images = globals.MermaidLightbox.enhanceImages({
+        zoom: globals.MermaidLightboxZoom.zoom({ max: 3 }),
+      });
+    });
+    await page.getByRole('button', { name: 'Enlarge image: A teal square' }).click();
+    await stillness(page);
+    await expectWidth(page, 600);
+    // The image has no frame, so its caption is right under it and the buttons are in the corner.
+    const caption = page.locator('.mermaid-lightbox-caption');
+    const image = await copyBox(page);
+    const said = (await caption.boundingBox())!;
+    expect(said.y - image.y - image.height).toBeGreaterThanOrEqual(0);
+    expect(said.y - image.y - image.height).toBeLessThan(10);
+    const buttons = await box(page, '.mermaid-lightbox-zoom');
+    const close = await box(page, '.mermaid-lightbox-close');
+    expect(buttons.x + buttons.width).toBeLessThanOrEqual(close.x);
+    expect(buttons.y + buttons.height).toBeLessThanOrEqual(image.y);
+
+    for (let i = 0; i < 5; i++) await button(page, 'Zoom in').click();
+    await expectWidth(page, 1800);
+    await expect(button(page, 'Zoom in')).toHaveAttribute('aria-disabled', 'true');
+    await expect(caption).toBeHidden();
+
+    // A drag moves it, to the edges of the screen, and neither that nor a click closes it.
+    const before = await copyBox(page);
+    await page.mouse.move(640, 360);
+    await page.mouse.down();
+    await page.mouse.move(540, 330, { steps: 5 });
+    await page.mouse.up();
+    const after = await copyBox(page);
+    expect(after.x - before.x).toBeCloseTo(-100, 0);
+    expect(after.y - before.y).toBeCloseTo(-30, 0);
+    await page.mouse.click(640, 360);
+    await expect(dialog(page)).toBeVisible();
+
+    await button(page, 'Fit to view').click();
+    await expectWidth(page, 600);
+    await expect(caption).toBeVisible();
+    await page.mouse.click(20, 360);
+    await expect(dialog(page)).toBeHidden();
   });
 
   test.describe('touch', () => {

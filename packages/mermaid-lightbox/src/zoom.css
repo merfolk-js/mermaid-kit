@@ -196,6 +196,79 @@
   }
 }
 
+/* An image with no frame. The view is the whole screen, so that a zoomed image runs to its
+   edges, and the padding is what the dialog's own was, plus the caption's height. */
+.mermaid-lightbox-bare.mermaid-lightbox-zoomable .mermaid-lightbox-panel {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.mermaid-lightbox-bare.mermaid-lightbox-zoomable .mermaid-lightbox-inner {
+  --mermaid-lightbox-bare-below: calc(
+    var(--mermaid-lightbox-bare-bottom) + var(--mermaid-lightbox-zoom-space, 0px)
+  );
+  --mermaid-lightbox-ends: var(--mermaid-lightbox-bare-top) var(--mermaid-lightbox-bare-side)
+    var(--mermaid-lightbox-bare-below);
+  --mermaid-lightbox-fade: 0px;
+  margin: calc(-1 * var(--mermaid-lightbox-bare-top)) calc(-1 * var(--mermaid-lightbox-bare-side))
+    calc(-1 * var(--mermaid-lightbox-bare-below));
+}
+/* A click on the image doesn't close it, as it does without zoom. */
+.mermaid-lightbox-bare .mermaid-lightbox-inner:has(~ .mermaid-lightbox-zoom) > * {
+  cursor: auto;
+}
+.mermaid-lightbox-bare .mermaid-lightbox-pannable > * {
+  cursor: inherit;
+}
+/* Beside the close button, and like it only icons until there is an image behind them. */
+.mermaid-lightbox-bare .mermaid-lightbox-close {
+  position: fixed;
+}
+.mermaid-lightbox-bare .mermaid-lightbox-zoom {
+  position: fixed;
+  z-index: 1;
+  inset-block: 0.5rem auto;
+  inset-inline: auto 3.5rem;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  background: none;
+}
+.mermaid-lightbox-bare .mermaid-lightbox-zoom > button {
+  --mermaid-lightbox-icon-box: var(--mermaid-lightbox-icon-size, 1.25rem);
+  width: 2.75rem;
+  height: 2.75rem;
+}
+.mermaid-lightbox-bare
+  .mermaid-lightbox-panel:has(> .mermaid-lightbox-pannable)
+  > :is(.mermaid-lightbox-close, .mermaid-lightbox-zoom) {
+  background-color: var(
+    --mermaid-lightbox-control-bg,
+    color-mix(
+      in srgb,
+      var(--mermaid-lightbox-text, CanvasText) 14%,
+      var(--mermaid-lightbox-bg, Canvas)
+    )
+  );
+}
+/* Under the image, and out of the way once that is larger than the screen. It stays for a
+   reader whose focus is on one of its links. */
+.mermaid-lightbox-bare.mermaid-lightbox-zoomable .mermaid-lightbox-caption {
+  position: relative;
+  transform: translateY(calc(-1 * var(--mermaid-lightbox-zoom-lift, 0px)));
+}
+.mermaid-lightbox-bare .mermaid-lightbox-pannable ~ .mermaid-lightbox-caption:not(:focus-within) {
+  visibility: hidden;
+  opacity: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .mermaid-lightbox-bare .mermaid-lightbox-caption {
+    transition:
+      opacity 0.15s,
+      visibility 0.15s;
+  }
+}
+
 /* High contrast modes replace the colours, so paint the icons with the system
    button text colour, and draw the edge that the background no longer shows. */
 @media (forced-colors: active) {

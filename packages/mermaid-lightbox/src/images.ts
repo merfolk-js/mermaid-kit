@@ -51,6 +51,20 @@ export interface ImageOptions {
    * @default 1
    */
   maxScale?: number;
+  /**
+   * Put the image in a panel, as a diagram is. Without one there is only the
+   * image, on a backdrop in the page's background color. It grows out of its
+   * place on the page, and a click anywhere takes it back; with `zoom`, a click
+   * anywhere but on the image.
+   * @default false
+   */
+  frame?: boolean;
+  /**
+   * What to say under the enlarged image, given the one on the page: text, or an
+   * element whose content is copied, links and all. Nothing, or an empty string,
+   * shows no caption. The default is the `<figcaption>` of the `<figure>` it is in.
+   */
+  caption?: (img: HTMLImageElement) => string | Element | null | undefined;
   /** Replacement text for accessible names, for example to translate them. */
   text?: Partial<ImageText>;
   /**
@@ -102,9 +116,13 @@ function copyImage(img: HTMLImageElement) {
     copy.srcset = img.srcset;
     copy.sizes = `${fullSize(img)!.width}px`;
   }
+  // With the first frame, as it takes the place of the one on the page.
+  copy.decoding = 'sync';
   copy.src = img.currentSrc || img.src;
   return copy;
 }
+
+const figcaption = (img: HTMLImageElement) => img.closest('figure')?.querySelector('figcaption');
 
 /**
  * Give every image that matches `selector` an Enlarge button that opens it in
@@ -112,7 +130,14 @@ function copyImage(img: HTMLImageElement) {
  * until this is called. It is `enhanceLightbox()` with settings for images.
  */
 export function enhanceImages(options: ImageOptions = {}): ImageLightboxHandle {
-  const { selector = 'img', openOnImageClick = true, minScale = 0, maxScale = 1 } = options;
+  const {
+    selector = 'img',
+    openOnImageClick = true,
+    minScale = 0,
+    maxScale = 1,
+    frame = false,
+    caption = figcaption,
+  } = options;
   return enhanceWith<HTMLImageElement>(
     {
       ...options,
@@ -131,6 +156,8 @@ export function enhanceImages(options: ImageOptions = {}): ImageLightboxHandle {
       // drawn into a diagram's labels.
       skip: 'a, svg',
       accept: (el) => el.tagName === 'IMG',
+      bare: !frame,
+      caption: (el) => caption(el as HTMLImageElement),
     },
   );
 }

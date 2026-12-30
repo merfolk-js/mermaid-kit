@@ -77,6 +77,9 @@ export function buildStylesNoLightbox() {
     if (kept.length === 0 || rule.nodes.length === 0) rule.remove();
     else rule.selectors = kept;
   });
+  root.walkAtRules('keyframes', (atRule) => {
+    if (atRule.params.startsWith('mermaid-lightbox-')) atRule.remove();
+  });
   root.walkAtRules((atRule) => {
     if (atRule.nodes?.length === 0) atRule.remove();
   });

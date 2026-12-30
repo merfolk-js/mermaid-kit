@@ -5,6 +5,28 @@ release may change options or markup.
 
 ## Unreleased
 
+## 0.13.0
+
+`@merfolk-js/mermaid-kit`, the core, is 0.5.0 in this release.
+
+### Added
+
+- `enhanceImages()` shows an image's caption under the enlarged image, links included. It is the `<figcaption>`
+  of the image's `<figure>`, and the new `caption` option says where yours is if it is something else.
+  `caption: () => null` shows none.
+- `--mermaid-lightbox-image-backdrop` sets the color behind an enlarged image. The default is
+  `--mermaid-lightbox-bg`.
+
+### Changed
+
+- **An image from `enhanceImages()` opens with no panel around it:** only the image and a close button in the
+  corner of the screen, on the page's background color. It grows out of its place on the page and goes back when
+  it closes, except with reduced motion. A click anywhere but on the caption closes it. With `zoom`, the zoom
+  buttons are beside the close button, and a click on the image leaves it open. For the panel, as before, pass
+  `frame: true`. Diagrams and `enhanceLightbox()` keep it.
+- `zoom({ max })` counts for images too. They stopped at their natural size whatever it said, and still do
+  without it.
+
 ## 0.12.1
 
 `@merfolk-js/mermaid-kit`, the core, is 0.4.1 in this release.

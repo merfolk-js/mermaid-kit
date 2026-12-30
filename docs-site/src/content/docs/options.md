@@ -216,6 +216,11 @@ import { enhanceImages } from '@merfolk-js/astro-mermaid-kit/lightbox';
 enhanceImages({ selector: '.post img' });
 ```
 
+An enlarged image grows out of its place on the page. It has no panel around it, only its caption and the
+buttons. With `zoom()`, an image stops at its natural size unless you give a `max`. The caption is the
+`<figcaption>` of its `<figure>`; the `caption` option says where yours is if it is something else.
+`frame: true` puts the image in a panel, as a diagram is.
+
 `enhanceLightbox()` does the same for any other element, such as a wide table. The kit's stylesheet
 has the styles for both. Don't call `enhanceMermaid()` on a page where the kit runs: the kit calls it
 for you.

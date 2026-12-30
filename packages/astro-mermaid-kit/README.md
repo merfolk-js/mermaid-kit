@@ -9,7 +9,7 @@ swaps each figure for a PNG or SVG of the diagram, drawn at build time.
 
 Documentation, with every diagram type drawn by the kit: <https://merfolk-astro.jasonworden.com>.
 
-> **Status:** 0.12.1. The package stays on 0.x while its options and markup settle,
+> **Status:** 0.13.0. The package stays on 0.x while its options and markup settle,
 > so options may change in a minor release.
 
 ## Install
@@ -105,6 +105,11 @@ import { enhanceImages } from '@merfolk-js/astro-mermaid-kit/lightbox';
 
 enhanceImages({ selector: '.post img' });
 ```
+
+An enlarged image grows out of its place on the page. It has no panel around it, only its caption and the
+buttons. With `zoom()`, an image stops at its natural size unless you give a `max`. The caption is the
+`<figcaption>` of its `<figure>`; the `caption` option says where yours is if it is something else.
+`frame: true` puts the image in a panel, as a diagram is.
 
 `enhanceLightbox()` does the same for any other element, such as a wide table. The kit's stylesheet
 has the styles for both, and both take a `tooltips` option. Don't call `enhanceMermaid()` on a page
