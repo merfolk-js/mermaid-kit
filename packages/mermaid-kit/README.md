@@ -17,7 +17,7 @@ you:
 
 Documentation: <https://merfolk-astro.jasonworden.com/outside-astro/>.
 
-> **Status:** 0.4.1. The package stays on 0.x while its options and exports settle, so a minor release
+> **Status:** 0.5.0. The package stays on 0.x while its options and exports settle, so a minor release
 > may change them.
 
 ## Install

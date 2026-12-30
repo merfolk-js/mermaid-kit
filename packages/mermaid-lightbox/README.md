@@ -9,7 +9,7 @@ An Enlarge button and a modal dialog for [Mermaid](https://mermaid.js.org/) diag
 - **Images and anything else, if you want them.** `enhanceImages()` gives photos and screenshots the same button and dialog, and `enhanceLightbox()` does it for any element you select, such as wide tables. Both are off unless you call them.
 - **Zoom, if you want it.** `zoom()` adds pinch, drag, double-click and three buttons to the enlarged view. A page that doesn't import it downloads none of it. See [Zoom](#zoom).
 - **The source in the enlarged view, if you want it.** `sourcePanel()` shows it beside the diagram, highlighted if the page has it highlighted. It is an add-on like zoom. See [Source in the enlarged view](#source-in-the-enlarged-view).
-- **Small.** About 5.6 KB of JavaScript and 3.6 KB of CSS, gzipped, with everything but the two add-ons; a bundler drops `enhanceImages()` and `enhanceLightbox()` if you don’t import them. Zoom adds about 3.8 KB of JavaScript and 2.5 KB of CSS, and the source panel 1.4 KB and 2.6 KB. No dependencies.
+- **Small.** About 6.4 KB of JavaScript and 4.4 KB of CSS, gzipped, with everything but the two add-ons; a bundler drops `enhanceImages()` and `enhanceLightbox()` if you don’t import them. Zoom adds about 4 KB of JavaScript and 3 KB of CSS, and the source panel 1.4 KB and 2.6 KB. No dependencies.
 
 **[Try the demo](https://merfolk-mermaid-lightbox.jasonworden.com/)** or read [the post that introduces it](https://jasonworden.com/blog/introducing-mermaid-lightbox/).
 
@@ -121,7 +121,7 @@ The diagram opens at the same size as without zoom, or smaller if it takes that 
 
 Images found with `enhanceLightbox({ selector: "img" })` open at the size they have on the page and stop there, so use [`enhanceImages()`](#images) for images that should zoom.
 
-The buttons sit in a pill at the bottom of the panel, which fills the dialog. Each shows its name above it on hover and keyboard focus. A button with nothing left to do is dimmed. When there is nothing to zoom, as with a small image, there are no buttons and the dialog looks as it does without zoom. HTML content (anything that isn't an `<svg>`, `<img>`, `<canvas>` or `<video>`) zooms in Chrome 128+, Firefox 126+ and Safari 26.4+; in older browsers it opens as it does without zoom.
+The buttons sit in a pill at the bottom of the panel, which fills the dialog. Each shows its name above it on hover and keyboard focus. A button with nothing left to do is dimmed. When there is nothing to zoom, as with a small image, there are no buttons. HTML content (anything that isn't an `<svg>`, `<img>`, `<canvas>` or `<video>`) zooms in Chrome 128+, Firefox 126+ and Safari 26.4+; in older browsers it opens as it does without zoom.
 
 There are no instructions on screen. A diagram larger than the view runs under the buttons to the dialog's edges, and fades over the last `1rem` where there is more of it, except where scrollbars take up space and show that already. A diagram that opens larger than the view slides a little and back, once. A plain wheel over content with nothing to scroll that way makes the buttons pulse. With reduced motion nothing slides or glides, and the pulse is a ring that fades.
 
@@ -129,7 +129,7 @@ There are no instructions on screen. A diagram larger than the view runs under t
 
 | Option     | Default | What it does                                                                                                                                                                     |
 | ---------- | ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `max`      | `4`     | The largest scale you can zoom to, as a multiple of the natural size. Never less than the opening scale.                                                                         |
+| `max`      | `4`     | The largest scale you can zoom to, as a multiple of the natural size. Never less than the opening scale. The default for an image is `1`, as it blurs past its own size.         |
 | `tooltips` | `true`  | Show each button's name in the browser's own tooltip, from `title`. `false` leaves `title` off. The other buttons follow the `tooltips` option of the call you pass `zoom()` to. |
 | `icons`    | none    | SVG markup for the `zoomIn`, `zoomOut` and `fit` icons, in place of the library's. See [Your own icons](#your-own-icons).                                                        |
 | `text`     | English | The names, for translation, below.                                                                                                                                               |
@@ -260,6 +260,14 @@ enhanceImages({ selector: "article img" });
 
 Each image gets an Enlarge button over its top-right corner, named from its `alt` text ("Enlarge image: A cat"), and clicking the image opens it too. The dialog shows the image no larger than its natural size, shrunk to fit the screen. For a responsive image, it asks for the widest candidate in the `srcset`. An image inside a link is left alone, since clicking it already goes somewhere, and so is any image inside a Mermaid diagram or either dialog: `enhanceImages()` and `enhanceMermaid()` can run on the same page with a broad selector, and each control opens only its own dialog.
 
+The enlarged image has no panel around it: there is the image, its caption and a close button in the corner of the screen, on the page's background color. It grows out of its place on the page and goes back there when it closes, unless the reader prefers reduced motion. A click anywhere but on the caption closes it. With [zoom](#zoom), the buttons are beside the close button, a click on the image leaves it open, and the caption hides while the image is larger than the screen. For the panel that diagrams have, pass `frame: true`.
+
+The caption is the `<figcaption>` of the `<figure>` the image is in. If your captions are something else, say where they are:
+
+```js
+enhanceImages({ caption: (img) => img.closest(".photo")?.querySelector(".credit") });
+```
+
 Choose images at whichever level suits:
 
 | Where                | How                                                                                    |
@@ -273,19 +281,21 @@ The nearest attribute wins, so `data-mermaid-lightbox="on"` turns an image back 
 
 Each image, or the `<picture>` around it, goes in a new `<span class="mermaid-lightbox-image">`. The wrapper is a block as wide as the image; style it to centre an image or add space around it.
 
-| Option             | Default    | What it does                                                                                                                                                                           |
-| ------------------ | ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `selector`         | `'img'`    | Selects the images to enlarge.                                                                                                                                                         |
-| `root`             | `document` | Where to look for images.                                                                                                                                                              |
-| `closeOn`          | `[]`       | Names of events on `document` that close the dialog.                                                                                                                                   |
-| `openOnImageClick` | `true`     | Clicking the image opens the dialog too.                                                                                                                                               |
-| `observe`          | `true`     | Watch for images added later. With `false`, call `refresh()` yourself.                                                                                                                 |
-| `minScale`         | `0`        | Smallest scale an image is shown at. Below it the image scrolls; `0` always fits it.                                                                                                   |
-| `maxScale`         | `1`        | Largest scale an image is shown at. Above 1 it would blur.                                                                                                                             |
-| `text`             | English    | `enlarge(alt)`, `enlarged(alt)` and `close`: the accessible names, for translation.                                                                                                    |
-| `tooltips`         | `true`     | Show the names of the Enlarge and close buttons in the browser's own tooltips, from `title`. `false` leaves `title` off. The zoom buttons have their own option, `zoom({ tooltips })`. |
-| `icons`            | none       | SVG markup for the `enlarge` and `close` icons, in place of the library's. See [Your own icons](#your-own-icons).                                                                      |
-| `zoom`             | off        | `zoom()` from the `/zoom` entry, to zoom in the dialog. See [Zoom](#zoom).                                                                                                             |
+| Option             | Default        | What it does                                                                                                                                                                           |
+| ------------------ | -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `selector`         | `'img'`        | Selects the images to enlarge.                                                                                                                                                         |
+| `root`             | `document`     | Where to look for images.                                                                                                                                                              |
+| `closeOn`          | `[]`           | Names of events on `document` that close the dialog.                                                                                                                                   |
+| `openOnImageClick` | `true`         | Clicking the image opens the dialog too.                                                                                                                                               |
+| `observe`          | `true`         | Watch for images added later. With `false`, call `refresh()` yourself.                                                                                                                 |
+| `minScale`         | `0`            | Smallest scale an image is shown at. Below it the image scrolls; `0` always fits it.                                                                                                   |
+| `maxScale`         | `1`            | Largest scale an image is shown at. Above 1 it would blur.                                                                                                                             |
+| `frame`            | `false`        | Put the enlarged image in a panel, as a diagram is.                                                                                                                                    |
+| `caption`          | `<figcaption>` | `caption(img)`: what to say under the enlarged image, as text or as an element whose content is copied. Nothing, or an empty string, shows none.                                       |
+| `text`             | English        | `enlarge(alt)`, `enlarged(alt)` and `close`: the accessible names, for translation.                                                                                                    |
+| `tooltips`         | `true`         | Show the names of the Enlarge and close buttons in the browser's own tooltips, from `title`. `false` leaves `title` off. The zoom buttons have their own option, `zoom({ tooltips })`. |
+| `icons`            | none           | SVG markup for the `enlarge` and `close` icons, in place of the library's. See [Your own icons](#your-own-icons).                                                                      |
+| `zoom`             | off            | `zoom()` from the `/zoom` entry, to zoom in the dialog. See [Zoom](#zoom).                                                                                                             |
 
 `enhanceImages()` returns `{ dialog, refresh(), open(img), close(), destroy() }`, like `enhanceMermaid()`.
 
@@ -375,6 +385,7 @@ Set these custom properties on `:root` or any ancestor. The defaults are system 
 | `--mermaid-lightbox-rest-opacity`   | Opacity of the buttons on the page at rest, `0.45` by default, or `0.6` on a touch screen     |
 | `--mermaid-lightbox-border`         | Border of the source block and panel                                                          |
 | `--mermaid-lightbox-backdrop`       | Colour behind the panel                                                                       |
+| `--mermaid-lightbox-image-backdrop` | Color behind an image with no panel. The default is `--mermaid-lightbox-bg`                   |
 | `--mermaid-lightbox-radius`         | Corner radius of the panel                                                                    |
 | `--mermaid-lightbox-gutter`         | Space above and below each diagram                                                            |
 | `--mermaid-lightbox-source-gap`     | Space between a diagram and its source                                                        |

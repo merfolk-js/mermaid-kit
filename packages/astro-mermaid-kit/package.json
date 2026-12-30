@@ -1,6 +1,6 @@
 {
   "name": "@merfolk-js/astro-mermaid-kit",
-  "version": "0.12.1",
+  "version": "0.13.0",
   "description": "Mermaid diagrams for Astro sites: figures, captions, lightbox, palettes and feed images.",
   "keywords": [
     "astro-component",

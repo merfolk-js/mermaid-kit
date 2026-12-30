@@ -178,7 +178,8 @@ const image = (width: number, alt: string) =>
   `<img width="${width}" height="80" alt="${alt}" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='800' height='600'/%3E">`;
 
 for (const [call, html, options] of [
-  ['enhanceImages', image(300, 'A cat'), {}],
+  // In a frame, as the close button of an image on its own has nothing behind it at rest.
+  ['enhanceImages', image(300, 'A cat'), { frame: true }],
   [
     'enhanceLightbox',
     '<table aria-label="Prices" style="width: 300px; height: 80px"><tr><td>1</td></tr></table>',

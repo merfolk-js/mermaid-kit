@@ -107,6 +107,10 @@ interface Preset {
   wrapClass?: string;
   /** Elements that are skipped, beyond the diagrams and dialogs. */
   skip?: string;
+  /** Show the copy with no panel around it. */
+  bare?: boolean;
+  /** What to say under the copy. */
+  caption?: (el: Element) => string | Element | null | undefined;
 }
 
 const WRAP_CLASS = 'mermaid-lightbox-item';
@@ -183,7 +187,16 @@ export function enhanceWith<T extends Element>(
   const skip = preset.skip ? `${SKIP}, ${preset.skip}` : SKIP;
   const owner = String(++calls);
   const doc = root.nodeType === Node.DOCUMENT_NODE ? (root as Document) : root.ownerDocument!;
-  const lightbox = createLightbox(doc, closeOn, text.close, tooltips, icons.close, zoom);
+  const lightbox = createLightbox(
+    doc,
+    closeOn,
+    text.close,
+    tooltips,
+    icons.close,
+    zoom,
+    undefined,
+    preset.bare,
+  );
 
   // A <picture> chooses its image's source, so it is wrapped whole.
   const targetOf = (el: Element) =>
@@ -262,6 +275,8 @@ export function enhanceWith<T extends Element>(
         limits: { min: minScale, max: maxScale },
         name: text.enlarged(label(el)),
         close: text.close,
+        caption: preset.caption?.(el),
+        origin: el as unknown as HTMLElement,
       },
       buttonOf(wrapOf(el)) ?? null,
       clicked,

@@ -74,6 +74,7 @@ describe('the built stylesheet without the lightbox', () => {
 
   it('has no @import, and no rule for the lightbox, its buttons or the source view', () => {
     expect(css).not.toMatch(/@import\b/);
+    expect(css).not.toContain('@keyframes mermaid-lightbox');
     expect(small.map(({ selector }) => selector).join('\n')).not.toMatch(
       /mermaid-(?:lightbox|enlarge|source)/,
     );

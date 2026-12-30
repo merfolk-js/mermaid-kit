@@ -14,6 +14,8 @@
  *                                the pointer or the keyboard reaches them
  *   --mermaid-lightbox-border    border of the source, on the page or in the dialog
  *   --mermaid-lightbox-backdrop  colour behind the panel
+ *   --mermaid-lightbox-image-backdrop  color behind an image, which has no panel; the
+ *                                close button and the caption are on it, in the text color
  *   --mermaid-lightbox-radius    corner radius of the panel
  *   --mermaid-lightbox-gutter    space above and below a diagram; the buttons
  *                                sit in the space above (0 puts them over it)
@@ -340,6 +342,20 @@ html:has(.mermaid-lightbox[open]) {
   flex: none;
   margin: auto;
 }
+/* What the page says about an image, under it. */
+.mermaid-lightbox-caption {
+  flex: none;
+  align-self: center;
+  box-sizing: border-box;
+  max-width: 44rem;
+  padding-block-start: 0.5rem;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  text-align: center;
+}
+.mermaid-lightbox-caption a {
+  color: inherit;
+}
 /* Phones: use the whole screen, so a wide diagram stays readable and scrolls. */
 @media (max-width: 639px) {
   .mermaid-lightbox {
@@ -349,5 +365,97 @@ html:has(.mermaid-lightbox[open]) {
     width: 100%;
     height: 100%;
     border-radius: 0;
+  }
+}
+
+/* An image on its own, with no panel around it: only the image, what the page says
+   about it, and a way out. The backdrop is the page's own background, so a
+   see-through image shows as it does on the page. It is solid, as the page's text
+   would show behind the caption. The space above and below is the
+   close button's, so that it never covers the image. */
+.mermaid-lightbox-bare {
+  --mermaid-lightbox-bare-top: 3.75rem;
+  --mermaid-lightbox-bare-side: 1.5rem;
+  --mermaid-lightbox-bare-bottom: 3.75rem;
+  padding: var(--mermaid-lightbox-bare-top) var(--mermaid-lightbox-bare-side)
+    var(--mermaid-lightbox-bare-bottom);
+}
+.mermaid-lightbox-bare:has(.mermaid-lightbox-caption) {
+  --mermaid-lightbox-bare-bottom: 1.5rem;
+}
+.mermaid-lightbox-bare::backdrop {
+  background: var(--mermaid-lightbox-image-backdrop, var(--mermaid-lightbox-bg, Canvas));
+}
+.mermaid-lightbox-bare .mermaid-lightbox-panel {
+  width: auto;
+  height: auto;
+  padding: 0;
+  background: none;
+  cursor: inherit;
+}
+/* The line keeps an image as light, or as dark, as the page from running into it. */
+.mermaid-lightbox-bare .mermaid-lightbox-inner > * {
+  border-radius: var(--mermaid-lightbox-radius, 0.5rem);
+  outline: 1px solid color-mix(in srgb, var(--mermaid-lightbox-text, CanvasText) 14%, transparent);
+  outline-offset: -1px;
+}
+/* In the corner of the screen, and only an icon until it is pointed at. */
+.mermaid-lightbox-bare .mermaid-lightbox-close {
+  --mermaid-lightbox-icon-box: var(--mermaid-lightbox-icon-size, 1.375rem);
+  position: fixed;
+  inset-block-start: 0.5rem;
+  inset-inline-end: 0.5rem;
+  width: 2.75rem;
+  height: 2.75rem;
+  margin: 0;
+}
+.mermaid-lightbox-bare .mermaid-lightbox-close:not(:hover) {
+  background: none;
+}
+.mermaid-lightbox-bare .mermaid-lightbox-caption {
+  cursor: auto;
+}
+@media (max-width: 639px) {
+  .mermaid-lightbox-bare {
+    --mermaid-lightbox-bare-side: 0px;
+  }
+  .mermaid-lightbox-bare .mermaid-lightbox-inner > * {
+    border-radius: 0;
+  }
+  .mermaid-lightbox-bare .mermaid-lightbox-caption {
+    padding-inline: 1rem;
+  }
+}
+/* The image grows out of its place on the page and goes back to it, which the script does.
+   Everything around it fades in and out. On its way it can be anywhere on the screen, so
+   nothing may clip it. */
+.mermaid-lightbox-moving {
+  overflow: hidden;
+}
+.mermaid-lightbox-moving .mermaid-lightbox-inner {
+  overflow: visible;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .mermaid-lightbox-bare[open]::backdrop,
+  .mermaid-lightbox-bare .mermaid-lightbox-close {
+    animation: mermaid-lightbox-fade 0.25s ease-out;
+  }
+  /* Once the page's own caption is nearly gone, as they can overlap. */
+  .mermaid-lightbox-bare .mermaid-lightbox-caption {
+    animation: mermaid-lightbox-fade 0.2s 0.18s ease-out backwards;
+  }
+  .mermaid-lightbox-closing[open]::backdrop,
+  .mermaid-lightbox-closing .mermaid-lightbox-panel > :not(.mermaid-lightbox-inner) {
+    animation: mermaid-lightbox-fade-out 0.2s ease-out forwards;
+  }
+}
+@keyframes mermaid-lightbox-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes mermaid-lightbox-fade-out {
+  to {
+    opacity: 0;
   }
 }

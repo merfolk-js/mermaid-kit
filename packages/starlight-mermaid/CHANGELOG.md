@@ -6,6 +6,14 @@ the repository root. The package is on 0.x, so a minor release may change option
 
 ## Unreleased
 
+## 0.3.4
+
+### Changed
+
+- The kit it sets up is 0.13.0 or later. Diagrams are as they were. An image that you enlarge with
+  `enhanceImages()` has no panel around it, and shows its caption. See
+  [the kit's changelog](https://github.com/merfolk-js/mermaid-kit/blob/main/CHANGELOG.md#0130).
+
 ## 0.3.3
 
 ### Changed

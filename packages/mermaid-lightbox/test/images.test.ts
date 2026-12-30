@@ -184,6 +184,67 @@ describe('enhanceImages', () => {
     expect(dialog().querySelector('img')!.style.width).toBe('2400px');
   });
 
+  it('has no frame, and closes on a click anywhere but on the caption', () => {
+    setup('<figure><img src="/a.png"><figcaption>A <b>cat</b></figcaption></figure>');
+    expect(dialog().classList.contains('mermaid-lightbox-bare')).toBe(true);
+    for (const selector of ['.mermaid-lightbox-inner > img', '.mermaid-lightbox-panel']) {
+      click($('.mermaid-enlarge'));
+      click($('.mermaid-lightbox-caption > b'));
+      expect(dialog().open).toBe(true);
+      click($(selector));
+      expect(dialog().open, selector).toBe(false);
+    }
+  });
+
+  it('has a frame that a click does not close when it is asked for', () => {
+    setup('<img src="/a.png">', { frame: true });
+    expect(dialog().classList.contains('mermaid-lightbox-bare')).toBe(false);
+    click($('.mermaid-enlarge'));
+    click($('.mermaid-lightbox-inner > img'));
+    expect(dialog().open).toBe(true);
+    click(dialog());
+    expect(dialog().open).toBe(false);
+  });
+
+  it('with zoom has no frame either, and a click on the image or a button leaves it open', () => {
+    setup('<img src="/a.png">', {
+      zoom: (el) => {
+        el.firstElementChild!.insertAdjacentHTML('beforeend', '<div><button>+</button></div>');
+        return () => 1;
+      },
+    });
+    expect(dialog().classList.contains('mermaid-lightbox-bare')).toBe(true);
+    click($('.mermaid-enlarge'));
+    click($('.mermaid-lightbox-inner > img'));
+    click($('.mermaid-lightbox-panel > div > button'));
+    expect(dialog().open).toBe(true);
+    click($('.mermaid-lightbox-inner'));
+    expect(dialog().open).toBe(false);
+  });
+
+  it("copies the figure's caption, with its links and with IDs of its own", () => {
+    setup(`<figure><img src="/a.png">
+      <figcaption id="c">By <a id="by" href="/ann">Ann</a></figcaption></figure>`);
+    click($('.mermaid-enlarge'));
+    expect($('.mermaid-lightbox-caption').textContent).toBe('By Ann');
+    expect($('.mermaid-lightbox-caption > a').getAttribute('href')).toBe('/ann');
+    expect($$('#by')).toHaveLength(1);
+  });
+
+  it('takes a caption from the page, for each image, and leaves none behind', () => {
+    setup('<img src="/a.png" alt="A"><img src="/b.png" alt="B"><img src="/c.png">', {
+      caption: (img) => (img.alt === 'B' ? $('p') : img.alt && `<i>${img.alt}</i>`),
+    });
+    document.body.insertAdjacentHTML('beforeend', '<p>Bee</p>');
+    const said = $$('.mermaid-enlarge').map((button) => {
+      click(button);
+      const text = document.querySelector('.mermaid-lightbox-caption')?.textContent;
+      dialog().close();
+      return text;
+    });
+    expect(said).toEqual(['<i>A</i>', 'Bee', undefined]);
+  });
+
   it('uses replacement text', () => {
     setup('<img src="/a.png" alt="Un chat">', {
       text: {
